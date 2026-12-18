@@ -68,7 +68,7 @@
       hi: { mic: "माइक दबाइए और अपने बारे में बोलिए", listening: "सुन रहे हैं... बोलना खत्म हो तो रुकें",
             placeholder: "या यहां लिखिए, जैसे: मैं 45 साल का किसान हूं",
             go: "योजनाएं खोजें", listen: "🔊 सुनें", state: "राज्य: ", samples: "उदाहरण दबाइए:",
-            understood: "हमने समझा:", found: n => `आपके लिए ${n} योजनाएं`, why: "क्यों:", docs: "कागज़:",
+            understood: "हमने समझा:", ai: "✨ AI से समझा", found: n => `आपके लिए ${n} योजनाएं`, why: "क्यों:", docs: "कागज़:",
             apply: "आवेदन करें →", questions: "इन सवालों का जवाब दें, और योजनाएं मिल सकती हैं:",
             yes: "हां", no: "नहीं", tell: "और योजनाओं के लिए बताइए:", maybe: "शायद ये भी:",
             say: n => `आपको ${n} योजनाएं मिल सकती हैं।`, nomic: "इस ब्राउज़र में माइक नहीं चलता। कृपया Chrome इस्तेमाल करें या लिखें।",
@@ -76,7 +76,7 @@
       en: { mic: "Tap the mic and tell us about yourself", listening: "Listening... pause when you are done",
             placeholder: "Or type here, e.g. I am a 45 year old farmer",
             go: "Find schemes", listen: "🔊 Listen", state: "State: ", samples: "Try an example:",
-            understood: "We understood:", found: n => `${n} schemes for you`, why: "Why:", docs: "Documents:",
+            understood: "We understood:", ai: "✨ Understood with AI", found: n => `${n} schemes for you`, why: "Why:", docs: "Documents:",
             apply: "Apply →", questions: "Answer these to find more schemes:",
             yes: "Yes", no: "No", tell: "To find more schemes, tell us:", maybe: "You may also get:",
             say: n => `You may be eligible for ${n} schemes.`, nomic: "The mic doesn't work in this browser. Please use Chrome or type instead.",
@@ -84,7 +84,7 @@
       mr: { mic: "माइक दाबा आणि तुमच्याबद्दल सांगा", listening: "ऐकत आहोत... बोलून झाल्यावर थांबा",
             placeholder: "किंवा इथे लिहा, जसे: मी 45 वर्षांचा शेतकरी आहे",
             go: "योजना शोधा", listen: "🔊 ऐका", state: "राज्य: ", samples: "उदाहरण दाबा:",
-            understood: "आम्ही समजलो:", found: n => `तुमच्यासाठी ${n} योजना`, why: "का:", docs: "कागदपत्रे:",
+            understood: "आम्ही समजलो:", ai: "✨ AI ने समजले", found: n => `तुमच्यासाठी ${n} योजना`, why: "का:", docs: "कागदपत्रे:",
             apply: "अर्ज करा →", questions: "या प्रश्नांची उत्तरे द्या, आणखी योजना मिळू शकतात:",
             yes: "हो", no: "नाही", tell: "आणखी योजनांसाठी सांगा:", maybe: "कदाचित या देखील:",
             say: n => `तुम्हाला ${n} योजना मिळू शकतात.`, nomic: "या ब्राउझरमध्ये माइक चालत नाही. कृपया Chrome वापरा किंवा लिहा.",
@@ -144,7 +144,7 @@
 
     function showResults(r) {
       const t = T[lang];
-      let html = `<p><b>${t.understood}</b></p><div class="chips">${r.understood.map(c => `<span>${esc(c)}</span>`).join("")}</div>`;
+      let html = `<p><b>${t.understood}</b> ${r.used_ai ? `<span class="muted">${t.ai}</span>` : ""}</p><div class="chips">${r.understood.map(c => `<span>${esc(c)}</span>`).join("")}</div>`;
 
       if (r.questions.length) {
         html += `<h3>${t.questions}</h3>` + r.questions.slice(0, 3).map(q => `

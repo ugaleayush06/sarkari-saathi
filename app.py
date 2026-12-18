@@ -4,6 +4,7 @@ from database import get_connection
 from eligibility import find_schemes
 from admin import admin
 from understand import understand
+from ai import ai_understand
 from texts import QUESTION_TEXT, YES_NO_DETAILS, describe_person
 
 app = Flask(__name__)
@@ -115,7 +116,10 @@ def api_find():
     text = (data.get("text") or "").strip()[:1000]
     lang = data.get("lang") if data.get("lang") in LANGUAGES else "hi"
 
-    person = understand(text)
+    person = understand(text)          # keyword rules: always work, even offline
+    ai_person = ai_understand(text)    # AI: smarter, but may be unavailable
+    if ai_person:
+        person.update(ai_person)       # where AI found a detail, use the AI's answer
     if not person.get("state") and data.get("state") in ("MH", "OTHER"):
         person["state"] = data["state"]
     for key, value in (data.get("answers") or {}).items():   # answers to follow-up questions
@@ -142,6 +146,7 @@ def api_find():
 
     return jsonify(
         understood=describe_person(person, lang),
+        used_ai=ai_person is not None,
         eligible=[{
             "name": item["scheme"][f"name_{lang}"],
             "benefit": item["scheme"][f"benefit_{lang}"],
