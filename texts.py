@@ -110,6 +110,9 @@ WHERE_TEXT = {
     "anganwadi": {"en": "👩‍👧 Anganwadi", "hi": "👩‍👧 आंगनवाड़ी", "mr": "👩‍👧 अंगणवाडी"},
     "gas":       {"en": "🔥 LPG gas agency", "hi": "🔥 गैस एजेंसी", "mr": "🔥 गॅस एजन्सी"},
     "ration":    {"en": "🌾 Ration shop", "hi": "🌾 राशन की दुकान", "mr": "🌾 रेशन दुकान"},
+    "tahsil":    {"en": "🏢 Tahsil / Talathi office", "hi": "🏢 तहसील / तलाठी कार्यालय", "mr": "🏢 तहसील / तलाठी कार्यालय"},
+    "depot":     {"en": "🚌 ST bus depot", "hi": "🚌 ST बस डिपो", "mr": "🚌 एसटी आगार"},
+    "college":   {"en": "🎓 Your college", "hi": "🎓 अपना कॉलेज", "mr": "🎓 तुमचे महाविद्यालय"},
 }
 
 

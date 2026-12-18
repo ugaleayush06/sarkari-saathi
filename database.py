@@ -1,9 +1,7 @@
-import os
 import sqlite3
 from schemes_data import SCHEMES
 
-# Always keep the database next to this file, wherever the app is started from
-DB_NAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sarkari_saathi.db")
+DB_NAME = "sarkari_saathi.db"
 
 # Every column of the schemes table, apart from id and is_active.
 # Used when adding schemes, so the order always matches.
@@ -92,17 +90,22 @@ def create_tables():
 
 
 def add_schemes():
+    """Add every scheme from schemes_data.py that is not in the database yet.
+
+    Schemes are matched by their English name, so running this again never adds
+    a scheme twice, and a new scheme added to schemes_data.py reaches an old
+    database too. Schemes an admin has edited or switched off are left alone.
+    """
     conn = get_connection()
-    count = conn.execute("SELECT COUNT(*) FROM schemes").fetchone()[0]
-    if count > 0:
-        conn.close()
-        return count   # schemes already added, don't add them twice
+    existing = {row[0] for row in conn.execute("SELECT name_en FROM schemes")}
 
     columns = ", ".join(SCHEME_COLUMNS)                 # name_en, name_hi, ...
     placeholders = ", ".join(["?"] * len(SCHEME_COLUMNS))  # ?, ?, ?, ...
     sql = f"INSERT INTO schemes ({columns}) VALUES ({placeholders})"
 
     for scheme in SCHEMES:
+        if scheme["name_en"] in existing:
+            continue   # already in the database
         # A rule missing from the data means "no rule": 0 for yes/no rules, None (NULL) for the rest
         values = []
         for col in SCHEME_COLUMNS:

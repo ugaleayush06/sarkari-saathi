@@ -273,3 +273,14 @@ footer.site a { color: var(--muted); }
   25% { rotate: -9deg; }
   75% { rotate: 9deg; }
 }
+
+/* "Didn't find your scheme?" box */
+.more-box { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; border: 2px dashed var(--line); }
+.more-box h2 { margin: 0 0 2px; font-size: 21px; }
+.more-box p { margin: 0; }
+.more-icon { font-size: 36px; }
+.more-box .btn { grid-column: 1 / -1; }
+@media (min-width: 700px) {
+  .more-box { grid-template-columns: auto 1fr auto; }
+  .more-box .btn { grid-column: auto; }
+}

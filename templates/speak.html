@@ -75,6 +75,7 @@
             warning: "⚠️ योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें। आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।",
             warningSpoken: "ध्यान दें, किसी एजेंट या दलाल को पैसे न दें।",
             where: "कहां आवेदन करें:", share: "📱 WhatsApp पर भेजें", shareTitle: "सरकारी साथी - मेरी योजनाएं",
+            moreQ: "आपकी योजना नहीं मिली?", moreText: "भारत सरकार की myScheme वेबसाइट पर 4,000 से ज़्यादा योजनाएं हैं।", moreBtn: "myScheme पर देखें →",
             feedbackQ: "क्या यह आपके काम आया?", comment: "कुछ और बताना चाहें तो लिखें (ज़रूरी नहीं)",
             send: "भेजें", thanks: "धन्यवाद! आपकी राय से हम इसे बेहतर बनाएंगे।", },
       en: { loading: "Searching...", slowNet: "The network is slow. Please try again in a moment.", offline: "No internet. Please try again when you are connected.", all: "All", typeHere: "✍️ Or type here", controls: "Listening options", mic: "🎤 Tap the mic and tell us about yourself", listening: "🔴 Listening... pause when you are done",
@@ -94,6 +95,7 @@
             warning: "⚠️ Never pay an agent or middleman to \"get\" a scheme. Applying is free, or costs only a small fixed fee at a CSC centre.",
             warningSpoken: "Remember, never pay any agent or middleman.",
             where: "Where to apply:", share: "📱 Send on WhatsApp", shareTitle: "Sarkari Saathi - my schemes",
+            moreQ: "Didn't find your scheme?", moreText: "The Government of India's myScheme website lists over 4,000 schemes.", moreBtn: "Search on myScheme →",
             feedbackQ: "Was this helpful?", comment: "Anything else to tell us? (optional)",
             send: "Send", thanks: "Thank you! Your feedback helps us improve.", },
       mr: { loading: "शोधत आहोत...", slowNet: "नेटवर्क मंद आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.", offline: "इंटरनेट नाही. जोडणी मिळताच पुन्हा प्रयत्न करा.", all: "सर्व", typeHere: "✍️ किंवा इथे लिहा", controls: "ऐकण्याचे पर्याय", mic: "🎤 माइक दाबा आणि तुमच्याबद्दल सांगा", listening: "🔴 ऐकत आहोत... बोलून झाल्यावर थांबा",
@@ -113,6 +115,7 @@
             warning: "⚠️ योजना मिळवून देण्याच्या नावाखाली कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका. अर्ज मोफत आहे, किंवा CSC केंद्रावर अगदी कमी ठरलेले शुल्क लागते.",
             warningSpoken: "लक्षात ठेवा, कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका.",
             where: "कुठे अर्ज करावा:", share: "📱 WhatsApp वर पाठवा", shareTitle: "सरकारी साथी - माझ्या योजना",
+            moreQ: "तुमची योजना सापडली नाही?", moreText: "भारत सरकारच्या myScheme संकेतस्थळावर 4,000 हून अधिक योजना आहेत.", moreBtn: "myScheme वर पहा →",
             feedbackQ: "हे तुम्हाला उपयोगी पडले का?", comment: "आणखी काही सांगायचे असल्यास लिहा (गरजेचे नाही)",
             send: "पाठवा", thanks: "धन्यवाद! तुमच्या मतामुळे आम्ही हे अधिक चांगले करू.", },
     };
@@ -290,6 +293,12 @@
 
       if (r.maybe.length) html += `<p class="maybe-list">🤔 <b>${t.maybe}</b> ${r.maybe.map(s => esc(s.name)).join(", ")}</p>`;
       if (r.eligible.length) html += `<button class="btn btn-green btn-block" id="share" style="margin:16px 0">${t.share}</button>`;
+      html += `
+        <div class="panel more-box">
+          <div class="more-icon">🔎</div>
+          <div><h2>${t.moreQ}</h2><p class="muted">${t.moreText}</p></div>
+          <a class="btn btn-ghost" href="https://www.myscheme.gov.in/find-scheme" target="_blank" rel="noopener">${t.moreBtn}</a>
+        </div>`;
       html += `
         <div class="panel feedback" id="feedback">
           <h2>${t.feedbackQ}</h2>

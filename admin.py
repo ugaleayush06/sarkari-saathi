@@ -29,7 +29,7 @@ YES_NO_FIELDS = [
 ]
 OCCUPATIONS = ["farmer", "student", "labour", "artisan", "business", "vendor"]
 CATEGORY_CODES = ["farming", "health", "women", "pension", "work", "education", "home"]
-APPLY_PLACES = ["csc", "bank", "post", "panchayat", "online", "hospital", "anganwadi", "gas", "ration"]
+APPLY_PLACES = ["csc", "bank", "post", "panchayat", "online", "hospital", "anganwadi", "gas", "ration", "tahsil", "depot", "college"]
 
 FORM_FIELDS = dict(text_fields=TEXT_FIELDS, number_fields=NUMBER_FIELDS,
                    yes_no_fields=YES_NO_FIELDS, occupations=OCCUPATIONS,
