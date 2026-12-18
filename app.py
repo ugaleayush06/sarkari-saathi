@@ -55,7 +55,11 @@ def read_yes_no(text):
 
 @app.route("/")
 def home():
-    return render_template("home.html")
+    # Count the active schemes, so the home page always shows the real number
+    conn = get_connection()
+    total = conn.execute("SELECT COUNT(*) FROM schemes WHERE is_active = 1").fetchone()[0]
+    conn.close()
+    return render_template("home.html", total=total)
 
 
 @app.route("/schemes")
