@@ -11,18 +11,37 @@ AGE_UNITS = r"(साल|वर्ष|बरस|saal|sal|varsh|years?|yrs?)"
 CHILD_WORDS = r"(बेटी|बेटा|बच्ची|मुलगी|मुलगा|daughter|son|beti|beta)"
 LAND_UNITS = r"(एकड़|एकर|बीघा|हेक्टेयर|हेक्टर|acres?|bigha|hectares?)"
 
-OCCUPATION_WORDS = [  # checked in this order
+OCCUPATION_WORDS = [  # checked in this order: more specific kinds of work come first
+    ("unemployed", ["बेरोज़गार", "बेरोजगार", "नौकरी नहीं", "काम नहीं मिल", "नोकरी नाही", "काम नाही", "बेकार",
+                    "unemployed", "jobless", "no job", "berozgar", "naukri nahi"]),
+    ("gig", ["डिलीवरी", "डिलिव्हरी", "स्विगी", "ज़ोमैटो", "जोमैटो", "झोमॅटो", "रैपिडो", "delivery", "swiggy",
+             "zomato", "rapido", "blinkit", "zepto", "gig worker", "platform worker", "uber driver", "ola driver"]),
+    ("driver", ["ड्राइवर", "ड्रायव्हर", "रिक्शा", "रिक्षा", "ऑटो", "टैक्सी", "टॅक्सी", "चालक", "driver",
+                "rickshaw", "auto wala", "autowala", "taxi", "tempo"]),
+    ("domestic", ["घरेलू काम", "घरों में काम", "घरकाम", "घरकामगार", "कामवाली", "धुनी भांडी", "maid", "domestic",
+                  "house help", "gharkaam", "kaamwali", "bai ka kaam"]),
+    ("sanitation", ["सफाई", "सफ़ाई", "कचरा", "स्वच्छता कर्मचारी", "sweeper", "sanitation", "safai", "waste picker",
+                    "rag picker", "kachra"]),
+    ("fisher", ["मछुआरा", "मछुआरे", "मछली", "मच्छीमार", "मासेमारी", "मासे", "कोळी", "fisherman", "fishermen",
+                "fisher", "fishing", "fish", "machhimar", "machhli", "machli"]),
+    ("artist", ["कलाकार", "कलावंत", "गायक", "लोक कला", "शाहीर", "तमाशा", "भजन", "artist", "singer", "musician",
+                "dancer", "kalakar"]),
     ("artisan", ["कारीगर", "दर्जी", "बढ़ई", "लोहार", "कुम्हार", "सुनार", "मोची", "नाई", "धोबी", "राजमिस्त्री",
-                 "कारागीर", "शिंपी", "सुतार", "कुंभार", "artisan", "tailor", "carpenter", "blacksmith",
-                 "potter", "cobbler", "barber", "washerman", "mason", "karigar", "darzi"]),
+                 "कारागीर", "शिंपी", "सुतार", "कुंभार", "बुनकर", "विणकर", "artisan", "tailor", "carpenter",
+                 "blacksmith", "potter", "cobbler", "barber", "washerman", "mason", "weaver", "karigar", "darzi"]),
     ("vendor", ["फेरीवाला", "फेरीवाले", "फेरीवाली", "ठेला", "रेहड़ी", "हातगाडी", "street vendor", "vendor",
                 "hawker", "thela", "pheriwala"]),
     ("farmer", ["किसान", "खेती", "शेतकरी", "शेती", "kisan", "kheti", "farmer", "farming", "shetkari"]),
+    ("livestock", ["पशुपालन", "पशुपालक", "डेयरी", "डेअरी", "दूध", "गाय", "भैंस", "बकरी", "मुर्गी", "पोल्ट्री",
+                   "म्हैस", "शेळी", "कोंबडी", "दुग्ध", "dairy", "cattle", "goat", "poultry", "livestock", "buffalo",
+                   "cows", "milk", "doodh", "bakri"]),
     ("student", ["छात्र", "पढ़ाई", "पढ़ता", "पढ़ती", "कॉलेज", "स्कूल", "विद्यार्थी", "शिकतो", "शिकते",
                  "student", "college", "school", "padhai", "studying"]),
-    ("labour", ["मजदूर", "मज़दूर", "दिहाड़ी", "मजूर", "कामगार", "रिक्शा", "labour", "labor", "worker",
+    ("labour", ["मजदूर", "मज़दूर", "दिहाड़ी", "मजूर", "कामगार", "labour", "labor", "worker",
                 "majdoor", "mazdoor", "daily wage", "construction"]),
     ("business", ["दुकान", "व्यापार", "बिज़नेस", "बिजनेस", "धंधा", "व्यवसाय", "shop", "business", "dukaan"]),
+    ("salaried", ["नौकरी", "नोकरी", "कंपनी", "सैलरी", "पगार", "private job", "company", "salary", "salaried",
+                  "employee", "naukri"]),
 ]
 
 FLAG_WORDS = {

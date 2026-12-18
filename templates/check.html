@@ -35,8 +35,12 @@
 
         <p class="field">💼 काम <small>(Work)</small></p>
         <div class="choices-row">
-          {% for value, label in [('farmer', '🌾 किसान'), ('labour', '🧱 मज़दूर'), ('vendor', '🛒 फेरीवाला'), ('artisan', '🧵 कारीगर'),
-                                  ('business', '🏪 दुकान'), ('student', '🎓 छात्र'), ('other', '📌 अन्य')] %}
+          {% for value, label in [('farmer', '🌾 किसान'), ('livestock', '🐄 पशुपालक'), ('fisher', '🐟 मछुआरे'),
+                                  ('labour', '🧱 मज़दूर'), ('domestic', '🧹 घरेलू कामगार'), ('sanitation', '🚮 सफ़ाई कर्मचारी'),
+                                  ('driver', '🛺 ड्राइवर'), ('gig', '🛵 डिलीवरी / ऐप काम'), ('vendor', '🛒 फेरीवाला'),
+                                  ('artisan', '🧵 कारीगर'), ('business', '🏪 दुकान / धंधा'), ('salaried', '💼 नौकरी'),
+                                  ('artist', '🎭 कलाकार'), ('student', '🎓 छात्र'), ('unemployed', '🔍 बेरोज़गार'),
+                                  ('other', '📌 अन्य')] %}
             {{ choice('occupation', value, label, person.occupation if person else None) }}
           {% endfor %}
         </div>

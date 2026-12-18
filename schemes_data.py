@@ -1,11 +1,12 @@
-# Sarkari Saathi - scheme data (58 schemes: 38 central + 20 Maharashtra)
+# Sarkari Saathi - scheme data (73 schemes: 48 central + 25 Maharashtra)
 # Checked against official sources in December 2026. Rules are simplified for the project.
 #
 # Rule fields (leave a field out if the scheme has no such rule):
 #   state                  None = all India, "MH" = Maharashtra only
 #   min_age, max_age       age limits in years
 #   gender                 "f" = women only
-#   occupation             one or more of: farmer, student, labour, artisan, business, vendor
+#   occupation             one or more of: farmer, student, labour, artisan, business, vendor,
+#                          fisher, livestock, driver, gig, domestic, sanitation, salaried, artist, unemployed
 #                          (comma-separated, e.g. "labour,vendor")
 #   max_monthly_income     family income limit per month, in rupees
 #   needs_bpl              1 = needs BPL / ration card
@@ -20,7 +21,8 @@
 # Category (category): farming, health, women, pension, work, education, home
 #
 # Where to apply (apply_where): one or more of csc, bank, post, panchayat, online,
-#   hospital, anganwadi, gas, ration, tahsil, depot, college (comma-separated)
+#   hospital, anganwadi, gas, ration, tahsil, depot, college, rto, labour, fisheries, employer
+#   (comma-separated)
 
 SCHEMES = [
     # ---------------- Farmers ----------------
@@ -61,7 +63,7 @@ SCHEMES = [
         "apply_link": "https://www.myscheme.gov.in",
         "apply_where": "bank",
         "category": "farming",
-        "occupation": "farmer",
+        "occupation": "farmer,fisher,livestock",
     },
     {
         "name_en": "PM-KUSUM (solar pumps)", "name_hi": "पीएम-कुसुम (सोलर पंप)", "name_mr": "पीएम-कुसुम (सौर पंप)",
@@ -264,7 +266,7 @@ SCHEMES = [
         "apply_link": "https://eshram.gov.in",
         "apply_where": "csc,online",
         "category": "work",
-        "occupation": "labour,vendor,artisan", "min_age": 16, "max_age": 59, "no_taxpayers": 1,
+        "occupation": "labour,vendor,artisan,driver,gig,domestic,sanitation,fisher,livestock,artist", "min_age": 16, "max_age": 59, "no_taxpayers": 1,
     },
     {
         "name_en": "PM Shram Yogi Maan-dhan", "name_hi": "पीएम श्रम योगी मान-धन", "name_mr": "पीएम श्रम योगी मान-धन",
@@ -277,7 +279,7 @@ SCHEMES = [
         "apply_link": "https://maandhan.in",
         "apply_where": "csc",
         "category": "pension",
-        "occupation": "labour,vendor,artisan", "min_age": 18, "max_age": 40,
+        "occupation": "labour,vendor,artisan,driver,gig,domestic,sanitation,fisher,livestock,artist", "min_age": 18, "max_age": 40,
         "max_monthly_income": 15000, "no_taxpayers": 1,
     },
     {
@@ -317,7 +319,7 @@ SCHEMES = [
         "apply_link": "https://www.mudra.org.in",
         "apply_where": "bank",
         "category": "work",
-        "occupation": "business,artisan,vendor",
+        "occupation": "business,artisan,vendor,livestock,fisher,driver,unemployed",
     },
 
     # ---------------- Students and youth ----------------
@@ -498,7 +500,7 @@ SCHEMES = [
         "apply_link": "https://nrega.dord.gov.in",
         "apply_where": "panchayat",
         "category": "work",
-        "occupation": "labour,farmer", "min_age": 18,
+        "occupation": "labour,farmer,livestock,fisher,unemployed", "min_age": 18,
     },
     {
         "name_en": "Self Help Group support (DAY-NRLM / UMED)", "name_hi": "स्वयं सहायता समूह सहायता (DAY-NRLM / उमेद)", "name_mr": "बचत गट सहाय्य (DAY-NRLM / उमेद)",
@@ -743,7 +745,7 @@ SCHEMES = [
         "apply_link": "https://maha-cmegp.gov.in",
         "apply_where": "online,bank",
         "category": "work",
-        "state": "MH", "occupation": "business,artisan,vendor", "min_age": 18, "max_age": 50,
+        "state": "MH", "occupation": "business,artisan,vendor,unemployed", "min_age": 18, "max_age": 50,
     },
     {
         "name_en": "Construction workers board (Bandhkam Kamgar)", "name_hi": "निर्माण मज़दूर कल्याण बोर्ड (बांधकाम कामगार)", "name_mr": "बांधकाम कामगार कल्याण मंडळ",
@@ -813,5 +815,214 @@ SCHEMES = [
         "apply_where": "panchayat",
         "category": "home",
         "state": "MH", "needs_reserved_category": 1, "needs_no_pucca_house": 1,
+    },
+
+    # ================= Batch 3: more kinds of work (added December 2026) =================
+
+    # ---------------- Fishers ----------------
+    {
+        "name_en": "PM Matsya Sampada Yojana (fisheries)", "name_hi": "प्रधानमंत्री मत्स्य संपदा योजना", "name_mr": "प्रधानमंत्री मत्स्य संपदा योजना",
+        "benefit_en": "Government pays 40% of the cost of boats, nets, fish ponds, cold storage and more (60% for SC/ST and women)",
+        "benefit_hi": "नाव, जाल, मछली तालाब, कोल्ड स्टोरेज आदि की 40% लागत सरकार देती है (SC/ST और महिलाओं को 60%)",
+        "benefit_mr": "बोट, जाळी, मत्स्यतळे, शीतगृह इत्यादींच्या खर्चाच्या 40% सरकार देते (SC/ST व महिलांना 60%)",
+        "documents_en": "Aadhaar, project details, land/pond papers, caste certificate (if any), bank account",
+        "documents_hi": "आधार, प्रोजेक्ट विवरण, ज़मीन/तालाब के कागज़, जाति प्रमाण पत्र (अगर हो), बैंक खाता",
+        "documents_mr": "आधार, प्रकल्प तपशील, जागा/तळ्याची कागदपत्रे, जातीचा दाखला (असल्यास), बँक खाते",
+        "apply_link": "https://pmmsy.dof.gov.in",
+        "apply_where": "fisheries,online",
+        "category": "farming",
+        "occupation": "fisher",
+    },
+    {
+        "name_en": "Group Accident Insurance for fishers", "name_hi": "मछुआरों के लिए समूह दुर्घटना बीमा", "name_mr": "मच्छीमारांसाठी गट अपघात विमा",
+        "benefit_en": "Free accident cover: ₹5 lakh for death or full disability, ₹2.5 lakh for partial disability, ₹25,000 for hospital stay. Government pays the premium",
+        "benefit_hi": "मुफ़्त दुर्घटना बीमा: मृत्यु या पूरी विकलांगता पर ₹5 लाख, आंशिक पर ₹2.5 लाख, अस्पताल में भर्ती पर ₹25,000। प्रीमियम सरकार भरती है",
+        "benefit_mr": "मोफत अपघात विमा: मृत्यू किंवा पूर्ण अपंगत्वावर ₹5 लाख, अंशतः ₹2.5 लाख, रुग्णालयात दाखल झाल्यास ₹25,000. हप्ता सरकार भरते",
+        "documents_en": "Aadhaar, fisher ID or fishermen's society membership, bank account",
+        "documents_hi": "आधार, मछुआरा पहचान पत्र या सहकारी संस्था सदस्यता, बैंक खाता",
+        "documents_mr": "आधार, मच्छीमार ओळखपत्र किंवा संस्था सदस्यत्व, बँक खाते",
+        "apply_link": "https://nfdb.gov.in",
+        "apply_where": "fisheries",
+        "category": "pension",
+        "occupation": "fisher", "min_age": 18, "max_age": 70,
+    },
+    {
+        "name_en": "Fisheries as agriculture (Maharashtra)", "name_hi": "मत्स्य व्यवसाय को कृषि दर्जा (महाराष्ट्र)", "name_mr": "मत्स्यव्यवसायाला कृषी दर्जा (महाराष्ट्र)",
+        "benefit_en": "Fishers and fish farmers in Maharashtra get farmer benefits: electricity at farm rates, Kisan Credit Card, farm-rate bank loans and low-cost insurance",
+        "benefit_hi": "महाराष्ट्र के मछुआरों और मछली पालकों को किसान जैसे लाभ: खेती की दर पर बिजली, किसान क्रेडिट कार्ड, सस्ता लोन और कम प्रीमियम का बीमा",
+        "benefit_mr": "महाराष्ट्रातील मच्छीमार व मत्स्यपालकांना शेतकऱ्यांसारखे लाभ: कृषी दराने वीज, किसान क्रेडिट कार्ड, कृषी दराने कर्ज व स्वस्त विमा",
+        "documents_en": "Aadhaar, fisher registration or society membership, bank account",
+        "documents_hi": "आधार, मछुआरा पंजीकरण या सहकारी संस्था सदस्यता, बैंक खाता",
+        "documents_mr": "आधार, मच्छीमार नोंदणी किंवा संस्था सदस्यत्व, बँक खाते",
+        "apply_link": "https://fisheries.maharashtra.gov.in",
+        "apply_where": "fisheries,bank",
+        "category": "farming",
+        "state": "MH", "occupation": "fisher",
+    },
+
+    # ---------------- Dairy and livestock ----------------
+    {
+        "name_en": "National Livestock Mission (poultry, goat, sheep, pig farms)", "name_hi": "राष्ट्रीय पशुधन मिशन (मुर्गी, बकरी, भेड़, सूअर फार्म)", "name_mr": "राष्ट्रीय पशुधन अभियान (कोंबडी, शेळी, मेंढी, डुक्कर फार्म)",
+        "benefit_en": "50% capital subsidy to start a poultry, goat, sheep, pig or fodder unit (up to ₹25 lakh for poultry, ₹50 lakh for goat/sheep)",
+        "benefit_hi": "मुर्गी, बकरी, भेड़, सूअर या चारा यूनिट शुरू करने पर 50% पूंजी सब्सिडी (मुर्गी पालन ₹25 लाख तक, बकरी/भेड़ ₹50 लाख तक)",
+        "benefit_mr": "कोंबडी, शेळी, मेंढी, डुक्कर किंवा चारा युनिट सुरू करण्यासाठी 50% भांडवली अनुदान (कोंबडीपालन ₹25 लाख, शेळी/मेंढी ₹50 लाखांपर्यंत)",
+        "documents_en": "Aadhaar, project report, land papers, bank loan sanction, training certificate",
+        "documents_hi": "आधार, प्रोजेक्ट रिपोर्ट, ज़मीन के कागज़, बैंक लोन मंज़ूरी, प्रशिक्षण प्रमाण पत्र",
+        "documents_mr": "आधार, प्रकल्प अहवाल, जमिनीची कागदपत्रे, बँक कर्ज मंजुरी, प्रशिक्षण प्रमाणपत्र",
+        "apply_link": "https://nlm.udyamimitra.in",
+        "apply_where": "online,bank",
+        "category": "farming",
+        "occupation": "livestock,farmer,business", "min_age": 18,
+    },
+    {
+        "name_en": "Mukhyamantri Gramin Pashudhan Udyojakta Yojana", "name_hi": "मुख्यमंत्री ग्रामीण पशुधन उद्यमिता योजना", "name_mr": "मुख्यमंत्री ग्रामीण पशुधन उद्योजकता योजना",
+        "benefit_en": "50% subsidy (75% for SC/ST) to start a dairy (cows/buffaloes), goat, sheep, poultry or fodder unit in a village",
+        "benefit_hi": "गाँव में डेयरी (गाय/भैंस), बकरी, भेड़, मुर्गी या चारा यूनिट शुरू करने पर 50% सब्सिडी (SC/ST को 75%)",
+        "benefit_mr": "गावात दुग्ध (गाय/म्हैस), शेळी, मेंढी, कोंबडी किंवा चारा युनिट सुरू करण्यासाठी 50% अनुदान (SC/ST ला 75%)",
+        "documents_en": "Aadhaar, 7/12 or land papers, caste certificate (SC/ST), bank account, photo",
+        "documents_hi": "आधार, 7/12 या ज़मीन के कागज़, जाति प्रमाण पत्र (SC/ST), बैंक खाता, फ़ोटो",
+        "documents_mr": "आधार, 7/12 किंवा जमिनीची कागदपत्रे, जातीचा दाखला (SC/ST), बँक खाते, फोटो",
+        "apply_link": "https://mahadbt.maharashtra.gov.in",
+        "apply_where": "online,csc",
+        "category": "farming",
+        "state": "MH", "occupation": "livestock,farmer,unemployed", "min_age": 18,
+    },
+
+    # ---------------- Drivers, gig, domestic and sanitation workers ----------------
+    {
+        "name_en": "Auto-rickshaw & taxi drivers welfare board", "name_hi": "ऑटो-रिक्शा और टैक्सी चालक कल्याण बोर्ड", "name_mr": "धर्मवीर आनंद दिघे रिक्षा-टॅक्सी चालक कल्याण मंडळ",
+        "benefit_en": "Register for life and accident insurance, help with treatment, scholarships for children, and ₹10,000 at age 65+ (e-bike taxi drivers included)",
+        "benefit_hi": "पंजीकरण पर जीवन व दुर्घटना बीमा, इलाज में मदद, बच्चों को छात्रवृत्ति और 65+ उम्र पर ₹10,000 (ई-बाइक टैक्सी चालक भी)",
+        "benefit_mr": "नोंदणी केल्यास जीवन व अपघात विमा, उपचारासाठी मदत, मुलांना शिष्यवृत्ती आणि 65+ वयात ₹10,000 (ई-बाईक टॅक्सी चालकांसह)",
+        "documents_en": "Driving licence with badge, vehicle permit, Aadhaar, bank account; small yearly fee",
+        "documents_hi": "बैज वाला ड्राइविंग लाइसेंस, वाहन परमिट, आधार, बैंक खाता; छोटा सालाना शुल्क",
+        "documents_mr": "बॅजसह वाहन परवाना, परमिट, आधार, बँक खाते; अल्प वार्षिक शुल्क",
+        "apply_link": "https://transport.maharashtra.gov.in",
+        "apply_where": "rto",
+        "category": "work",
+        "state": "MH", "occupation": "driver", "min_age": 18,
+    },
+    {
+        "name_en": "Gig & platform workers (e-Shram + Ayushman)", "name_hi": "गिग और प्लेटफ़ॉर्म कामगार (ई-श्रम + आयुष्मान)", "name_mr": "गिग व प्लॅटफॉर्म कामगार (ई-श्रम + आयुष्मान)",
+        "benefit_en": "Delivery and app-based workers: register on e-Shram as a platform worker for an ID card; the government has announced ₹5 lakh Ayushman health cover for them",
+        "benefit_hi": "डिलीवरी और ऐप से काम करने वाले: ई-श्रम पर प्लेटफ़ॉर्म कामगार के रूप में पंजीकरण करें; सरकार ने इनके लिए ₹5 लाख आयुष्मान इलाज कवर की घोषणा की है",
+        "benefit_mr": "डिलिव्हरी व ॲपवर काम करणारे: ई-श्रमवर प्लॅटफॉर्म कामगार म्हणून नोंदणी करा; सरकारने त्यांच्यासाठी ₹5 लाख आयुष्मान आरोग्य कवच जाहीर केले आहे",
+        "documents_en": "Aadhaar, mobile linked to Aadhaar, bank account, platform/app name",
+        "documents_hi": "आधार, आधार से जुड़ा मोबाइल, बैंक खाता, किस ऐप/कंपनी में काम",
+        "documents_mr": "आधार, आधार-लिंक मोबाईल, बँक खाते, कोणत्या ॲप/कंपनीत काम",
+        "apply_link": "https://register.eshram.gov.in",
+        "apply_where": "online,csc",
+        "category": "work",
+        "occupation": "gig,driver", "min_age": 16, "max_age": 59,
+    },
+    {
+        "name_en": "Domestic workers welfare board (Gharelu Kamgar)", "name_hi": "घरेलू कामगार कल्याण मंडल", "name_mr": "महाराष्ट्र घरेलू कामगार कल्याण मंडळ",
+        "benefit_en": "Register as a domestic worker to get welfare help from the board, such as health, maternity, children's education and old-age support",
+        "benefit_hi": "घरेलू कामगार के रूप में पंजीकरण करें: बोर्ड से इलाज, प्रसूति, बच्चों की पढ़ाई और बुढ़ापे में मदद",
+        "benefit_mr": "घरकामगार म्हणून नोंदणी करा: मंडळाकडून आरोग्य, प्रसूती, मुलांचे शिक्षण व वृद्धापकाळासाठी मदत",
+        "documents_en": "Aadhaar, employer's letter or self-declaration of work, age proof, photo, bank account",
+        "documents_hi": "आधार, मालिक का पत्र या काम का स्व-घोषणा पत्र, उम्र का प्रमाण, फ़ोटो, बैंक खाता",
+        "documents_mr": "आधार, मालकाचे पत्र किंवा कामाचे स्वयंघोषणापत्र, वयाचा दाखला, फोटो, बँक खाते",
+        "apply_link": "https://mahakamgar.maharashtra.gov.in",
+        "apply_where": "labour",
+        "category": "work",
+        "state": "MH", "occupation": "domestic", "min_age": 18, "max_age": 60,
+    },
+    {
+        "name_en": "NAMASTE (sanitation workers & waste pickers)", "name_hi": "नमस्ते योजना (सफ़ाई कर्मचारी और कचरा बीनने वाले)", "name_mr": "नमस्ते योजना (सफाई कामगार व कचरावेचक)",
+        "benefit_en": "Ayushman health card, free safety kit and training, and up to 50% subsidy to buy sanitation vehicles or machines",
+        "benefit_hi": "आयुष्मान कार्ड, मुफ़्त सुरक्षा किट और प्रशिक्षण, और सफ़ाई गाड़ी/मशीन ख़रीदने पर 50% तक सब्सिडी",
+        "benefit_mr": "आयुष्मान कार्ड, मोफत सुरक्षा किट व प्रशिक्षण, आणि सफाई वाहन/यंत्र घेण्यासाठी 50% पर्यंत अनुदान",
+        "documents_en": "Aadhaar, proof of sanitation or waste-picking work (from the municipal body), bank account",
+        "documents_hi": "आधार, सफ़ाई या कचरा बीनने के काम का प्रमाण (नगर पालिका से), बैंक खाता",
+        "documents_mr": "आधार, सफाई किंवा कचरा वेचण्याच्या कामाचा पुरावा (नगरपालिकेकडून), बँक खाते",
+        "apply_link": "https://socialjustice.gov.in/schemes/37",
+        "apply_where": "panchayat",
+        "category": "work",
+        "occupation": "sanitation",
+    },
+
+    # ---------------- Salaried employees ----------------
+    {
+        "name_en": "PM Viksit Bharat Rozgar Yojana (first job)", "name_hi": "पीएम विकसित भारत रोज़गार योजना (पहली नौकरी)", "name_mr": "पीएम विकसित भारत रोजगार योजना (पहिली नोकरी)",
+        "benefit_en": "Up to ₹15,000 (one month's EPF wage) in two instalments for your first EPFO job started between Aug 2025 and Jul 2027, salary up to ₹1 lakh",
+        "benefit_hi": "अगस्त 2025 से जुलाई 2027 के बीच पहली EPFO वाली नौकरी पर ₹15,000 तक (एक महीने का वेतन), दो किस्तों में; वेतन ₹1 लाख तक",
+        "benefit_mr": "ऑगस्ट 2025 ते जुलै 2027 दरम्यान पहिल्या EPFO नोकरीवर ₹15,000 पर्यंत (एक महिन्याचा पगार), दोन हप्त्यांत; पगार ₹1 लाखांपर्यंत",
+        "documents_en": "UAN (PF number) activated with Aadhaar face authentication, Aadhaar-linked bank account",
+        "documents_hi": "आधार फ़ेस ऑथेंटिकेशन से चालू UAN (PF नंबर), आधार से जुड़ा बैंक खाता",
+        "documents_mr": "आधार फेस ऑथेंटिकेशनने सक्रिय UAN (PF क्रमांक), आधार-लिंक बँक खाते",
+        "apply_link": "https://www.epfindia.gov.in",
+        "apply_where": "employer,online",
+        "category": "work",
+        "occupation": "salaried", "min_age": 18,
+    },
+    {
+        "name_en": "ESIC (health insurance for workers)", "name_hi": "ESIC (कर्मचारी राज्य बीमा)", "name_mr": "ESIC (कर्मचारी राज्य विमा)",
+        "benefit_en": "Free treatment for you and your family at ESIC hospitals, plus paid sick leave and maternity pay, if your salary is up to ₹21,000 a month",
+        "benefit_hi": "₹21,000 महीने तक वेतन पर आपको और परिवार को ESIC अस्पताल में मुफ़्त इलाज, बीमारी की छुट्टी का पैसा और प्रसूति लाभ",
+        "benefit_mr": "दरमहा ₹21,000 पर्यंत पगार असल्यास तुम्हाला व कुटुंबाला ESIC रुग्णालयात मोफत उपचार, आजारपणाची रजा व प्रसूती लाभ",
+        "documents_en": "Your employer registers you; keep the ESIC (IP) number, Aadhaar and family details",
+        "documents_hi": "पंजीकरण आपका मालिक/कंपनी करती है; ESIC (IP) नंबर, आधार और परिवार की जानकारी रखें",
+        "documents_mr": "नोंदणी मालक/कंपनी करते; ESIC (IP) क्रमांक, आधार व कुटुंबाची माहिती ठेवा",
+        "apply_link": "https://www.esic.gov.in",
+        "apply_where": "employer",
+        "category": "health",
+        "occupation": "salaried,labour", "max_monthly_income": 21000,
+    },
+
+    # ---------------- Artists ----------------
+    {
+        "name_en": "Financial Assistance for Veteran Artists", "name_hi": "वरिष्ठ कलाकारों को वित्तीय सहायता", "name_mr": "ज्येष्ठ कलावंतांना आर्थिक सहाय्य",
+        "benefit_en": "Up to ₹6,000 a month for artists and scholars aged 60+ with income up to ₹72,000 a year",
+        "benefit_hi": "60+ उम्र के कलाकारों और विद्वानों को, जिनकी आय ₹72,000 सालाना तक है, ₹6,000 महीना तक",
+        "benefit_mr": "वार्षिक ₹72,000 पर्यंत उत्पन्न असलेल्या 60+ वयाच्या कलावंत व विद्वानांना दरमहा ₹6,000 पर्यंत",
+        "documents_en": "Proof of work in art, age proof, income certificate, Aadhaar, bank account",
+        "documents_hi": "कला में काम का प्रमाण, उम्र का प्रमाण, आय प्रमाण पत्र, आधार, बैंक खाता",
+        "documents_mr": "कलेतील कामाचा पुरावा, वयाचा दाखला, उत्पन्न दाखला, आधार, बँक खाते",
+        "apply_link": "https://www.indiaculture.gov.in",
+        "apply_where": "online",
+        "category": "pension",
+        "occupation": "artist", "min_age": 60, "max_monthly_income": 6000,
+    },
+    {
+        "name_en": "Vruddha Kalakar Mandhan Yojana", "name_hi": "वृद्ध कलाकार मानधन योजना", "name_mr": "वृद्ध साहित्यिक व कलावंत मानधन योजना",
+        "benefit_en": "Monthly honorarium from the state for senior artists and writers aged 50+ who have worked in art for at least 15 years",
+        "benefit_hi": "कम से कम 15 साल कला में काम कर चुके 50+ उम्र के कलाकारों और लेखकों को राज्य से हर महीने मानधन",
+        "benefit_mr": "किमान 15 वर्षे कलेत काम केलेल्या 50+ वयाच्या कलावंत व साहित्यिकांना राज्याकडून मासिक मानधन",
+        "documents_en": "Proof of 15 years in art, age proof, income proof, ration card, Aadhaar, bank passbook",
+        "documents_hi": "15 साल कला में काम का प्रमाण, उम्र का प्रमाण, आय का प्रमाण, राशन कार्ड, आधार, बैंक पासबुक",
+        "documents_mr": "15 वर्षे कलेतील कामाचा पुरावा, वयाचा दाखला, उत्पन्नाचा पुरावा, रेशन कार्ड, आधार, बँक पासबुक",
+        "apply_link": "https://mahasanskruti.org",
+        "apply_where": "tahsil,online",
+        "category": "pension",
+        "state": "MH", "occupation": "artist", "min_age": 50,
+    },
+
+    # ---------------- Business and job seekers ----------------
+    {
+        "name_en": "Stand-Up India (SC/ST and women entrepreneurs)", "name_hi": "स्टैंड-अप इंडिया (SC/ST और महिला उद्यमी)", "name_mr": "स्टँड-अप इंडिया (SC/ST व महिला उद्योजक)",
+        "benefit_en": "Bank loan of ₹10 lakh to ₹1 crore for SC/ST or women starting their first business, repay over up to 7 years",
+        "benefit_hi": "पहला व्यवसाय शुरू करने वाले SC/ST या महिलाओं को ₹10 लाख से ₹1 करोड़ तक बैंक लोन, 7 साल तक में चुकाएं",
+        "benefit_mr": "पहिला व्यवसाय सुरू करणाऱ्या SC/ST किंवा महिलांना ₹10 लाख ते ₹1 कोटी बँक कर्ज, 7 वर्षांपर्यंत परतफेड",
+        "documents_en": "Aadhaar, PAN, project report, caste certificate (SC/ST), address proof",
+        "documents_hi": "आधार, पैन, प्रोजेक्ट रिपोर्ट, जाति प्रमाण पत्र (SC/ST), पते का प्रमाण",
+        "documents_mr": "आधार, पॅन, प्रकल्प अहवाल, जातीचा दाखला (SC/ST), पत्त्याचा पुरावा",
+        "apply_link": "https://www.standupmitra.in",
+        "apply_where": "bank,online",
+        "category": "work",
+        "occupation": "business,unemployed", "min_age": 18,
+    },
+    {
+        "name_en": "PMEGP (PM Employment Generation Programme)", "name_hi": "प्रधानमंत्री रोज़गार सृजन कार्यक्रम (PMEGP)", "name_mr": "प्रधानमंत्री रोजगार निर्मिती कार्यक्रम (PMEGP)",
+        "benefit_en": "Bank loan for a new small business with 15%–35% subsidy (more in villages and for SC/ST, OBC, women, disabled); up to ₹50 lakh manufacturing, ₹20 lakh service",
+        "benefit_hi": "नया छोटा धंधा शुरू करने पर बैंक लोन और 15%–35% सब्सिडी (गाँव, SC/ST, OBC, महिला, दिव्यांग को ज़्यादा); उत्पादन ₹50 लाख, सेवा ₹20 लाख तक",
+        "benefit_mr": "नवीन लघु व्यवसायासाठी बँक कर्ज व 15%–35% अनुदान (गाव, SC/ST, OBC, महिला, दिव्यांगांना जास्त); उत्पादन ₹50 लाख, सेवा ₹20 लाखांपर्यंत",
+        "documents_en": "Aadhaar, project report, education certificate, caste certificate (if any), photo",
+        "documents_hi": "आधार, प्रोजेक्ट रिपोर्ट, शिक्षा प्रमाण पत्र, जाति प्रमाण पत्र (अगर हो), फ़ोटो",
+        "documents_mr": "आधार, प्रकल्प अहवाल, शैक्षणिक दाखला, जातीचा दाखला (असल्यास), फोटो",
+        "apply_link": "https://www.kviconline.gov.in/pmegpeportal",
+        "apply_where": "online,bank",
+        "category": "work",
+        "occupation": "business,artisan,vendor,unemployed", "min_age": 18,
     },
 ]

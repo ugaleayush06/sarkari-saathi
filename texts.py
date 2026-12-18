@@ -8,6 +8,15 @@ OCCUPATION_NAMES = {
     "artisan":  {"en": "artisan",         "hi": "कारीगर",     "mr": "कारागीर"},
     "business": {"en": "business owner",  "hi": "दुकानदार",    "mr": "व्यावसायिक"},
     "vendor":   {"en": "street vendor",   "hi": "फेरीवाले",    "mr": "फेरीवाले"},
+    "fisher":     {"en": "fisherman / fish farmer", "hi": "मछुआरे / मछली पालक", "mr": "मच्छीमार / मत्स्यपालक"},
+    "livestock":  {"en": "dairy / livestock farmer", "hi": "पशुपालक (डेयरी, बकरी, मुर्गी)", "mr": "पशुपालक (दुग्ध, शेळी, कोंबडी)"},
+    "driver":     {"en": "auto / taxi / vehicle driver", "hi": "ड्राइवर (ऑटो, टैक्सी)", "mr": "चालक (रिक्षा, टॅक्सी)"},
+    "gig":        {"en": "delivery / app-based (gig) worker", "hi": "डिलीवरी / ऐप वाला (गिग) काम", "mr": "डिलिव्हरी / ॲप-आधारित (गिग) काम"},
+    "domestic":   {"en": "domestic worker", "hi": "घरेलू कामगार", "mr": "घरकामगार"},
+    "sanitation": {"en": "sanitation worker / waste picker", "hi": "सफ़ाई कर्मचारी / कचरा बीनने वाले", "mr": "सफाई कामगार / कचरावेचक"},
+    "salaried":   {"en": "salaried employee", "hi": "नौकरीपेशा (कंपनी में नौकरी)", "mr": "नोकरदार (कंपनीत नोकरी)"},
+    "artist":     {"en": "artist / performer", "hi": "कलाकार", "mr": "कलावंत"},
+    "unemployed": {"en": "looking for work", "hi": "बेरोज़गार (काम की तलाश)", "mr": "बेरोजगार (कामाच्या शोधात)"},
     "other":    {"en": "other work",      "hi": "अन्य काम",    "mr": "इतर काम"},
 }
 
@@ -113,6 +122,10 @@ WHERE_TEXT = {
     "tahsil":    {"en": "🏢 Tahsil / Talathi office", "hi": "🏢 तहसील / तलाठी कार्यालय", "mr": "🏢 तहसील / तलाठी कार्यालय"},
     "depot":     {"en": "🚌 ST bus depot", "hi": "🚌 ST बस डिपो", "mr": "🚌 एसटी आगार"},
     "college":   {"en": "🎓 Your college", "hi": "🎓 अपना कॉलेज", "mr": "🎓 तुमचे महाविद्यालय"},
+    "rto":       {"en": "🚗 RTO office", "hi": "🚗 RTO कार्यालय", "mr": "🚗 आरटीओ कार्यालय"},
+    "labour":    {"en": "🏢 Labour office", "hi": "🏢 श्रम (कामगार) कार्यालय", "mr": "🏢 कामगार कार्यालय"},
+    "fisheries": {"en": "🐟 Fisheries office / fishermen's society", "hi": "🐟 मत्स्य विभाग / मछुआरा सहकारी संस्था", "mr": "🐟 मत्स्यव्यवसाय कार्यालय / मच्छीमार संस्था"},
+    "employer":  {"en": "🏭 Through your employer (HR)", "hi": "🏭 अपने मालिक/कंपनी (HR) के ज़रिए", "mr": "🏭 तुमच्या मालक/कंपनी (HR) मार्फत"},
 }
 
 

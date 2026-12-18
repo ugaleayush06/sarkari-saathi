@@ -27,9 +27,11 @@ YES_NO_FIELDS = [
     ("needs_disability", "Only people with a disability"),
     ("no_taxpayers", "Income tax payers cannot apply"),
 ]
-OCCUPATIONS = ["farmer", "student", "labour", "artisan", "business", "vendor"]
+OCCUPATIONS = ["farmer", "student", "labour", "artisan", "business", "vendor", "fisher", "livestock", "driver",
+               "gig", "domestic", "sanitation", "salaried", "artist", "unemployed"]
 CATEGORY_CODES = ["farming", "health", "women", "pension", "work", "education", "home"]
-APPLY_PLACES = ["csc", "bank", "post", "panchayat", "online", "hospital", "anganwadi", "gas", "ration", "tahsil", "depot", "college"]
+APPLY_PLACES = ["csc", "bank", "post", "panchayat", "online", "hospital", "anganwadi", "gas", "ration", "tahsil", "depot", "college",
+                "rto", "labour", "fisheries", "employer"]
 
 FORM_FIELDS = dict(text_fields=TEXT_FIELDS, number_fields=NUMBER_FIELDS,
                    yes_no_fields=YES_NO_FIELDS, occupations=OCCUPATIONS,

@@ -15,7 +15,8 @@ API_KEY = os.environ.get("GEMINI_API_KEY")
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 
-OCCUPATIONS = ["farmer", "student", "labour", "artisan", "vendor", "business", "other"]
+OCCUPATIONS = ["farmer", "student", "labour", "artisan", "vendor", "business", "fisher", "livestock", "driver",
+               "gig", "domestic", "sanitation", "salaried", "artist", "unemployed", "other"]
 YES_NO = ["bpl", "no_pucca_house", "reserved_category", "pregnant", "girl_child",
           "widow", "disability", "taxpayer"]
 
@@ -41,9 +42,15 @@ Rules:
 - age: the speaker's own age in years (not a child's age).
 - gender: "f" or "m". Work it out from words like widow or wife, or from Hindi/Marathi grammar
   (karti/karta, करती/करता, वर्षांची/वर्षांचा).
-- occupation: farmer; student; labour (daily wage, construction, factory, domestic worker);
-  artisan (tailor, carpenter, potter, barber, cobbler, blacksmith, weaver); vendor (street vendor,
-  cart, thela, sells vegetables on the road); business (shop owner); other.
+- occupation: farmer (grows crops); fisher (fishing or fish farming); livestock (dairy, cows, buffaloes,
+  goats, poultry, as their main work); student; labour (daily wage, construction, factory, farm labour);
+  domestic (works in other people's homes: cooking, cleaning, maid); sanitation (sweeper, sewer or
+  septic tank cleaning, waste picker); driver (auto-rickshaw, taxi, tempo, truck); gig (delivery or
+  app-based work: Swiggy, Zomato, Uber, Ola, Rapido); artisan (tailor, carpenter, potter, barber,
+  cobbler, blacksmith, weaver); vendor (street vendor, cart, thela, sells vegetables on the road);
+  business (shop owner, own small business); salaried (regular job with a salary in a company or
+  office); artist (singer, folk artist, musician, dancer, writer); unemployed (looking for work);
+  other. A farmer who also keeps a few animals is "farmer".
 - monthly_income: the whole family's income per month in rupees. Yearly income -> divide by 12.
   "10 hazar" = 10000, "1.5 lakh" = 150000.
 - state: "MH" if they live in Maharashtra or a city in it, "OTHER" for any other state, else null.
@@ -84,7 +91,8 @@ def clean(result):
 FIELDS_HELP = """
 Reply with ONLY a JSON object with exactly these keys (use null when unknown):
 age (number), gender ("f" or "m"), occupation (one of: farmer, student, labour, artisan,
-vendor, business, other), monthly_income (number), state ("MH" or "OTHER"),
+vendor, business, fisher, livestock, driver, gig, domestic, sanitation, salaried, artist,
+unemployed, other), monthly_income (number), state ("MH" or "OTHER"),
 bpl, no_pucca_house, reserved_category, pregnant, girl_child, widow, disability, taxpayer
 (each true, false or null).
 """
