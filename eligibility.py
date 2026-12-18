@@ -1,14 +1,15 @@
 from database import get_connection
+from texts import reason_text
 
-# Yes/no rules: database column -> (person's detail, reason shown to the user)
+# Yes/no rules: database column -> person's detail
 YES_NO_RULES = {
-    "needs_bpl": ("bpl", "you have a BPL / ration card"),
-    "needs_no_pucca_house": ("no_pucca_house", "you don't have a pucca house"),
-    "needs_reserved_category": ("reserved_category", "you belong to SC / ST / OBC"),
-    "needs_pregnant": ("pregnant", "you are pregnant"),
-    "needs_girl_child": ("girl_child", "you have a daughter under 10"),
-    "needs_widow": ("widow", "you are a widow"),
-    "needs_disability": ("disability", "you have a disability"),
+    "needs_bpl": "bpl",
+    "needs_no_pucca_house": "no_pucca_house",
+    "needs_reserved_category": "reserved_category",
+    "needs_pregnant": "pregnant",
+    "needs_girl_child": "girl_child",
+    "needs_widow": "widow",
+    "needs_disability": "disability",
 }
 
 
@@ -17,7 +18,7 @@ def check_scheme(scheme, person):
 
     Returns (status, reasons, missing):
       status  = "yes" (eligible), "no" (not eligible) or "maybe" (need more details)
-      reasons = why the person qualifies
+      reasons = why the person qualifies, as pairs like ("age", 45)
       missing = details we still need to ask the person
     """
     reasons = []
@@ -30,7 +31,7 @@ def check_scheme(scheme, person):
         elif person["state"] != scheme["state"]:
             return "no", [], []
         else:
-            reasons.append("you live in Maharashtra")
+            reasons.append(("state", None))
 
     # 2. Age limits
     if scheme["min_age"] is not None or scheme["max_age"] is not None:
@@ -42,7 +43,7 @@ def check_scheme(scheme, person):
                 return "no", [], []
             if scheme["max_age"] is not None and age > scheme["max_age"]:
                 return "no", [], []
-            reasons.append(f"you are {age} years old")
+            reasons.append(("age", age))
 
     # 3. Gender
     if scheme["gender"]:
@@ -52,7 +53,7 @@ def check_scheme(scheme, person):
         elif gender != scheme["gender"]:
             return "no", [], []
         else:
-            reasons.append("you are a woman")
+            reasons.append(("gender", None))
 
     # 4. Occupation (a scheme can allow several, e.g. "labour,vendor,artisan")
     if scheme["occupation"]:
@@ -63,7 +64,7 @@ def check_scheme(scheme, person):
         elif occupation not in allowed:
             return "no", [], []
         else:
-            reasons.append(f"you work as a {occupation}")
+            reasons.append(("occupation", occupation))
 
     # 5. Income limit
     if scheme["max_monthly_income"] is not None:
@@ -73,10 +74,10 @@ def check_scheme(scheme, person):
         elif income > scheme["max_monthly_income"]:
             return "no", [], []
         else:
-            reasons.append(f"your family earns ₹{income:,} a month, within the limit")
+            reasons.append(("income", income))
 
     # 6. Yes/no rules (BPL, pregnant, widow, ...)
-    for column, (detail, reason) in YES_NO_RULES.items():
+    for column, detail in YES_NO_RULES.items():
         if scheme[column] == 1:
             value = person.get(detail)
             if value is None and detail == "pregnant" and person.get("gender") == "m":
@@ -86,7 +87,7 @@ def check_scheme(scheme, person):
             elif value is False:
                 return "no", [], []
             else:
-                reasons.append(reason)
+                reasons.append((detail, None))
 
     # 7. Income tax payers are excluded from some schemes.
     #    If we don't know, we assume the person does not pay tax (true for most of our users).
@@ -98,8 +99,9 @@ def check_scheme(scheme, person):
     return "yes", reasons, []
 
 
-def find_schemes(person):
-    """Check every active scheme. Returns two lists: eligible and maybe."""
+def find_schemes(person, lang="en"):
+    """Check every active scheme. Returns two lists: eligible and maybe.
+    lang = "en", "hi" or "mr": the language of the reasons."""
     conn = get_connection()
     schemes = conn.execute("SELECT * FROM schemes WHERE is_active = 1").fetchall()
     conn.close()
@@ -108,6 +110,7 @@ def find_schemes(person):
     maybe = []
     for scheme in schemes:
         status, reasons, missing = check_scheme(scheme, person)
+        reasons = [reason_text(r, lang) for r in reasons]   # ("age", 45) -> "you are 45 years old"
         if status == "yes":
             eligible.append({"scheme": scheme, "reasons": reasons})
         elif status == "maybe":
@@ -118,9 +121,9 @@ def find_schemes(person):
 # ---------- Test: run "python eligibility.py" ----------
 if __name__ == "__main__":
     farmer = {
-        "age": 30,
-        "gender": "f",
-        "occupation": "vendor",
+        "age": 45,
+        "gender": "m",
+        "occupation": "farmer",
         "monthly_income": 8000,
         "state": "MH",
         "bpl": True,

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>सरकारी साथी - बोलकर योजनाएं खोजें</title>
+  <style>
+    body { font-family: system-ui, "Noto Sans Devanagari", sans-serif; max-width: 760px; margin: 0 auto; padding: 16px; font-size: 18px; color: #1b1b1b; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { color: #e8621a; margin: 8px 0; font-size: 30px; }
+    .langs button { font-size: 17px; padding: 8px 14px; border: 2px solid #e8621a; background: #fff; color: #e8621a; border-radius: 999px; cursor: pointer; }
+    .langs button.on { background: #e8621a; color: #fff; }
+    .talk { background: #fff3ea; border-radius: 16px; padding: 20px; text-align: center; margin: 12px 0; }
+    #mic { width: 140px; height: 140px; border-radius: 50%; border: 0; background: #e8621a; color: #fff; font-size: 60px; cursor: pointer; box-shadow: 0 0 0 10px rgba(232,98,26,.18); }
+    #mic.on { animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 22px rgba(232,98,26,.08); } }
+    #micnote { margin: 12px 0; color: #555; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 80px; font-size: 18px; padding: 10px; border: 2px solid #ddd; border-radius: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; justify-content: center; }
+    .btn { font-size: 18px; padding: 10px 20px; border: 0; border-radius: 10px; background: #1b1b1b; color: #fff; cursor: pointer; }
+    .btn.light { background: #fff; color: #1b1b1b; border: 2px solid #ddd; }
+    select { font-size: 17px; padding: 8px; }
+    .samples button { font-size: 15px; background: #fff; border: 1px solid #ddd; border-radius: 999px; padding: 6px 12px; margin: 4px; cursor: pointer; text-align: left; }
+    .chips span { display: inline-block; background: #e8f5ec; color: #0f7a2e; border-radius: 999px; padding: 4px 12px; margin: 3px; font-size: 16px; }
+    .card { border: 1px solid #ddd; border-left: 6px solid #0f7a2e; border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+    .card h3 { margin: 0 0 6px; }
+    .why { color: #0f7a2e; }
+    .question { background: #fff8e6; border: 1px solid #f0d58a; border-radius: 12px; padding: 12px 16px; margin: 10px 0; }
+    .question button { font-size: 18px; padding: 8px 22px; margin: 6px 6px 0 0; border-radius: 10px; border: 2px solid #1b1b1b; background: #fff; cursor: pointer; }
+    .muted { color: #666; font-size: 16px; }
+    #error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>सरकारी साथी</h1>
+    <div class="langs">
+      <button data-lang="hi" class="on">हिंदी</button>
+      <button data-lang="en">English</button>
+      <button data-lang="mr">मराठी</button>
+    </div>
+  </header>
+
+  <section class="talk">
+    <button id="mic" aria-label="Speak">🎤</button>
+    <p id="micnote"></p>
+    <textarea id="say"></textarea>
+    <div class="row">
+      <label><span id="statelabel"></span>
+        <select id="state">
+          <option value="MH">Maharashtra / महाराष्ट्र</option>
+          <option value="OTHER">Other state / दूसरा राज्य</option>
+        </select>
+      </label>
+      <button class="btn" id="go"></button>
+      <button class="btn light" id="listen" hidden></button>
+    </div>
+    <p id="error"></p>
+    <div class="samples" id="samples"></div>
+  </section>
+
+  <section id="results"></section>
+
+  <script>
+  {
+    // ---------- Words shown on the page, in 3 languages ----------
+    const T = {
+      hi: { mic: "माइक दबाइए और अपने बारे में बोलिए", listening: "सुन रहे हैं... बोलना खत्म हो तो रुकें",
+            placeholder: "या यहां लिखिए, जैसे: मैं 45 साल का किसान हूं",
+            go: "योजनाएं खोजें", listen: "🔊 सुनें", state: "राज्य: ", samples: "उदाहरण दबाइए:",
+            understood: "हमने समझा:", found: n => `आपके लिए ${n} योजनाएं`, why: "क्यों:", docs: "कागज़:",
+            apply: "आवेदन करें →", questions: "इन सवालों का जवाब दें, और योजनाएं मिल सकती हैं:",
+            yes: "हां", no: "नहीं", tell: "और योजनाओं के लिए बताइए:", maybe: "शायद ये भी:",
+            say: n => `आपको ${n} योजनाएं मिल सकती हैं।`, nomic: "इस ब्राउज़र में माइक नहीं चलता। कृपया Chrome इस्तेमाल करें या लिखें।",
+            empty: "पहले कुछ बोलिए या लिखिए।", failed: "कुछ गड़बड़ हुई। फिर से कोशिश करें।" },
+      en: { mic: "Tap the mic and tell us about yourself", listening: "Listening... pause when you are done",
+            placeholder: "Or type here, e.g. I am a 45 year old farmer",
+            go: "Find schemes", listen: "🔊 Listen", state: "State: ", samples: "Try an example:",
+            understood: "We understood:", found: n => `${n} schemes for you`, why: "Why:", docs: "Documents:",
+            apply: "Apply →", questions: "Answer these to find more schemes:",
+            yes: "Yes", no: "No", tell: "To find more schemes, tell us:", maybe: "You may also get:",
+            say: n => `You may be eligible for ${n} schemes.`, nomic: "The mic doesn't work in this browser. Please use Chrome or type instead.",
+            empty: "Please speak or type something first.", failed: "Something went wrong. Please try again." },
+      mr: { mic: "माइक दाबा आणि तुमच्याबद्दल सांगा", listening: "ऐकत आहोत... बोलून झाल्यावर थांबा",
+            placeholder: "किंवा इथे लिहा, जसे: मी 45 वर्षांचा शेतकरी आहे",
+            go: "योजना शोधा", listen: "🔊 ऐका", state: "राज्य: ", samples: "उदाहरण दाबा:",
+            understood: "आम्ही समजलो:", found: n => `तुमच्यासाठी ${n} योजना`, why: "का:", docs: "कागदपत्रे:",
+            apply: "अर्ज करा →", questions: "या प्रश्नांची उत्तरे द्या, आणखी योजना मिळू शकतात:",
+            yes: "हो", no: "नाही", tell: "आणखी योजनांसाठी सांगा:", maybe: "कदाचित या देखील:",
+            say: n => `तुम्हाला ${n} योजना मिळू शकतात.`, nomic: "या ब्राउझरमध्ये माइक चालत नाही. कृपया Chrome वापरा किंवा लिहा.",
+            empty: "आधी काहीतरी बोला किंवा लिहा.", failed: "काहीतरी चुकले. पुन्हा प्रयत्न करा." },
+    };
+    const SAMPLES = {
+      hi: ["मैं 45 साल का किसान हूं, महीने की कमाई 8 हजार है और राशन कार्ड है",
+           "मैं 32 साल की महिला हूं, गरीब परिवार से हूं और मेरी 3 साल की बेटी है",
+           "main 28 saal ka majdoor hu, 9000 rupaye mahina kamata hu"],
+      en: ["I am a 20 year old OBC college student, family income 1.5 lakh per year",
+           "I am a 30 year old woman street vendor, I earn 9000 a month",
+           "I am 72 years old and I have a ration card"],
+      mr: ["मी 50 वर्षांचा शेतकरी आहे, महिन्याला 8 हजार उत्पन्न आहे",
+           "मी 32 वर्षांची महिला आहे, माझ्याकडे रेशन कार्ड आहे आणि मला 3 वर्षांची मुलगी आहे",
+           "मी 25 वर्षांचा फेरीवाला आहे, रोज भाजी विकतो"],
+    };
+    const SPEECH_LANG = { hi: "hi-IN", en: "en-IN", mr: "mr-IN" };
+
+    let lang = "hi";
+    let answers = {};       // answers to follow-up questions, e.g. {pregnant: false}
+    let lastResult = null;
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+    function applyLanguage() {
+      const t = T[lang];
+      document.documentElement.lang = lang;
+      document.querySelectorAll(".langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+      $("micnote").textContent = t.mic;
+      $("say").placeholder = t.placeholder;
+      $("go").textContent = t.go;
+      $("listen").textContent = t.listen;
+      $("statelabel").textContent = t.state;
+      $("samples").innerHTML = `<p class="muted">${t.samples}</p>` +
+        SAMPLES[lang].map((s, i) => `<button data-i="${i}">${esc(s)}</button>`).join("");
+      if ($("say").value.trim()) findSchemes();   // show results in the new language
+    }
+
+    // ---------- Ask the server ----------
+    async function findSchemes() {
+      const text = $("say").value.trim();
+      $("error").textContent = "";
+      if (!text) { $("error").textContent = T[lang].empty; return; }
+      try {
+        const response = await fetch("/api/find", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, lang, state: $("state").value, answers }),
+        });
+        if (!response.ok) throw new Error(response.status);
+        lastResult = await response.json();
+        showResults(lastResult);
+      } catch (e) {
+        $("error").textContent = T[lang].failed;
+      }
+    }
+
+    function showResults(r) {
+      const t = T[lang];
+      let html = `<p><b>${t.understood}</b></p><div class="chips">${r.understood.map(c => `<span>${esc(c)}</span>`).join("")}</div>`;
+
+      if (r.questions.length) {
+        html += `<h3>${t.questions}</h3>` + r.questions.slice(0, 3).map(q => `
+          <div class="question">${esc(q.text)}<br>
+            <button data-key="${q.key}" data-answer="yes">${t.yes}</button>
+            <button data-key="${q.key}" data-answer="no">${t.no}</button>
+          </div>`).join("");
+      }
+      if (r.still_need.length) {
+        html += `<p class="muted">${t.tell} ${r.still_need.map(esc).join(", ")}</p>`;
+      }
+
+      html += `<h2>${t.found(r.eligible.length)}</h2>` + r.eligible.map(s => `
+        <div class="card">
+          <h3>${esc(s.name)}</h3>
+          <p>${esc(s.benefit)}</p>
+          ${s.reasons.length ? `<p class="why"><b>${t.why}</b> ${s.reasons.map(esc).join(", ")}</p>` : ""}
+          <p><b>${t.docs}</b> ${esc(s.documents)}</p>
+          <a href="${esc(s.link)}" target="_blank" rel="noopener">${t.apply}</a>
+        </div>`).join("");
+
+      if (r.maybe.length) {
+        html += `<p class="muted"><b>${t.maybe}</b> ${r.maybe.map(s => esc(s.name)).join(", ")}</p>`;
+      }
+      $("results").innerHTML = html;
+      $("listen").hidden = !r.eligible.length;
+    }
+
+    // ---------- Voice input (speech to text) ----------
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let listening = false;
+
+    $("mic").addEventListener("click", () => {
+      if (!SpeechRecognition) { $("error").textContent = T[lang].nomic; return; }
+      if (listening) { recognition.stop(); return; }
+      recognition = new SpeechRecognition();
+      recognition.lang = SPEECH_LANG[lang];
+      recognition.interimResults = true;     // show words while the person is still speaking
+      recognition.onresult = event => {
+        let text = "";
+        for (const result of event.results) text += result[0].transcript;
+        $("say").value = text;
+        if (event.results[event.results.length - 1].isFinal) { answers = {}; findSchemes(); }
+      };
+      recognition.onerror = () => { $("error").textContent = T[lang].nomic; };
+      recognition.onend = () => { listening = false; $("mic").classList.remove("on"); $("micnote").textContent = T[lang].mic; };
+      recognition.start();
+      listening = true;
+      $("mic").classList.add("on");
+      $("micnote").textContent = T[lang].listening;
+    });
+
+    // ---------- Voice output (text to speech) ----------
+    $("listen").addEventListener("click", () => {
+      if (!lastResult || !window.speechSynthesis) return;
+      const names = lastResult.eligible.map(s => s.name).join(", ");
+      const utterance = new SpeechSynthesisUtterance(T[lang].say(lastResult.eligible.length) + " " + names);
+      utterance.lang = SPEECH_LANG[lang];
+      const voice = speechSynthesis.getVoices().find(v => v.lang.replace("_", "-").startsWith(lang));
+      if (voice) utterance.voice = voice;
+      utterance.rate = 0.9;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utterance);
+    });
+
+    // ---------- Buttons ----------
+    $("go").addEventListener("click", () => { answers = {}; findSchemes(); });
+    $("state").addEventListener("change", () => { if ($("say").value.trim()) findSchemes(); });
+    $("samples").addEventListener("click", e => {
+      const b = e.target.closest("button[data-i]");
+      if (!b) return;
+      $("say").value = SAMPLES[lang][b.dataset.i];
+      answers = {};
+      findSchemes();
+    });
+    $("results").addEventListener("click", e => {
+      const b = e.target.closest("button[data-key]");
+      if (!b) return;
+      answers[b.dataset.key] = b.dataset.answer === "yes";
+      findSchemes();
+    });
+    document.querySelector(".langs").addEventListener("click", e => {
+      const b = e.target.closest("button[data-lang]");
+      if (b) { lang = b.dataset.lang; applyLanguage(); }
+    });
+
+    applyLanguage();
+  }
+  </script>
+</body>
+</html>

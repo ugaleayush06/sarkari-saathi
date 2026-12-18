@@ -1,8 +1,10 @@
 import os
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, jsonify
 from database import get_connection
 from eligibility import find_schemes
 from admin import admin
+from understand import understand
+from texts import QUESTION_TEXT, YES_NO_DETAILS, describe_person
 
 app = Flask(__name__)
 # The secret key protects the login session. Change it before putting the site online.
@@ -51,8 +53,10 @@ def read_yes_no(text):
 @app.route("/")
 def home():
     return ("<h1>सरकारी साथी - Sarkari Saathi</h1>"
-            "<p><a href='/check'>अपनी योजनाएं खोजें (Find my schemes)</a></p>"
-            "<p><a href='/schemes'>सभी योजनाएं देखें (All schemes)</a></p>")
+            "<p><a href='/speak'>🎤 बोलकर योजनाएं खोजें (Speak to find schemes)</a></p>"
+            "<p><a href='/check'>फ़ॉर्म भरकर खोजें (Fill a form)</a></p>"
+            "<p><a href='/schemes'>सभी योजनाएं देखें (All schemes)</a></p>"
+            "<p><small><a href='/admin'>Admin</a></small></p>")
 
 
 @app.route("/schemes")
@@ -81,7 +85,7 @@ def check():
     for key, hindi, english in QUESTIONS:
         person[key] = read_yes_no(form.get(key))
 
-    eligible, maybe = find_schemes(person)
+    eligible, maybe = find_schemes(person, lang="hi")
 
     # Save the search, for the admin dashboard later
     conn = get_connection()
@@ -94,6 +98,61 @@ def check():
 
     return render_template("check.html", questions=QUESTIONS, person=person,
                            eligible=eligible, maybe=maybe, missing_text=MISSING_TEXT)
+
+
+LANGUAGES = ("hi", "en", "mr")
+
+
+@app.route("/speak")
+def speak():
+    return render_template("speak.html")
+
+
+@app.route("/api/find", methods=["POST"])
+def api_find():
+    """The voice page sends {text, lang, state, answers} and gets the schemes back as JSON."""
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()[:1000]
+    lang = data.get("lang") if data.get("lang") in LANGUAGES else "hi"
+
+    person = understand(text)
+    if not person.get("state") and data.get("state") in ("MH", "OTHER"):
+        person["state"] = data["state"]
+    for key, value in (data.get("answers") or {}).items():   # answers to follow-up questions
+        if key in YES_NO_DETAILS and isinstance(value, bool):
+            person[key] = value
+
+    eligible, maybe = find_schemes(person, lang)
+
+    # Follow-up questions: ask first about the details that most "maybe" schemes are waiting for
+    counts = {}
+    for item in maybe:
+        for key in item["missing"]:
+            counts[key] = counts.get(key, 0) + 1
+    ordered = sorted(counts, key=counts.get, reverse=True)
+    questions = [{"key": k, "text": QUESTION_TEXT[k][lang]} for k in ordered if k in YES_NO_DETAILS]
+    still_need = [QUESTION_TEXT[k][lang] for k in ordered if k not in YES_NO_DETAILS]
+
+    if text and not data.get("answers"):   # save only new searches, not every answer click
+        conn = get_connection()
+        conn.execute("INSERT INTO searches (user_text, language, schemes_found) VALUES (?, ?, ?)",
+                     (text, lang, len(eligible)))
+        conn.commit()
+        conn.close()
+
+    return jsonify(
+        understood=describe_person(person, lang),
+        eligible=[{
+            "name": item["scheme"][f"name_{lang}"],
+            "benefit": item["scheme"][f"benefit_{lang}"],
+            "documents": item["scheme"][f"documents_{lang}"],
+            "link": item["scheme"]["apply_link"],
+            "reasons": item["reasons"],
+        } for item in eligible],
+        maybe=[{"name": item["scheme"][f"name_{lang}"]} for item in maybe],
+        questions=questions,
+        still_need=still_need,
+    )
 
 
 if __name__ == "__main__":
