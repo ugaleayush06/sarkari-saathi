@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>अपनी योजनाएं खोजें - Sarkari Saathi</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 16px; font-size: 18px; }
+    h1 { color: #e8621a; }
+    form { background: #fff3ea; padding: 16px; border-radius: 12px; }
+    label { display: block; margin: 12px 0 4px; font-weight: 600; }
+    input, select { font-size: 18px; padding: 8px; width: 100%; box-sizing: border-box; }
+    button { margin-top: 16px; font-size: 20px; padding: 12px 24px; background: #e8621a; color: white; border: 0; border-radius: 10px; }
+    .card { border: 1px solid #ddd; border-left: 6px solid #0f7a2e; border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+    .maybe { border-left-color: #e8a01a; }
+    .why { color: #0f7a2e; }
+    small { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>अपनी योजनाएं खोजें</h1>
+  <p><small>Find the government schemes you can get. जो पता न हो, उसे खाली छोड़ दें (leave blank if you don't know).</small></p>
+
+  <form method="post">
+    <label>उम्र (Age)</label>
+    <input type="number" name="age" min="0" max="120" value="{{ person.age if person and person.age is not none else '' }}">
+
+    <label>लिंग (Gender)</label>
+    <select name="gender">
+      <option value="">—</option>
+      <option value="f" {% if person and person.gender == 'f' %}selected{% endif %}>महिला (Female)</option>
+      <option value="m" {% if person and person.gender == 'm' %}selected{% endif %}>पुरुष (Male)</option>
+    </select>
+
+    <label>काम (Work)</label>
+    <select name="occupation">
+      <option value="">—</option>
+      {% for value, text in [('farmer', 'किसान (Farmer)'), ('student', 'छात्र (Student)'), ('labour', 'मज़दूर (Labourer)'),
+                             ('artisan', 'कारीगर (Artisan)'), ('vendor', 'फेरीवाला (Street vendor)'),
+                             ('business', 'दुकान / बिज़नेस (Business)'), ('other', 'अन्य (Other)')] %}
+        <option value="{{ value }}" {% if person and person.occupation == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+
+    <label>परिवार की महीने की कमाई ₹ (Family income per month)</label>
+    <input type="number" name="monthly_income" min="0" value="{{ person.monthly_income if person and person.monthly_income is not none else '' }}">
+
+    <label>राज्य (State)</label>
+    <select name="state">
+      <option value="">—</option>
+      <option value="MH" {% if person and person.state == 'MH' %}selected{% endif %}>महाराष्ट्र (Maharashtra)</option>
+      <option value="OTHER" {% if person and person.state == 'OTHER' %}selected{% endif %}>दूसरा राज्य (Other state)</option>
+    </select>
+
+    {% for key, hindi, english in questions %}
+      <label>{{ hindi }} <small>({{ english }})</small></label>
+      <select name="{{ key }}">
+        <option value="">पता नहीं (Don't know)</option>
+        <option value="yes" {% if person and person[key] == true %}selected{% endif %}>हां (Yes)</option>
+        <option value="no" {% if person and person[key] == false %}selected{% endif %}>नहीं (No)</option>
+      </select>
+    {% endfor %}
+
+    <button type="submit">योजनाएं खोजें (Find schemes)</button>
+  </form>
+
+  {% if person %}
+    <h2>आपके लिए {{ eligible|length }} योजनाएं</h2>
+    {% for item in eligible %}
+      <div class="card">
+        <h3>{{ item.scheme.name_hi }} <small>/ {{ item.scheme.name_en }}</small></h3>
+        <p><b>लाभ:</b> {{ item.scheme.benefit_hi }}</p>
+        {% if item.reasons %}<p class="why"><b>क्यों:</b> {{ item.reasons|join(', ') }}</p>{% endif %}
+        <p><b>कागज़:</b> {{ item.scheme.documents_hi }}</p>
+        <a href="{{ item.scheme.apply_link }}" target="_blank">आवेदन करें →</a>
+      </div>
+    {% endfor %}
+
+    {% if maybe %}
+      <h2>शायद ये भी मिल सकती हैं ({{ maybe|length }})</h2>
+      <p><small>Answer these to know for sure:</small></p>
+      {% for item in maybe %}
+        <div class="card maybe">
+          <h3>{{ item.scheme.name_hi }} <small>/ {{ item.scheme.name_en }}</small></h3>
+          <p><b>लाभ:</b> {{ item.scheme.benefit_hi }}</p>
+          <p><b>बताइए:</b>
+            {% for m in item.missing %}{{ missing_text[m] }}{% if not loop.last %}; {% endif %}{% endfor %}
+          </p>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endif %}
+</body>
+</html>

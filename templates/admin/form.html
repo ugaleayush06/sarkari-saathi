@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% set s = scheme or {} %}
+{% block title %}{{ 'Edit scheme' if s.get('id') else 'New scheme' }}{% endblock %}
+{% block content %}
+  <h2>{{ 'Edit: ' ~ s.get('name_en') if s.get('id') else 'Add a new scheme' }}</h2>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <form method="post">
+    <fieldset>
+      <legend>Name, benefit and documents</legend>
+      {% for column, label in text_fields %}
+        <label for="{{ column }}">{{ label }}</label>
+        {% if column.startswith('benefit') or column.startswith('documents') %}
+          <textarea id="{{ column }}" name="{{ column }}">{{ s.get(column) or '' }}</textarea>
+        {% else %}
+          <input type="text" id="{{ column }}" name="{{ column }}" value="{{ s.get(column) or '' }}">
+        {% endif %}
+      {% endfor %}
+    </fieldset>
+
+    <fieldset>
+      <legend>Who can apply</legend>
+
+      <label for="state">Where</label>
+      <select id="state" name="state">
+        <option value="">All India</option>
+        <option value="MH" {% if s.get('state') == 'MH' %}selected{% endif %}>Maharashtra only</option>
+      </select>
+
+      <label for="gender">Gender</label>
+      <select id="gender" name="gender">
+        <option value="">Anyone</option>
+        <option value="f" {% if s.get('gender') == 'f' %}selected{% endif %}>Women only</option>
+      </select>
+
+      <label>Work (leave all unticked if anyone can apply)</label>
+      {% set chosen = (s.get('occupation') or '').split(',') %}
+      {% for occ in occupations %}
+        <label class="check"><input type="checkbox" name="occupation" value="{{ occ }}" {% if occ in chosen %}checked{% endif %}> {{ occ }}</label>
+      {% endfor %}
+
+      {% for column, label in number_fields %}
+        <label for="{{ column }}">{{ label }} <small>(leave empty if no limit)</small></label>
+        <input type="number" id="{{ column }}" name="{{ column }}" min="0" value="{{ s.get(column) if s.get(column) is not none else '' }}">
+      {% endfor %}
+    </fieldset>
+
+    <fieldset>
+      <legend>Other conditions</legend>
+      {% for column, label in yes_no_fields %}
+        <label class="check"><input type="checkbox" name="{{ column }}" value="1" {% if s.get(column) == 1 %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+
+    <p>
+      <button type="submit">Save scheme</button>
+      <a class="btn btn-light" href="{{ url_for('admin.scheme_list') }}">Cancel</a>
+    </p>
+  </form>
+{% endblock %}

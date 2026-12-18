@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% block title %}Schemes{% endblock %}
+{% block content %}
+  <div class="stats">
+    <b>{{ schemes|selectattr("is_active")|list|length }}</b> active schemes of {{ schemes|length }}
+    · <b>{{ total_searches }}</b> searches so far
+  </div>
+
+  <p><a class="btn" href="{{ url_for('admin.new_scheme') }}">+ Add a new scheme</a></p>
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Scheme</th><th>Where</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in schemes %}
+        <tr class="{{ '' if s.is_active else 'off' }}">
+          <td>{{ s.id }}</td>
+          <td>{{ s.name_en }}<br><small>{{ s.name_hi }}</small></td>
+          <td>{{ 'Maharashtra' if s.state == 'MH' else 'All India' }}</td>
+          <td>{{ 'Active' if s.is_active else 'Disabled' }}</td>
+          <td style="white-space: nowrap;">
+            <a class="btn btn-light" href="{{ url_for('admin.edit_scheme', scheme_id=s.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('admin.toggle', scheme_id=s.id) }}" style="display: inline;">
+              <button type="submit" class="btn-light">{{ 'Disable' if s.is_active else 'Enable' }}</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

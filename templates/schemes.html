@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <title>सभी योजनाएं - Sarkari Saathi</title>
+</head>
+<body>
+  <h1>सभी योजनाएं (All Schemes)</h1>
+  <p>Total: {{ schemes|length }}</p>
+
+  {% for s in schemes %}
+    <div style="border:1px solid #ccc; padding:12px; margin:10px 0; border-radius:8px;">
+      <h2>{{ s["name_hi"] }} / {{ s["name_en"] }}</h2>
+      <p><b>लाभ:</b> {{ s["benefit_hi"] }}</p>
+      <p><b>कागज़:</b> {{ s["documents_hi"] }}</p>
+      <a href="{{ s['apply_link'] }}" target="_blank">आवेदन करें →</a>
+    </div>
+  {% endfor %}
+</body>
+</html>
