@@ -4,18 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}सरकारी साथी - Sarkari Saathi{% endblock %}</title>
-  <meta name="theme-color" content="#f26b1d">
+  <meta name="theme-color" content="#000080">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/static/icon-192.png">
-  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=7">
+  <link rel="stylesheet" href="/static/style.css?v=8">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="/"><img src="/static/icon-192.png" alt="">सरकारी <span>साथी</span></a>
+      <a class="brand" href="/" aria-label="Sarkari Saathi home">
+        <img src="/static/logo.svg" alt="" width="44" height="44">
+        <span class="brand-text">
+          <span class="brand-name"><b class="b-saffron">सरकारी</b> <b class="b-green">साथी</b></span>
+          <small class="brand-sub">SARKARI SAATHI</small>
+        </span>
+      </a>
       {% block langs %}
       <div class="langs" id="langs">
         <button data-lang="hi" class="on">हिंदी</button>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<title>Sarkari Saathi</title>
+<rect x="1" y="1" width="118" height="118" rx="28" fill="#ffffff" stroke="#e3e3e3" stroke-width="2"/>
+<circle cx="49" cy="30" r="7.5" fill="#FF9933"/>
+<path d="M49 41 C38 50 36 62 44 71 L54 71 C58 61 57 50 49 41Z" fill="#FF9933"/>
+<circle cx="71" cy="30" r="7.5" fill="#138808"/>
+<path d="M71 41 C82 50 84 62 76 71 L66 71 C62 61 63 50 71 41Z" fill="#138808"/>
+<path d="M20 72 H100 C96 90 80 98 60 98 C40 98 24 90 20 72Z" fill="#000080"/>
+<path d="M44 106 H76" stroke="#000080" stroke-width="5" stroke-linecap="round"/>
+</svg>
