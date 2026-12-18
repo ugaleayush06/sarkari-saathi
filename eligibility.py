@@ -80,7 +80,7 @@ def check_scheme(scheme, person):
     for column, detail in YES_NO_RULES.items():
         if scheme[column] == 1:
             value = person.get(detail)
-            if value is None and detail == "pregnant" and person.get("gender") == "m":
+            if value is None and detail == "pregnant" and (person.get("gender") == "m" or (person.get("age") or 0) >= 50):
                 value = False   # no need to ask a man if he is pregnant
             if value is None:
                 missing.append(detail)

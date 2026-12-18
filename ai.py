@@ -81,26 +81,47 @@ def clean(result):
     return person
 
 
+FIELDS_HELP = """
+Reply with ONLY a JSON object with exactly these keys (use null when unknown):
+age (number), gender ("f" or "m"), occupation (one of: farmer, student, labour, artisan,
+vendor, business, other), monthly_income (number), state ("MH" or "OTHER"),
+bpl, no_pucca_house, reserved_category, pregnant, girl_child, widow, disability, taxpayer
+(each true, false or null).
+"""
+
+
+def ask_gemini(prompt, use_schema):
+    """Send one request to Gemini. Returns the reply text, or raises an error."""
+    config = {"responseMimeType": "application/json", "temperature": 0}
+    if use_schema:
+        config["responseSchema"] = SCHEMA
+    response = requests.post(
+        URL,
+        headers={"x-goog-api-key": API_KEY, "Content-Type": "application/json"},
+        json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": config},
+        timeout=20,
+    )
+    if response.status_code != 200:
+        # Show Google's own explanation, so problems are easy to fix
+        raise RuntimeError(f"{response.status_code}: {response.text[:300]}")
+    return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+
+
 def ai_understand(text):
     """Returns a dictionary of details, or None if AI is not available."""
     if not API_KEY or not text.strip():
         return None
+    prompt = PROMPT.replace("{text}", text[:1000])
     try:
-        response = requests.post(
-            URL,
-            headers={"x-goog-api-key": API_KEY, "Content-Type": "application/json"},
-            json={
-                "contents": [{"parts": [{"text": PROMPT.replace("{text}", text[:1000])}]}],
-                "generationConfig": {
-                    "responseMimeType": "application/json",
-                    "responseSchema": SCHEMA,
-                    "temperature": 0,
-                },
-            },
-            timeout=20,
-        )
-        response.raise_for_status()
-        answer = response.json()["candidates"][0]["content"]["parts"][0]["text"]
+        try:
+            answer = ask_gemini(prompt, use_schema=True)
+        except RuntimeError as error:
+            if not str(error).startswith("400"):
+                raise
+            # Some models don't accept our schema format: ask again with the keys
+            # listed in the prompt instead. clean() still checks every value.
+            answer = ask_gemini(prompt + FIELDS_HELP, use_schema=False)
+        answer = answer.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
         return clean(json.loads(answer))
     except Exception as error:
         print("AI not used:", error)   # shows in the terminal, the user never sees it
