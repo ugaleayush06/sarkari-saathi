@@ -1,16 +1,18 @@
 import os
-from flask import Flask, render_template, request, jsonify
-from database import get_connection
+from flask import Flask, render_template, request, jsonify, send_from_directory
+from database import get_connection, setup_database
 from eligibility import find_schemes
 from admin import admin
 from understand import understand
 from ai import ai_understand
-from texts import QUESTION_TEXT, YES_NO_DETAILS, describe_person
+from texts import QUESTION_TEXT, YES_NO_DETAILS, describe_person, where_text, category_info, CATEGORIES
 
 app = Flask(__name__)
 # The secret key protects the login session. Change it before putting the site online.
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-this-key")
 app.register_blueprint(admin)
+
+setup_database()   # creates or upgrades the database when the app starts
 
 # Yes/no questions on the form: (detail name, Hindi question, English question)
 QUESTIONS = [
@@ -53,11 +55,7 @@ def read_yes_no(text):
 
 @app.route("/")
 def home():
-    return ("<h1>सरकारी साथी - Sarkari Saathi</h1>"
-            "<p><a href='/speak'>🎤 बोलकर योजनाएं खोजें (Speak to find schemes)</a></p>"
-            "<p><a href='/check'>फ़ॉर्म भरकर खोजें (Fill a form)</a></p>"
-            "<p><a href='/schemes'>सभी योजनाएं देखें (All schemes)</a></p>"
-            "<p><small><a href='/admin'>Admin</a></small></p>")
+    return render_template("home.html")
 
 
 @app.route("/schemes")
@@ -65,7 +63,7 @@ def schemes():
     conn = get_connection()
     rows = conn.execute("SELECT * FROM schemes WHERE is_active = 1").fetchall()
     conn.close()
-    return render_template("schemes.html", schemes=rows)
+    return render_template("schemes.html", schemes=rows, categories=CATEGORIES)
 
 
 @app.route("/check", methods=["GET", "POST"])
@@ -98,7 +96,8 @@ def check():
     conn.close()
 
     return render_template("check.html", questions=QUESTIONS, person=person,
-                           eligible=eligible, maybe=maybe, missing_text=MISSING_TEXT)
+                           eligible=eligible, maybe=maybe, missing_text=MISSING_TEXT,
+                           categories=CATEGORIES)
 
 
 LANGUAGES = ("hi", "en", "mr")
@@ -152,6 +151,8 @@ def api_find():
             "benefit": item["scheme"][f"benefit_{lang}"],
             "documents": item["scheme"][f"documents_{lang}"],
             "link": item["scheme"]["apply_link"],
+            "where": where_text(item["scheme"]["apply_where"], lang),
+            "category": category_info(item["scheme"]["category"], lang),
             "reasons": item["reasons"],
         } for item in eligible],
         maybe=[{"name": item["scheme"][f"name_{lang}"]} for item in maybe],
@@ -159,6 +160,35 @@ def api_find():
         still_need=still_need,
     )
 
+
+
+@app.route("/api/feedback", methods=["POST"])
+def api_feedback():
+    """Saves a rating (1 to 5) and an optional comment."""
+    data = request.get_json(silent=True) or {}
+    rating = data.get("rating")
+    if not isinstance(rating, int) or not 1 <= rating <= 5:
+        return jsonify(ok=False), 400
+    comment = (data.get("comment") or "").strip()[:500]
+    conn = get_connection()
+    conn.execute("INSERT INTO feedback (rating, comment) VALUES (?, ?)", (rating, comment))
+    conn.commit()
+    conn.close()
+    return jsonify(ok=True)
+
+
+# Files for "install on phone" (PWA). The service worker must be served from the top
+# level of the site, so it can work for every page.
+@app.route("/sw.js")
+def service_worker():
+    response = send_from_directory("static", "sw.js", mimetype="application/javascript")
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@app.route("/manifest.webmanifest")
+def manifest():
+    return send_from_directory("static", "manifest.webmanifest", mimetype="application/manifest+json")
 
 if __name__ == "__main__":
     app.run(debug=True)

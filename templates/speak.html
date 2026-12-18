@@ -1,100 +1,69 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>सरकारी साथी - बोलकर योजनाएं खोजें</title>
-  <style>
-    body { font-family: system-ui, "Noto Sans Devanagari", sans-serif; max-width: 760px; margin: 0 auto; padding: 14px; font-size: 20px; color: #1b1b1b; line-height: 1.5; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    h1 { color: #e8621a; margin: 6px 0; font-size: 32px; }
-    button { font-family: inherit; cursor: pointer; }
-    .langs button { font-size: 19px; min-height: 52px; padding: 6px 16px; border: 2px solid #e8621a; background: #fff; color: #e8621a; border-radius: 999px; margin: 2px; }
-    .langs button.on { background: #e8621a; color: #fff; }
+{% extends "layout.html" %}
+{% block title %}बोलकर योजनाएं खोजें - Sarkari Saathi{% endblock %}
 
-    .talk { background: #fff3ea; border-radius: 18px; padding: 20px; text-align: center; margin: 12px 0; }
-    #mic { width: 170px; height: 170px; border-radius: 50%; border: 0; background: #e8621a; color: #fff; font-size: 76px; box-shadow: 0 0 0 12px rgba(232,98,26,.18); }
-    #mic.on { animation: pulse 1.2s infinite; background: #c62828; }
-    @keyframes pulse { 50% { box-shadow: 0 0 0 26px rgba(232,98,26,.08); } }
-    #micnote { margin: 14px 0 8px; font-size: 22px; font-weight: 600; }
-    textarea { width: 100%; box-sizing: border-box; min-height: 80px; font-size: 20px; padding: 12px; border: 2px solid #ddd; border-radius: 12px; font-family: inherit; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 12px; }
-    .big { font-size: 21px; min-height: 60px; padding: 8px 22px; border: 0; border-radius: 14px; background: #1b1b1b; color: #fff; }
-    .big.light { background: #fff; color: #1b1b1b; border: 2px solid #ccc; }
-    select { font-size: 19px; min-height: 52px; padding: 6px; border-radius: 10px; }
-    .toggles { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
-    .toggle { font-size: 18px; min-height: 52px; padding: 6px 14px; border-radius: 999px; border: 2px solid #ccc; background: #fff; }
-    .toggle[aria-pressed="true"] { border-color: #0f7a2e; background: #e8f5ec; color: #0f7a2e; font-weight: 700; }
-    .samples button { font-size: 17px; background: #fff; border: 1px solid #ddd; border-radius: 14px; padding: 10px 14px; margin: 5px; text-align: left; min-height: 48px; }
+{% block content %}
+  <main class="wrap two-col">
+    <div class="side">
+      <div class="mic-card">
+        <span class="float" style="left:6%;top:14%">🌾</span>
+        <span class="float" style="right:7%;top:12%;animation-delay:1s">🏥</span>
+        <span class="float" style="left:9%;bottom:12%;animation-delay:2s">🏠</span>
+        <span class="float" style="right:9%;bottom:14%;animation-delay:3s">🎓</span>
+        <button class="mic" id="mic" aria-label="Speak">🎤</button>
+        <p class="micnote" id="micnote"></p>
+      </div>
 
-    .chips span { display: inline-block; background: #e8f5ec; color: #0f7a2e; border-radius: 999px; padding: 6px 14px; margin: 4px; font-size: 18px; }
-    .question { background: #fff8e6; border: 2px solid #f0d58a; border-radius: 16px; padding: 14px 16px; margin: 12px 0; font-size: 21px; }
-    .answers { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
-    .answers button { font-size: 22px; min-height: 64px; min-width: 130px; border-radius: 14px; border: 0; color: #fff; font-weight: 700; }
-    .answers .yes { background: #0f7a2e; }
-    .answers .no { background: #c62828; }
-    .answers .hear { background: #fff; color: #1b1b1b; border: 2px solid #ccc; min-width: 64px; }
-
-    .count { font-size: 28px; margin: 18px 0 6px; }
-    .card { border: 2px solid #ddd; border-left: 8px solid #0f7a2e; border-radius: 16px; padding: 14px 16px; margin: 14px 0; }
-    .card h3 { margin: 0 0 6px; font-size: 23px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-    .card .hear { font-size: 26px; min-width: 60px; min-height: 60px; border-radius: 50%; border: 2px solid #ccc; background: #fff; flex: none; }
-    .card p { margin: 6px 0; }
-    .why { color: #0f7a2e; }
-    .apply { display: inline-block; margin-top: 6px; font-size: 20px; padding: 10px 18px; background: #e8621a; color: #fff; border-radius: 12px; text-decoration: none; }
-    .muted { color: #555; font-size: 18px; }
-    #error { color: #b00020; font-weight: 600; }
-    @media (prefers-reduced-motion: reduce) { #mic.on { animation: none; } }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>सरकारी साथी</h1>
-    <div class="langs">
-      <button data-lang="hi" class="on">हिंदी</button>
-      <button data-lang="en">English</button>
-      <button data-lang="mr">मराठी</button>
-    </div>
-  </header>
-
-  <section class="talk">
-    <button id="mic" aria-label="Speak">🎤</button>
-    <p id="micnote"></p>
-    <textarea id="say"></textarea>
-    <div class="row">
-      <label><span id="statelabel"></span>
-        <select id="state">
-          <option value="MH">Maharashtra / महाराष्ट्र</option>
-          <option value="OTHER">Other state / दूसरा राज्य</option>
+      <div class="panel">
+        <label class="field" for="say" id="typelabel" style="margin-top:0"></label>
+        <textarea id="say"></textarea>
+        <select id="state" style="margin-top:12px">
+          <option value="MH">📍 Maharashtra / महाराष्ट्र</option>
+          <option value="OTHER">📍 Other state / दूसरा राज्य</option>
         </select>
-      </label>
-    </div>
-    <div class="row">
-      <button class="big" id="go"></button>
-      <button class="big light" id="listen" hidden></button>
-      <button class="big light" id="restart"></button>
-    </div>
-    <div class="toggles">
-      <button class="toggle" id="autoread" aria-pressed="true"></button>
-      <button class="toggle" id="slow" aria-pressed="false"></button>
-      <button class="toggle" id="help"></button>
-    </div>
-    <p id="error"></p>
-    <div class="samples" id="samples"></div>
-  </section>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-primary" id="go"></button>
+          <button class="btn btn-ghost" id="restart"></button>
+        </div>
+        <p class="error" id="error"></p>
+        <p class="muted" id="samplesTitle" style="margin:10px 0 4px"></p>
+        <div class="examples" id="samples"></div>
+      </div>
 
-  <section id="results"></section>
+      <div class="pills" style="justify-content:center">
+        <button class="pill" id="autoread" aria-pressed="true"></button>
+        <button class="pill" id="slow" aria-pressed="false"></button>
+        <button class="pill" id="help"></button>
+        <button class="pill" id="listen" hidden></button>
+      </div>
+    </div>
 
-  <script>
-  {
-    // ---------- Words shown on the page, in 3 languages ----------
+    <section class="main" id="results">
+      <div class="panel empty-state" id="empty">
+        <div class="big-icon">🗣️ ➜ 📋</div>
+        <h2 data-hi="आपकी योजनाएं यहां दिखेंगी" data-en="Your schemes will appear here" data-mr="तुमच्या योजना इथे दिसतील">आपकी योजनाएं यहां दिखेंगी</h2>
+        <p data-hi="माइक दबाकर अपनी उम्र, काम और घर की कमाई के बारे में बताइए।"
+           data-en="Tap the mic and tell us your age, your work and your family's income."
+           data-mr="माइक दाबा आणि तुमचे वय, काम आणि घरचे उत्पन्न सांगा.">माइक दबाकर अपनी उम्र, काम और घर की कमाई के बारे में बताइए।</p>
+        <div class="steps">
+          <div><b>🗣️</b><span data-hi="बोलिए" data-en="Speak" data-mr="बोला">बोलिए</span></div>
+          <div><b>✅</b><span data-hi="जवाब दीजिए" data-en="Answer" data-mr="उत्तर द्या">जवाब दीजिए</span></div>
+          <div><b>📋</b><span data-hi="योजनाएं पाइए" data-en="Get schemes" data-mr="योजना मिळवा">योजनाएं पाइए</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{
     const T = {
-      hi: { mic: "🎤 माइक दबाइए और अपने बारे में बोलिए", listening: "🔴 सुन रहे हैं... बोलना खत्म हो तो रुकिए",
+      hi: { loading: "खोज रहे हैं...", slowNet: "नेटवर्क धीमा है। थोड़ी देर में फिर कोशिश करें।", offline: "इंटरनेट नहीं है। जुड़ते ही फिर कोशिश करें।", all: "सभी", typeHere: "✍️ या यहां लिखिए", controls: "सुनने के तरीके", mic: "🎤 माइक दबाइए और अपने बारे में बोलिए", listening: "🔴 सुन रहे हैं... बोलना खत्म हो तो रुकिए",
             placeholder: "या यहां लिखिए, जैसे: मैं 45 साल का किसान हूं",
             go: "🔍 योजनाएं खोजें", listen: "🔊 फिर से सुनें", restart: "↺ फिर से शुरू",
             autoread: "🔊 अपने-आप सुनाएं", slow: "🐢 धीरे बोलें", help: "❓ मदद",
             state: "राज्य: ", samples: "या कोई उदाहरण दबाइए:",
-            understood: "हमने समझा:", ai: "✨ AI से समझा", found: n => `आपके लिए ${n} योजनाएं`,
+            understood: "हमने समझा:", ai: "✨ AI से समझा", found: n => `योजनाएं आपके लिए 🎉`,
             why: "क्यों:", docs: "कागज़:", apply: "आवेदन करें →", hear: "सुनें",
             questions: "इन सवालों का जवाब दें:", yes: "✓ हां", no: "✗ नहीं",
             tell: "और योजनाओं के लिए बताइए:", maybe: "शायद ये भी:",
@@ -102,13 +71,18 @@
             askFirst: "एक सवाल:", none: "अभी कोई योजना नहीं मिली। अपने बारे में थोड़ा और बताइए।",
             helpText: "नमस्ते। बड़े नारंगी माइक बटन को दबाइए और अपने बारे में बोलिए। जैसे अपनी उम्र, आप क्या काम करते हैं, और घर की कमाई। हम आपको बताएंगे कि आपको कौन सी सरकारी योजनाएं मिल सकती हैं।",
             nomic: "इस ब्राउज़र में माइक नहीं चलता। कृपया Chrome इस्तेमाल करें या लिखें।",
-            empty: "पहले कुछ बोलिए या लिखिए।", failed: "कुछ गड़बड़ हुई। फिर से कोशिश करें।" },
-      en: { mic: "🎤 Tap the mic and tell us about yourself", listening: "🔴 Listening... pause when you are done",
+            empty: "पहले कुछ बोलिए या लिखिए।", failed: "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
+            warning: "⚠️ योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें। आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।",
+            warningSpoken: "ध्यान दें, किसी एजेंट या दलाल को पैसे न दें।",
+            where: "कहां आवेदन करें:", share: "📱 WhatsApp पर भेजें", shareTitle: "सरकारी साथी - मेरी योजनाएं",
+            feedbackQ: "क्या यह आपके काम आया?", comment: "कुछ और बताना चाहें तो लिखें (ज़रूरी नहीं)",
+            send: "भेजें", thanks: "धन्यवाद! आपकी राय से हम इसे बेहतर बनाएंगे।", },
+      en: { loading: "Searching...", slowNet: "The network is slow. Please try again in a moment.", offline: "No internet. Please try again when you are connected.", all: "All", typeHere: "✍️ Or type here", controls: "Listening options", mic: "🎤 Tap the mic and tell us about yourself", listening: "🔴 Listening... pause when you are done",
             placeholder: "Or type here, e.g. I am a 45 year old farmer",
             go: "🔍 Find schemes", listen: "🔊 Hear again", restart: "↺ Start again",
             autoread: "🔊 Read aloud", slow: "🐢 Speak slowly", help: "❓ Help",
             state: "State: ", samples: "Or tap an example:",
-            understood: "We understood:", ai: "✨ Understood with AI", found: n => `${n} schemes for you`,
+            understood: "We understood:", ai: "✨ Understood with AI", found: n => `schemes for you 🎉`,
             why: "Why:", docs: "Documents:", apply: "Apply →", hear: "Listen",
             questions: "Answer these questions:", yes: "✓ Yes", no: "✗ No",
             tell: "To find more schemes, tell us:", maybe: "You may also get:",
@@ -116,13 +90,18 @@
             askFirst: "One question:", none: "No schemes found yet. Tell us a little more about yourself.",
             helpText: "Hello. Tap the big orange mic button and tell us about yourself, like your age, the work you do, and your family's income. We will tell you which government schemes you may get.",
             nomic: "The mic doesn't work in this browser. Please use Chrome or type instead.",
-            empty: "Please speak or type something first.", failed: "Something went wrong. Please try again." },
-      mr: { mic: "🎤 माइक दाबा आणि तुमच्याबद्दल सांगा", listening: "🔴 ऐकत आहोत... बोलून झाल्यावर थांबा",
+            empty: "Please speak or type something first.", failed: "Something went wrong. Please try again.",
+            warning: "⚠️ Never pay an agent or middleman to \"get\" a scheme. Applying is free, or costs only a small fixed fee at a CSC centre.",
+            warningSpoken: "Remember, never pay any agent or middleman.",
+            where: "Where to apply:", share: "📱 Send on WhatsApp", shareTitle: "Sarkari Saathi - my schemes",
+            feedbackQ: "Was this helpful?", comment: "Anything else to tell us? (optional)",
+            send: "Send", thanks: "Thank you! Your feedback helps us improve.", },
+      mr: { loading: "शोधत आहोत...", slowNet: "नेटवर्क मंद आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.", offline: "इंटरनेट नाही. जोडणी मिळताच पुन्हा प्रयत्न करा.", all: "सर्व", typeHere: "✍️ किंवा इथे लिहा", controls: "ऐकण्याचे पर्याय", mic: "🎤 माइक दाबा आणि तुमच्याबद्दल सांगा", listening: "🔴 ऐकत आहोत... बोलून झाल्यावर थांबा",
             placeholder: "किंवा इथे लिहा, जसे: मी 45 वर्षांचा शेतकरी आहे",
             go: "🔍 योजना शोधा", listen: "🔊 पुन्हा ऐका", restart: "↺ पुन्हा सुरू करा",
             autoread: "🔊 आपोआप ऐकवा", slow: "🐢 हळू बोला", help: "❓ मदत",
             state: "राज्य: ", samples: "किंवा उदाहरण दाबा:",
-            understood: "आम्ही समजलो:", ai: "✨ AI ने समजले", found: n => `तुमच्यासाठी ${n} योजना`,
+            understood: "आम्ही समजलो:", ai: "✨ AI ने समजले", found: n => `योजना तुमच्यासाठी 🎉`,
             why: "का:", docs: "कागदपत्रे:", apply: "अर्ज करा →", hear: "ऐका",
             questions: "या प्रश्नांची उत्तरे द्या:", yes: "✓ हो", no: "✗ नाही",
             tell: "आणखी योजनांसाठी सांगा:", maybe: "कदाचित या देखील:",
@@ -130,7 +109,12 @@
             askFirst: "एक प्रश्न:", none: "अजून कोणतीही योजना मिळाली नाही. तुमच्याबद्दल थोडे अधिक सांगा.",
             helpText: "नमस्कार. मोठे नारंगी माइक बटण दाबा आणि तुमच्याबद्दल सांगा. जसे तुमचे वय, तुम्ही काय काम करता, आणि घरचे उत्पन्न. तुम्हाला कोणत्या सरकारी योजना मिळू शकतात ते आम्ही सांगू.",
             nomic: "या ब्राउझरमध्ये माइक चालत नाही. कृपया Chrome वापरा किंवा लिहा.",
-            empty: "आधी काहीतरी बोला किंवा लिहा.", failed: "काहीतरी चुकले. पुन्हा प्रयत्न करा." },
+            empty: "आधी काहीतरी बोला किंवा लिहा.", failed: "काहीतरी चुकले. पुन्हा प्रयत्न करा.",
+            warning: "⚠️ योजना मिळवून देण्याच्या नावाखाली कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका. अर्ज मोफत आहे, किंवा CSC केंद्रावर अगदी कमी ठरलेले शुल्क लागते.",
+            warningSpoken: "लक्षात ठेवा, कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका.",
+            where: "कुठे अर्ज करावा:", share: "📱 WhatsApp वर पाठवा", shareTitle: "सरकारी साथी - माझ्या योजना",
+            feedbackQ: "हे तुम्हाला उपयोगी पडले का?", comment: "आणखी काही सांगायचे असल्यास लिहा (गरजेचे नाही)",
+            send: "पाठवा", thanks: "धन्यवाद! तुमच्या मतामुळे आम्ही हे अधिक चांगले करू.", },
     };
     const SAMPLES = {
       hi: ["मैं 45 साल का किसान हूं, महीने की कमाई 8 हजार है और राशन कार्ड है",
@@ -145,24 +129,27 @@
     };
     const SPEECH_LANG = { hi: "hi-IN", en: "en-IN", mr: "mr-IN" };
 
-    // Settings are remembered in this browser (if the browser allows it)
     function load(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : v === "1"; } catch (e) { return fallback; } }
     function save(key, value) { try { localStorage.setItem(key, value ? "1" : "0"); } catch (e) {} }
 
-    let lang = "hi";
+    let lang = SiteLang.get();
     let answers = {};
     let lastResult = null;
+    let filter = "all";
+    let rating = null;
     let autoRead = load("autoRead", true);
     let slow = load("slow", false);
     const $ = id => document.getElementById(id);
+    const EMPTY_HTML = document.getElementById("results").innerHTML;   // shown again after "start again"
+    const isDesktop = () => window.matchMedia("(min-width: 1000px)").matches;
     const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const noEmoji = t => t.replace(/\p{Extended_Pictographic}/gu, "");
 
     // ---------- Voice output (text to speech) ----------
     function speak(text) {
       if (!window.speechSynthesis || !text) return;
-      const utterance = new SpeechSynthesisUtterance(text);
+      const utterance = new SpeechSynthesisUtterance(noEmoji(text));
       const voices = speechSynthesis.getVoices();
-      // Use a voice for the chosen language; Marathi falls back to a Hindi voice (same script)
       const voice = voices.find(v => v.lang.replace("_", "-").startsWith(lang))
                  || (lang === "mr" && voices.find(v => v.lang.startsWith("hi")));
       utterance.lang = voice ? voice.lang : SPEECH_LANG[lang];
@@ -171,7 +158,7 @@
       speechSynthesis.cancel();
       speechSynthesis.speak(utterance);
     }
-    if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};   // loads voices early in Chrome
+    if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
 
     function summaryText(r) {
       const t = T[lang];
@@ -180,79 +167,143 @@
       let text = t.say(r.eligible.length) + " " + names + ".";
       if (r.eligible.length > 5) text += " " + t.more(r.eligible.length - 5);
       if (r.questions.length) text += " " + t.askFirst + " " + r.questions[0].text;
-      return text;
+      return text + " " + t.warningSpoken;
     }
 
     function applyLanguage() {
       const t = T[lang];
-      document.documentElement.lang = lang;
-      document.querySelectorAll(".langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
       $("micnote").textContent = t.mic;
+      $("typelabel").textContent = t.typeHere;
       $("say").placeholder = t.placeholder;
       $("go").textContent = t.go;
-      $("listen").textContent = t.listen;
       $("restart").textContent = t.restart;
+      $("listen").textContent = t.listen;
       $("autoread").textContent = t.autoread;
       $("slow").textContent = t.slow;
       $("help").textContent = t.help;
       $("autoread").setAttribute("aria-pressed", autoRead);
       $("slow").setAttribute("aria-pressed", slow);
-      $("statelabel").textContent = t.state;
-      $("samples").innerHTML = `<p class="muted">${t.samples}</p>` +
-        SAMPLES[lang].map((s, i) => `<button data-i="${i}">${esc(s)}</button>`).join("");
+      $("samplesTitle").textContent = t.samples;
+      $("samples").innerHTML = SAMPLES[lang].map((s, i) => `<button data-i="${i}">💬 ${esc(s)}</button>`).join("");
       if ($("say").value.trim()) findSchemes(false);
     }
 
     // ---------- Ask the server ----------
     async function findSchemes(readAloud = true) {
       const text = $("say").value.trim();
+      const t = T[lang];
       $("error").textContent = "";
-      if (!text) { $("error").textContent = T[lang].empty; speak(T[lang].empty); return; }
+      if (!text) { $("error").textContent = t.empty; speak(t.empty); return; }
+      if (!navigator.onLine) { $("error").textContent = t.offline; speak(t.offline); return; }
+
+      $("go").disabled = true;
+      $("go").textContent = "⏳ " + t.loading;
+      if (!lastResult || readAloud) $("results").innerHTML = `<div class="panel loading"><div class="spinner"></div>${t.loading}</div>`;
+      else $("results").style.opacity = ".5";
+      if (readAloud && !isDesktop()) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);   // give up after 30 seconds on a very slow network
       try {
         const response = await fetch("/api/find", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text, lang, state: $("state").value, answers }),
+          signal: controller.signal,
         });
         if (!response.ok) throw new Error(response.status);
         lastResult = await response.json();
+        filter = "all";
         showResults(lastResult);
         if (readAloud && autoRead) speak(summaryText(lastResult));
       } catch (e) {
-        $("error").textContent = T[lang].failed;
+        $("error").textContent = e.name === "AbortError" ? t.slowNet : t.failed;
+        if (!lastResult) { $("results").innerHTML = EMPTY_HTML; translateStatic(); }
+        else showResults(lastResult);
+      } finally {
+        clearTimeout(timer);
+        $("results").style.opacity = "";
+        $("go").disabled = false;
+        $("go").textContent = t.go;
       }
+    }
+
+    // Texts written in the page itself (data-hi / data-en / data-mr) after they are put back
+    function translateStatic() {
+      document.querySelectorAll("#results [data-hi]").forEach(el => { el.textContent = el.dataset[lang] || el.dataset.hi; });
+    }
+
+    function schemeCard(s, i) {
+      const t = T[lang];
+      return `
+        <article class="scheme" style="--c: ${esc(s.category.color)}" data-cat="${esc(s.category.key)}">
+          <div class="scheme-head">
+            <div class="scheme-icon">${s.category.icon}</div>
+            <div><div class="scheme-cat">${esc(s.category.name)}</div><h3>${esc(s.name)}</h3></div>
+          </div>
+          <div class="scheme-body">
+            <p class="benefit">💰 ${esc(s.benefit)}</p>
+            ${s.reasons.length ? `<p class="meta why">✅ <b>${t.why}</b> ${s.reasons.map(esc).join(", ")}</p>` : ""}
+            <p class="meta">📄 <b>${t.docs}</b> ${esc(s.documents)}</p>
+            ${s.where.length ? `<p class="meta"><b>📍 ${t.where}</b></p><div class="places">${s.where.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
+            <div class="scheme-actions">
+              <button class="btn btn-ghost hear" data-card="${i}" aria-label="${t.hear}">🔊 ${t.hear}</button>
+              <a class="btn btn-primary" href="${esc(s.link)}" target="_blank" rel="noopener">${t.apply}</a>
+            </div>
+          </div>
+        </article>`;
     }
 
     function showResults(r) {
       const t = T[lang];
-      let html = `<p><b>${t.understood}</b> ${r.used_ai ? `<span class="muted">${t.ai}</span>` : ""}</p>
-                  <div class="chips">${r.understood.map(c => `<span>${esc(c)}</span>`).join("")}</div>`;
+      let html = `<div class="warning"><b>⚠️</b><div>${esc(t.warning.replace("⚠️ ", ""))}</div></div>
+        <div class="panel">
+          <p style="margin:0 0 8px"><b>${t.understood}</b>${r.used_ai ? `<span class="ai-badge">${t.ai}</span>` : ""}</p>
+          <div class="chips">${r.understood.map(c => `<span>${esc(c)}</span>`).join("")}</div>
+          ${r.still_need.length ? `<p class="muted" style="margin:10px 0 0">💡 ${t.tell} ${r.still_need.map(esc).join(", ")}</p>` : ""}
+        </div>`;
 
       if (r.questions.length) {
-        html += `<h3>${t.questions}</h3>` + r.questions.slice(0, 3).map((q, i) => `
-          <div class="question">${esc(q.text)}
+        html += `<h2>${t.questions}</h2><div class="questions-grid">` + r.questions.slice(0, 3).map((q, i) => `
+          <div class="question">❓ ${esc(q.text)}
             <div class="answers">
               <button class="yes" data-key="${q.key}" data-answer="yes">${t.yes}</button>
               <button class="no" data-key="${q.key}" data-answer="no">${t.no}</button>
               <button class="hear" data-q="${i}" aria-label="${t.hear}">🔊</button>
             </div>
-          </div>`).join("");
+          </div>`).join("") + `</div>`;
       }
-      if (r.still_need.length) html += `<p class="muted">${t.tell} ${r.still_need.map(esc).join(", ")}</p>`;
 
-      html += `<h2 class="count">${r.eligible.length ? t.found(r.eligible.length) : t.none}</h2>` +
-        r.eligible.map((s, i) => `
-        <div class="card">
-          <h3>${esc(s.name)} <button class="hear" data-card="${i}" aria-label="${t.hear}">🔊</button></h3>
-          <p>💰 ${esc(s.benefit)}</p>
-          ${s.reasons.length ? `<p class="why">✅ <b>${t.why}</b> ${s.reasons.map(esc).join(", ")}</p>` : ""}
-          <p>📄 <b>${t.docs}</b> ${esc(s.documents)}</p>
-          <a class="apply" href="${esc(s.link)}" target="_blank" rel="noopener">${t.apply}</a>
-        </div>`).join("");
+      html += `<div class="summary ${r.eligible.length ? "" : "empty"}">
+                 <div class="num">${r.eligible.length}</div>
+                 <div class="txt">${r.eligible.length ? t.found(r.eligible.length) : esc(t.none)}</div>
+               </div>`;
 
-      if (r.maybe.length) html += `<p class="muted"><b>${t.maybe}</b> ${r.maybe.map(s => esc(s.name)).join(", ")}</p>`;
+      // Category filter chips, e.g. "🌾 खेती-किसानी (5)"
+      const cats = {};
+      r.eligible.forEach(s => { cats[s.category.key] = cats[s.category.key] || { ...s.category, n: 0 }; cats[s.category.key].n++; });
+      if (Object.keys(cats).length > 1) {
+        html += `<div class="filters" id="filters"><button class="on" data-filter="all">${t.all} (${r.eligible.length})</button>` +
+          Object.values(cats).map(c => `<button data-filter="${esc(c.key)}">${c.icon} ${esc(c.name)} (${c.n})</button>`).join("") + `</div>`;
+      }
+      html += `<div id="cards" class="card-grid">${r.eligible.map(schemeCard).join("")}</div>`;
+
+      if (r.maybe.length) html += `<p class="maybe-list">🤔 <b>${t.maybe}</b> ${r.maybe.map(s => esc(s.name)).join(", ")}</p>`;
+      if (r.eligible.length) html += `<button class="btn btn-green btn-block" id="share" style="margin:16px 0">${t.share}</button>`;
+      html += `
+        <div class="panel feedback" id="feedback">
+          <h2>${t.feedbackQ}</h2>
+          <div class="faces">
+            <button data-rating="5" aria-label="5">😊</button>
+            <button data-rating="3" aria-label="3">😐</button>
+            <button data-rating="1" aria-label="1">☹️</button>
+          </div>
+          <input type="text" id="comment" placeholder="${esc(t.comment)}" maxlength="500">
+          <p style="margin:12px 0 0"><button class="btn btn-primary btn-block" id="sendfeedback">${t.send}</button></p>
+        </div>`;
       $("results").innerHTML = html;
       $("listen").hidden = false;
+      rating = null;
     }
 
     // ---------- Voice input (speech to text) ----------
@@ -263,7 +314,7 @@
     $("mic").addEventListener("click", () => {
       if (!SpeechRecognition) { $("error").textContent = T[lang].nomic; return; }
       if (listening) { recognition.stop(); return; }
-      if (window.speechSynthesis) speechSynthesis.cancel();   // stop talking before listening
+      if (window.speechSynthesis) speechSynthesis.cancel();
       recognition = new SpeechRecognition();
       recognition.lang = SPEECH_LANG[lang];
       recognition.interimResults = true;
@@ -281,12 +332,44 @@
       $("micnote").textContent = T[lang].listening;
     });
 
+    // ---------- Share on WhatsApp ----------
+    function shareOnWhatsApp() {
+      if (!lastResult) return;
+      const t = T[lang];
+      const lines = [`*${t.shareTitle}*`, ""];
+      lastResult.eligible.forEach((s, i) => {
+        lines.push(`${i + 1}. *${s.name}*`, `   💰 ${s.benefit}`, `   📄 ${s.documents}`);
+        if (s.where.length) lines.push(`   📍 ${s.where.join(", ")}`);
+        lines.push("");
+      });
+      lines.push(t.warning, "", location.origin);
+      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+    }
+
+    // ---------- Feedback ----------
+    async function sendFeedback() {
+      if (!rating) return;
+      try {
+        const response = await fetch("/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rating, comment: $("comment").value }),
+        });
+        if (!response.ok) throw new Error(response.status);
+        $("feedback").innerHTML = `<h2>🙏 ${T[lang].thanks}</h2>`;
+        speak(T[lang].thanks);
+        rating = null;
+      } catch (e) {
+        $("error").textContent = T[lang].failed;
+      }
+    }
+
     // ---------- Buttons ----------
     $("go").addEventListener("click", () => { answers = {}; findSchemes(); });
     $("listen").addEventListener("click", () => { if (lastResult) speak(summaryText(lastResult)); });
     $("restart").addEventListener("click", () => {
       $("say").value = ""; answers = {}; lastResult = null;
-      $("results").innerHTML = ""; $("listen").hidden = true; $("error").textContent = "";
+      $("results").innerHTML = EMPTY_HTML; translateStatic(); $("listen").hidden = true; $("error").textContent = "";
       if (window.speechSynthesis) speechSynthesis.cancel();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -295,10 +378,7 @@
       $("autoread").setAttribute("aria-pressed", autoRead);
       if (!autoRead && window.speechSynthesis) speechSynthesis.cancel();
     });
-    $("slow").addEventListener("click", () => {
-      slow = !slow; save("slow", slow);
-      $("slow").setAttribute("aria-pressed", slow);
-    });
+    $("slow").addEventListener("click", () => { slow = !slow; save("slow", slow); $("slow").setAttribute("aria-pressed", slow); });
     $("help").addEventListener("click", () => speak(T[lang].helpText));
     $("state").addEventListener("change", () => { if ($("say").value.trim()) findSchemes(false); });
     $("samples").addEventListener("click", e => {
@@ -309,27 +389,35 @@
       findSchemes();
     });
     $("results").addEventListener("click", e => {
+      if (e.target.closest("#share")) { shareOnWhatsApp(); return; }
+      if (e.target.closest("#sendfeedback")) { sendFeedback(); return; }
+      const face = e.target.closest("button[data-rating]");
+      if (face) {
+        rating = Number(face.dataset.rating);
+        document.querySelectorAll(".faces button").forEach(b => b.classList.toggle("on", b === face));
+        return;
+      }
+      const chip = e.target.closest("button[data-filter]");
+      if (chip) {
+        filter = chip.dataset.filter;
+        document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("on", b === chip));
+        document.querySelectorAll("#cards .scheme").forEach(c => { c.hidden = filter !== "all" && c.dataset.cat !== filter; });
+        return;
+      }
       const card = e.target.closest("button[data-card]");
       if (card && lastResult) {
         const s = lastResult.eligible[card.dataset.card];
-        speak(`${s.name}. ${s.benefit}. ${T[lang].docs} ${s.documents}`);
+        const where = s.where.length ? ` ${T[lang].where} ${s.where.join(", ")}` : "";
+        speak(`${s.name}. ${s.benefit}. ${T[lang].docs} ${s.documents}.${where}`);
         return;
       }
       const q = e.target.closest("button[data-q]");
       if (q && lastResult) { speak(lastResult.questions[q.dataset.q].text); return; }
       const answer = e.target.closest("button[data-key]");
-      if (answer) {
-        answers[answer.dataset.key] = answer.dataset.answer === "yes";
-        findSchemes();
-      }
+      if (answer) { answers[answer.dataset.key] = answer.dataset.answer === "yes"; findSchemes(); }
     });
-    document.querySelector(".langs").addEventListener("click", e => {
-      const b = e.target.closest("button[data-lang]");
-      if (b) { lang = b.dataset.lang; applyLanguage(); }
-    });
-
-    applyLanguage();
-  }
-  </script>
-</body>
-</html>
+    // The shared language switch in the top bar tells this page when the language changes
+    document.addEventListener("langchange", e => { lang = e.detail; applyLanguage(); });
+}
+</script>
+{% endblock %}

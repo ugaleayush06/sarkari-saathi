@@ -99,7 +99,7 @@ def ask_gemini(prompt, use_schema):
         URL,
         headers={"x-goog-api-key": API_KEY, "Content-Type": "application/json"},
         json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": config},
-        timeout=20,
+        timeout=10,
     )
     if response.status_code != 200:
         # Show Google's own explanation, so problems are easy to fix

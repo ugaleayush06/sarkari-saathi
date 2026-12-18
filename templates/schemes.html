@@ -1,20 +1,95 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="utf-8">
-  <title>सभी योजनाएं - Sarkari Saathi</title>
-</head>
-<body>
-  <h1>सभी योजनाएं (All Schemes)</h1>
-  <p>Total: {{ schemes|length }}</p>
+{% extends "layout.html" %}
+{% block title %}सभी योजनाएं - Sarkari Saathi{% endblock %}
+{% block content %}
+  <main class="wrap">
+    <h1 style="margin:22px 0 4px">📋 <span data-hi="सभी योजनाएं" data-en="All schemes" data-mr="सर्व योजना">सभी योजनाएं</span>
+      <small class="muted">({{ schemes|length }})</small></h1>
 
-  {% for s in schemes %}
-    <div style="border:1px solid #ccc; padding:12px; margin:10px 0; border-radius:8px;">
-      <h2>{{ s["name_hi"] }} / {{ s["name_en"] }}</h2>
-      <p><b>लाभ:</b> {{ s["benefit_hi"] }}</p>
-      <p><b>कागज़:</b> {{ s["documents_hi"] }}</p>
-      <a href="{{ s['apply_link'] }}" target="_blank">आवेदन करें →</a>
+    <div class="panel" style="padding:12px">
+      <input type="text" id="search"
+             data-ph-hi="🔍 योजना खोजें... (जैसे: पेंशन, किसान, लोन)"
+             data-ph-en="🔍 Search schemes... (e.g. pension, farmer, loan)"
+             data-ph-mr="🔍 योजना शोधा... (जसे: पेन्शन, शेतकरी, कर्ज)"
+             placeholder="🔍 योजना खोजें...">
     </div>
-  {% endfor %}
-</body>
-</html>
+
+    <div class="filters" id="filters">
+      <button class="on" data-cat="all" data-hi="सभी" data-en="All" data-mr="सर्व">सभी</button>
+      {% for code, c in categories.items() %}
+        <button data-cat="{{ code }}" data-hi="{{ c.icon }} {{ c.hi }}" data-en="{{ c.icon }} {{ c.en }}" data-mr="{{ c.icon }} {{ c.mr }}">{{ c.icon }} {{ c.hi }}</button>
+      {% endfor %}
+    </div>
+
+    {% for code, c in categories.items() %}
+      {% set group = schemes|selectattr("category", "equalto", code)|list %}
+      {% if group %}
+        <section class="group" data-cat="{{ code }}">
+          <h2 class="cat-title"><i>{{ c.icon }}</i> <span data-hi="{{ c.hi }}" data-en="{{ c.en }}" data-mr="{{ c.mr }}">{{ c.hi }}</span></h2>
+          <div class="card-grid three">
+          {% for s in group %}
+            <article class="scheme" style="--c: {{ c.color }}"
+                     data-text="{{ (s.name_hi ~ ' ' ~ s.name_en ~ ' ' ~ s.name_mr ~ ' ' ~ s.benefit_hi ~ ' ' ~ s.benefit_en ~ ' ' ~ s.benefit_mr)|lower }}">
+              <div class="scheme-head">
+                <div class="scheme-icon">{{ c.icon }}</div>
+                <div>
+                  {% if s.state == 'MH' %}
+                    <div class="scheme-cat" data-hi="केवल महाराष्ट्र" data-en="Maharashtra only" data-mr="फक्त महाराष्ट्र">केवल महाराष्ट्र</div>
+                  {% else %}
+                    <div class="scheme-cat" data-hi="पूरे भारत में" data-en="All India" data-mr="संपूर्ण भारत">पूरे भारत में</div>
+                  {% endif %}
+                  <h3 data-hi="{{ s.name_hi }}" data-en="{{ s.name_en }}" data-mr="{{ s.name_mr }}">{{ s.name_hi }}</h3>
+                </div>
+              </div>
+              <div class="scheme-body">
+                <p class="benefit">💰 <span data-hi="{{ s.benefit_hi }}" data-en="{{ s.benefit_en }}" data-mr="{{ s.benefit_mr }}">{{ s.benefit_hi }}</span></p>
+                <p class="meta">📄 <b data-hi="कागज़:" data-en="Documents:" data-mr="कागदपत्रे:">कागज़:</b>
+                  <span data-hi="{{ s.documents_hi }}" data-en="{{ s.documents_en }}" data-mr="{{ s.documents_mr }}">{{ s.documents_hi }}</span></p>
+                <div class="scheme-actions">
+                  <a class="btn btn-primary" href="{{ s.apply_link }}" target="_blank" rel="noopener"
+                     data-hi="आवेदन करें →" data-en="Apply →" data-mr="अर्ज करा →">आवेदन करें →</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    {% endfor %}
+    <p id="nothing" class="muted" hidden data-hi="कोई योजना नहीं मिली।" data-en="No scheme found." data-mr="कोणतीही योजना मिळाली नाही.">कोई योजना नहीं मिली।</p>
+  </main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{
+  let category = "all";
+  const search = document.getElementById("search");
+
+  function update() {
+    const words = search.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll(".group").forEach(group => {
+      let groupShown = 0;
+      group.querySelectorAll(".scheme").forEach(card => {
+        const ok = (category === "all" || group.dataset.cat === category) &&
+                   (!words || card.dataset.text.includes(words));
+        card.hidden = !ok;
+        if (ok) groupShown++;
+      });
+      group.hidden = groupShown === 0;
+      shown += groupShown;
+    });
+    document.getElementById("nothing").hidden = shown > 0;
+  }
+
+  search.addEventListener("input", update);
+  document.getElementById("filters").addEventListener("click", e => {
+    const b = e.target.closest("button[data-cat]");
+    if (!b) return;
+    category = b.dataset.cat;
+    document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("on", x === b));
+    update();
+  });
+}
+</script>
+{% endblock %}

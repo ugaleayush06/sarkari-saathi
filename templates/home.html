@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% block content %}
+  <section class="hero">
+    <span class="float" style="left:6%;top:18%">🌾</span>
+    <span class="float" style="right:8%;top:14%;animation-delay:1s">🏥</span>
+    <span class="float" style="left:12%;bottom:14%;animation-delay:2s">🏠</span>
+    <span class="float" style="right:12%;bottom:18%;animation-delay:3s">🎓</span>
+    <span class="float" style="left:46%;top:6%;animation-delay:1.5s">₹</span>
+    <div class="wrap hero-grid" style="text-align:center">
+      <div>
+      <h1 data-hi="सरकारी योजनाएं, अब आपकी भाषा में"
+          data-en="Government schemes, now in your language"
+          data-mr="सरकारी योजना, आता तुमच्या भाषेत">सरकारी योजनाएं, अब आपकी भाषा में</h1>
+      <p data-hi="बोलिए, और जानिए आपको कौन सी योजनाएं मिल सकती हैं"
+         data-en="Just speak, and find out which schemes you can get"
+         data-mr="बोला, आणि तुम्हाला कोणत्या योजना मिळू शकतात ते जाणून घ्या">बोलिए, और जानिए आपको कौन सी योजनाएं मिल सकती हैं</p>
+      </div>
+      <div class="micbox">
+        <a class="mic" href="/speak" aria-label="Speak" style="display:inline-grid;place-items:center;text-decoration:none">🎤</a>
+        <p class="micnote" data-hi="यहां दबाइए और बोलिए" data-en="Tap here and speak" data-mr="इथे दाबा आणि बोला">यहां दबाइए और बोलिए</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <h2 style="margin:26px 0 10px" data-hi="कैसे काम करता है" data-en="How it works" data-mr="हे कसे काम करते">कैसे काम करता है</h2>
+    <div class="steps">
+      <div><b>🗣️</b><span data-hi="1. अपने बारे में बोलिए" data-en="1. Tell us about yourself" data-mr="1. तुमच्याबद्दल सांगा">1. अपने बारे में बोलिए</span></div>
+      <div><b>✅</b><span data-hi="2. कुछ सवालों के जवाब दीजिए" data-en="2. Answer a few questions" data-mr="2. काही प्रश्नांची उत्तरे द्या">2. कुछ सवालों के जवाब दीजिए</span></div>
+      <div><b>📋</b><span data-hi="3. योजनाएं और कागज़ देखिए" data-en="3. See schemes and documents" data-mr="3. योजना आणि कागदपत्रे पहा">3. योजनाएं और कागज़ देखिए</span></div>
+    </div>
+
+    <div class="choices">
+    <a class="choice main" href="/speak">
+      <div class="icon">🎤</div>
+      <div><b data-hi="बोलकर खोजें" data-en="Speak to find" data-mr="बोलून शोधा">बोलकर खोजें</b>
+        <span data-hi="सबसे आसान तरीका" data-en="The easiest way" data-mr="सर्वात सोपा मार्ग">सबसे आसान तरीका</span></div>
+      <div class="go">→</div>
+    </a>
+    <a class="choice" href="/check">
+      <div class="icon">📝</div>
+      <div><b data-hi="फ़ॉर्म भरकर खोजें" data-en="Fill a form" data-mr="फॉर्म भरून शोधा">फ़ॉर्म भरकर खोजें</b>
+        <span data-hi="कुछ आसान सवाल" data-en="A few simple questions" data-mr="काही सोपे प्रश्न">कुछ आसान सवाल</span></div>
+      <div class="go">→</div>
+    </a>
+    <a class="choice" href="/schemes">
+      <div class="icon">📋</div>
+      <div><b data-hi="सभी योजनाएं देखें" data-en="See all schemes" data-mr="सर्व योजना पहा">सभी योजनाएं देखें</b>
+        <span data-hi="32 योजनाएं, श्रेणी के हिसाब से" data-en="32 schemes, by category" data-mr="32 योजना, प्रकारानुसार">32 योजनाएं, श्रेणी के हिसाब से</span></div>
+      <div class="go">→</div>
+    </a>
+    </div>
+
+    <div class="home-bottom">
+
+    <div class="warning">
+      <b>⚠️</b>
+      <div data-hi="योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें। आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।"
+           data-en="Never pay an agent or middleman to &quot;get&quot; a scheme. Applying is free, or costs only a small fixed fee at a CSC centre."
+           data-mr="योजना मिळवून देण्याच्या नावाखाली कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका. अर्ज मोफत आहे, किंवा CSC केंद्रावर अगदी कमी ठरलेले शुल्क लागते.">योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें।</div>
+    </div>
+
+    <button id="install" class="btn btn-ghost btn-block" hidden
+            data-hi="📲 फ़ोन में ऐप की तरह जोड़ें" data-en="📲 Install as an app" data-mr="📲 फोनमध्ये ॲप म्हणून जोडा">📲 फ़ोन में ऐप की तरह जोड़ें</button>
+    </div>
+  </main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{
+  // Chrome tells the page when the app can be installed
+  let installEvent = null;
+  const button = document.getElementById("install");
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installEvent = event;
+    button.hidden = false;
+  });
+  button.addEventListener("click", async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    await installEvent.userChoice;
+    installEvent = null;
+    button.hidden = true;
+  });
+}
+</script>
+{% endblock %}

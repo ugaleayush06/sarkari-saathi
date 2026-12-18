@@ -97,3 +97,40 @@ def describe_person(person, lang):
         if person.get(key) is True:
             chips.append(UNDERSTOOD_TEXT[key][lang])
     return chips
+
+
+# Where a person can apply for a scheme
+WHERE_TEXT = {
+    "csc":       {"en": "🏢 CSC centre", "hi": "🏢 CSC / जन सेवा केंद्र", "mr": "🏢 CSC / आपले सरकार सेवा केंद्र"},
+    "bank":      {"en": "🏦 Bank", "hi": "🏦 बैंक", "mr": "🏦 बँक"},
+    "post":      {"en": "📮 Post office", "hi": "📮 डाकघर", "mr": "📮 पोस्ट ऑफिस"},
+    "panchayat": {"en": "🏛️ Gram panchayat / municipal office", "hi": "🏛️ ग्राम पंचायत / नगर पालिका", "mr": "🏛️ ग्रामपंचायत / नगरपालिका"},
+    "online":    {"en": "💻 Online", "hi": "💻 ऑनलाइन", "mr": "💻 ऑनलाइन"},
+    "hospital":  {"en": "🏥 Hospital (Ayushman Mitra desk)", "hi": "🏥 अस्पताल (आयुष्मान मित्र)", "mr": "🏥 रुग्णालय (आयुष्मान मित्र)"},
+    "anganwadi": {"en": "👩‍👧 Anganwadi", "hi": "👩‍👧 आंगनवाड़ी", "mr": "👩‍👧 अंगणवाडी"},
+    "gas":       {"en": "🔥 LPG gas agency", "hi": "🔥 गैस एजेंसी", "mr": "🔥 गॅस एजन्सी"},
+    "ration":    {"en": "🌾 Ration shop", "hi": "🌾 राशन की दुकान", "mr": "🌾 रेशन दुकान"},
+}
+
+
+def where_text(codes, lang):
+    """"csc,bank" -> ["🏢 CSC / जन सेवा केंद्र", "🏦 बैंक"]"""
+    return [WHERE_TEXT[c][lang] for c in (codes or "").split(",") if c in WHERE_TEXT]
+
+
+# Scheme categories: icon, colour and name in 3 languages
+CATEGORIES = {
+    "farming":   {"icon": "🌾", "color": "#2e7d32", "en": "Farming", "hi": "खेती-किसानी", "mr": "शेती"},
+    "health":    {"icon": "🏥", "color": "#d32f2f", "en": "Health", "hi": "स्वास्थ्य", "mr": "आरोग्य"},
+    "women":     {"icon": "👩‍👧", "color": "#8e24aa", "en": "Women & children", "hi": "महिला और बच्चे", "mr": "महिला व मुले"},
+    "pension":   {"icon": "🛡️", "color": "#1565c0", "en": "Pension & insurance", "hi": "पेंशन और बीमा", "mr": "पेन्शन व विमा"},
+    "work":      {"icon": "🛠️", "color": "#ef6c00", "en": "Work & business", "hi": "काम-धंधा", "mr": "काम-व्यवसाय"},
+    "education": {"icon": "🎓", "color": "#3949ab", "en": "Education & youth", "hi": "पढ़ाई और युवा", "mr": "शिक्षण व युवा"},
+    "home":      {"icon": "🏠", "color": "#00897b", "en": "Home, food & bank", "hi": "घर, राशन और बैंक", "mr": "घर, रेशन व बँक"},
+}
+
+
+def category_info(code, lang):
+    """"farming" -> {"key": "farming", "icon": "🌾", "color": "#2e7d32", "name": "खेती-किसानी"}"""
+    c = CATEGORIES.get(code or "", {"icon": "📌", "color": "#555555", "en": "Other", "hi": "अन्य", "mr": "इतर"})
+    return {"key": code or "other", "icon": c["icon"], "color": c["color"], "name": c[lang]}

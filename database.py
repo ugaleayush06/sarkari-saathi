@@ -1,7 +1,9 @@
+import os
 import sqlite3
 from schemes_data import SCHEMES
 
-DB_NAME = "sarkari_saathi.db"
+# Always keep the database next to this file, wherever the app is started from
+DB_NAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sarkari_saathi.db")
 
 # Every column of the schemes table, apart from id and is_active.
 # Used when adding schemes, so the order always matches.
@@ -9,7 +11,7 @@ SCHEME_COLUMNS = [
     "name_en", "name_hi", "name_mr",
     "benefit_en", "benefit_hi", "benefit_mr",
     "documents_en", "documents_hi", "documents_mr",
-    "apply_link", "state",
+    "apply_link", "apply_where", "category", "state",
     "min_age", "max_age", "gender", "occupation", "max_monthly_income",
     "needs_bpl", "needs_no_pucca_house", "needs_reserved_category",
     "needs_pregnant", "needs_girl_child", "needs_widow", "needs_disability",
@@ -39,6 +41,8 @@ def create_tables():
             documents_hi TEXT,
             documents_mr TEXT,
             apply_link TEXT,
+            apply_where TEXT,
+            category TEXT,
             state TEXT,
             min_age INTEGER,
             max_age INTEGER,
@@ -68,7 +72,7 @@ def create_tables():
     """)
 
     conn.execute("""
-    CREATE TABLE IF NOT EXISTS admins (
+        CREATE TABLE IF NOT EXISTS admins (
             username TEXT PRIMARY KEY,
             password_hash TEXT NOT NULL
         )
@@ -112,7 +116,27 @@ def add_schemes():
     return count
 
 
-if __name__ == "__main__":
+
+def upgrade_database():
+    """Add columns that newer versions need, without deleting any data (like admin accounts)."""
+    conn = get_connection()
+    columns = [row["name"] for row in conn.execute("PRAGMA table_info(schemes)")]
+    for new_column in ("apply_where", "category"):
+        if new_column not in columns:
+            conn.execute(f"ALTER TABLE schemes ADD COLUMN {new_column} TEXT")
+            for scheme in SCHEMES:   # fill the new column for the schemes we already have
+                conn.execute(f"UPDATE schemes SET {new_column} = ? WHERE name_en = ?",
+                             (scheme.get(new_column), scheme["name_en"]))
+    conn.commit()
+    conn.close()
+
+
+def setup_database():
+    """Everything needed so the app can start: tables, upgrades and the scheme list."""
     create_tables()
-    total = add_schemes()
+    upgrade_database()
+    return add_schemes()
+
+if __name__ == "__main__":
+    total = setup_database()
     print(f"Database ready! {total} schemes loaded.")

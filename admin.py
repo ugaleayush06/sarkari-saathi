@@ -28,9 +28,12 @@ YES_NO_FIELDS = [
     ("no_taxpayers", "Income tax payers cannot apply"),
 ]
 OCCUPATIONS = ["farmer", "student", "labour", "artisan", "business", "vendor"]
+CATEGORY_CODES = ["farming", "health", "women", "pension", "work", "education", "home"]
+APPLY_PLACES = ["csc", "bank", "post", "panchayat", "online", "hospital", "anganwadi", "gas", "ration"]
 
 FORM_FIELDS = dict(text_fields=TEXT_FIELDS, number_fields=NUMBER_FIELDS,
-                   yes_no_fields=YES_NO_FIELDS, occupations=OCCUPATIONS)
+                   yes_no_fields=YES_NO_FIELDS, occupations=OCCUPATIONS,
+                   apply_places=APPLY_PLACES, category_codes=CATEGORY_CODES)
 
 
 def login_required(view):
@@ -99,8 +102,11 @@ def read_scheme_form(form):
         values[column] = 1 if form.get(column) else 0   # a ticked checkbox is sent, an unticked one is not
     values["state"] = form.get("state") or None
     values["gender"] = form.get("gender") or None
+    values["category"] = form.get("category") if form.get("category") in CATEGORY_CODES else None
     chosen = form.getlist("occupation")                  # all ticked occupations
     values["occupation"] = ",".join(chosen) if chosen else None
+    places = form.getlist("apply_where")                 # all ticked places to apply
+    values["apply_where"] = ",".join(places) if places else None
     return values
 
 

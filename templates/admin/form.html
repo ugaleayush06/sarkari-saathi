@@ -16,6 +16,18 @@
           <input type="text" id="{{ column }}" name="{{ column }}" value="{{ s.get(column) or '' }}">
         {% endif %}
       {% endfor %}
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        {% for code in category_codes %}
+          <option value="{{ code }}" {% if s.get('category') == code %}selected{% endif %}>{{ code }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Where to apply</label>
+      {% set places = (s.get('apply_where') or '').split(',') %}
+      {% for place in apply_places %}
+        <label class="check"><input type="checkbox" name="apply_where" value="{{ place }}" {% if place in places %}checked{% endif %}> {{ place }}</label>
+      {% endfor %}
     </fieldset>
 
     <fieldset>

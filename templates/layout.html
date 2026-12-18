@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}सरकारी साथी - Sarkari Saathi{% endblock %}</title>
+  <meta name="theme-color" content="#f26b1d">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=6">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/static/icon-192.png" alt="">सरकारी <span>साथी</span></a>
+      {% block langs %}
+      <div class="langs" id="langs">
+        <button data-lang="hi" class="on">हिंदी</button>
+        <button data-lang="en">English</button>
+        <button data-lang="mr">मराठी</button>
+      </div>
+      {% endblock %}
+    </div>
+  </header>
+
+  <div class="netbar" id="netbar" hidden
+       data-hi="📶 इंटरनेट नहीं है। जुड़ते ही फिर से कोशिश करें।"
+       data-en="📶 No internet. Please try again when you are connected."
+       data-mr="📶 इंटरनेट नाही. जोडणी मिळताच पुन्हा प्रयत्न करा.">📶 No internet.</div>
+
+  {% block content %}{% endblock %}
+
+  <footer class="site">
+    <span data-hi="सरकारी साथी एक छात्र प्रोजेक्ट है, सरकारी वेबसाइट नहीं। आवेदन से पहले योजना की आधिकारिक वेबसाइट या myscheme.gov.in पर जानकारी ज़रूर जांचें।"
+          data-en="Sarkari Saathi is a student project, not an official government website. Always confirm details on the scheme's official website or myscheme.gov.in."
+          data-mr="सरकारी साथी हा विद्यार्थी प्रकल्प आहे, सरकारी वेबसाइट नाही. अर्ज करण्यापूर्वी योजनेच्या अधिकृत वेबसाइटवर किंवा myscheme.gov.in वर माहिती नक्की तपासा.">Sarkari Saathi is a student project, not an official government website.</span><br>
+    <a href="/" data-hi="होम" data-en="Home" data-mr="होम">Home</a> ·
+    <a href="/schemes" data-hi="सभी योजनाएं" data-en="All schemes" data-mr="सर्व योजना">All schemes</a> ·
+    <a href="/admin">Admin</a>
+  </footer>
+
+  <script>
+  // ---------- Language: one choice, remembered on every page ----------
+  // Any element with data-hi / data-en / data-mr shows the text for the chosen language.
+  // data-ph-hi / data-ph-en / data-ph-mr do the same for placeholders.
+  window.SiteLang = (() => {
+    const LANGS = ["hi", "en", "mr"];
+    function get() {
+      try { const l = localStorage.getItem("lang"); return LANGS.includes(l) ? l : "hi"; } catch (e) { return "hi"; }
+    }
+    function apply(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-hi]").forEach(el => { el.textContent = el.dataset[lang] || el.dataset.hi; });
+      const key = "ph" + lang[0].toUpperCase() + lang[1];
+      document.querySelectorAll("[data-ph-hi]").forEach(el => { el.placeholder = el.dataset[key] || el.dataset.phHi; });
+      document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+      document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
+    }
+    function set(lang) {
+      try { localStorage.setItem("lang", lang); } catch (e) {}
+      apply(lang);
+    }
+    const langs = document.getElementById("langs");
+    if (langs) langs.addEventListener("click", e => {
+      const b = e.target.closest("button[data-lang]");
+      if (b) set(b.dataset.lang);
+    });
+    return { get, set, apply };
+  })();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+  // Show a banner when the phone loses internet
+  function updateNet() { document.getElementById("netbar").hidden = navigator.onLine; }
+  window.addEventListener("online", updateNet);
+  window.addEventListener("offline", updateNet);
+  updateNet();
+  </script>
+  {% block scripts %}{% endblock %}
+  <script>SiteLang.apply(SiteLang.get());</script>
+</body>
+</html>

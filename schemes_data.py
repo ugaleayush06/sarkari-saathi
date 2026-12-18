@@ -16,6 +16,11 @@
 #   needs_widow            1 = widow
 #   needs_disability       1 = person with a disability
 #   no_taxpayers           1 = income tax payers cannot apply
+#
+# Category (category): farming, health, women, pension, work, education, home
+#
+# Where to apply (apply_where): one or more of csc, bank, post, panchayat, online,
+#   hospital, anganwadi, gas, ration (comma-separated)
 
 SCHEMES = [
     # ---------------- Farmers ----------------
@@ -28,6 +33,8 @@ SCHEMES = [
         "documents_hi": "आधार, ज़मीन के कागज़, बैंक खाता",
         "documents_mr": "आधार, 7/12 उतारा, बँक खाते",
         "apply_link": "https://pmkisan.gov.in",
+        "apply_where": "csc,online",
+        "category": "farming",
         "occupation": "farmer", "no_taxpayers": 1,
     },
     {
@@ -39,6 +46,8 @@ SCHEMES = [
         "documents_hi": "आधार, ज़मीन के कागज़, बुआई प्रमाण पत्र, बैंक खाता",
         "documents_mr": "आधार, 7/12 उतारा, पेरणी दाखला, बँक खाते",
         "apply_link": "https://pmfby.gov.in",
+        "apply_where": "bank,csc,online",
+        "category": "farming",
         "occupation": "farmer",
     },
     {
@@ -50,6 +59,8 @@ SCHEMES = [
         "documents_hi": "आधार, ज़मीन के कागज़, बैंक खाता",
         "documents_mr": "आधार, 7/12 उतारा, बँक खाते",
         "apply_link": "https://www.myscheme.gov.in",
+        "apply_where": "bank",
+        "category": "farming",
         "occupation": "farmer",
     },
     {
@@ -61,6 +72,8 @@ SCHEMES = [
         "documents_hi": "आधार, ज़मीन के कागज़, बैंक खाता",
         "documents_mr": "आधार, 7/12 उतारा, बँक खाते",
         "apply_link": "https://pmkusum.mnre.gov.in",
+        "apply_where": "online",
+        "category": "farming",
         "occupation": "farmer",
     },
     {
@@ -72,6 +85,8 @@ SCHEMES = [
         "documents_hi": "आधार, ज़मीन की जानकारी",
         "documents_mr": "आधार, जमिनीची माहिती",
         "apply_link": "https://soilhealth.dac.gov.in",
+        "apply_where": "panchayat",
+        "category": "farming",
         "occupation": "farmer",
     },
 
@@ -85,6 +100,8 @@ SCHEMES = [
         "documents_hi": "आधार, राशन कार्ड",
         "documents_mr": "आधार, रेशन कार्ड",
         "apply_link": "https://beneficiary.nha.gov.in",
+        "apply_where": "csc,hospital",
+        "category": "health",
         "needs_bpl": 1,
     },
     {
@@ -96,6 +113,8 @@ SCHEMES = [
         "documents_hi": "आधार",
         "documents_mr": "आधार",
         "apply_link": "https://beneficiary.nha.gov.in",
+        "apply_where": "csc,online",
+        "category": "health",
         "min_age": 70,
     },
 
@@ -109,6 +128,8 @@ SCHEMES = [
         "documents_hi": "आधार, राशन कार्ड, बैंक खाता",
         "documents_mr": "आधार, रेशन कार्ड, बँक खाते",
         "apply_link": "https://pmuy.gov.in",
+        "apply_where": "gas",
+        "category": "women",
         "gender": "f", "min_age": 18, "needs_bpl": 1,
     },
     {
@@ -120,6 +141,8 @@ SCHEMES = [
         "documents_hi": "आधार, MCP कार्ड, बैंक खाता",
         "documents_mr": "आधार, MCP कार्ड, बँक खाते",
         "apply_link": "https://pmmvy.wcd.gov.in",
+        "apply_where": "anganwadi",
+        "category": "women",
         "needs_pregnant": 1,
     },
     {
@@ -131,6 +154,8 @@ SCHEMES = [
         "documents_hi": "आधार, MCP कार्ड, BPL राशन कार्ड, बैंक खाता",
         "documents_mr": "आधार, MCP कार्ड, BPL रेशन कार्ड, बँक खाते",
         "apply_link": "https://nhm.gov.in",
+        "apply_where": "anganwadi,hospital",
+        "category": "women",
         "needs_pregnant": 1, "needs_bpl": 1,
     },
     {
@@ -142,6 +167,8 @@ SCHEMES = [
         "documents_hi": "बेटी का जन्म प्रमाण पत्र, माता-पिता का आधार और पैन",
         "documents_mr": "मुलीचा जन्म दाखला, पालकांचे आधार आणि पॅन",
         "apply_link": "https://www.indiapost.gov.in",
+        "apply_where": "post,bank",
+        "category": "women",
         "needs_girl_child": 1,
     },
 
@@ -155,6 +182,8 @@ SCHEMES = [
         "documents_hi": "आधार, बैंक खाता",
         "documents_mr": "आधार, बँक खाते",
         "apply_link": "https://www.jansuraksha.gov.in",
+        "apply_where": "bank,post",
+        "category": "pension",
         "min_age": 18, "max_age": 40, "no_taxpayers": 1,
     },
     {
@@ -166,6 +195,8 @@ SCHEMES = [
         "documents_hi": "आधार, बैंक खाता",
         "documents_mr": "आधार, बँक खाते",
         "apply_link": "https://www.jansuraksha.gov.in",
+        "apply_where": "bank",
+        "category": "pension",
         "min_age": 18, "max_age": 50,
     },
     {
@@ -177,6 +208,8 @@ SCHEMES = [
         "documents_hi": "आधार, बैंक खाता",
         "documents_mr": "आधार, बँक खाते",
         "apply_link": "https://www.jansuraksha.gov.in",
+        "apply_where": "bank",
+        "category": "pension",
         "min_age": 18, "max_age": 70,
     },
     {
@@ -188,6 +221,8 @@ SCHEMES = [
         "documents_hi": "आधार, उम्र का प्रमाण, BPL राशन कार्ड, बैंक खाता",
         "documents_mr": "आधार, वयाचा दाखला, BPL रेशन कार्ड, बँक खाते",
         "apply_link": "https://nsap.nic.in",
+        "apply_where": "panchayat",
+        "category": "pension",
         "min_age": 60, "needs_bpl": 1,
     },
     {
@@ -199,6 +234,8 @@ SCHEMES = [
         "documents_hi": "आधार, पति का मृत्यु प्रमाण पत्र, BPL राशन कार्ड, बैंक खाता",
         "documents_mr": "आधार, पतीचा मृत्यू दाखला, BPL रेशन कार्ड, बँक खाते",
         "apply_link": "https://nsap.nic.in",
+        "apply_where": "panchayat",
+        "category": "pension",
         "gender": "f", "min_age": 40, "needs_widow": 1, "needs_bpl": 1,
     },
     {
@@ -210,6 +247,8 @@ SCHEMES = [
         "documents_hi": "आधार, दिव्यांगता प्रमाण पत्र (80% या अधिक), BPL राशन कार्ड, बैंक खाता",
         "documents_mr": "आधार, दिव्यांगत्व प्रमाणपत्र (80% किंवा अधिक), BPL रेशन कार्ड, बँक खाते",
         "apply_link": "https://nsap.nic.in",
+        "apply_where": "panchayat",
+        "category": "pension",
         "min_age": 18, "needs_disability": 1, "needs_bpl": 1,
     },
 
@@ -223,6 +262,8 @@ SCHEMES = [
         "documents_hi": "आधार, मोबाइल नंबर, बैंक खाता",
         "documents_mr": "आधार, मोबाईल नंबर, बँक खाते",
         "apply_link": "https://eshram.gov.in",
+        "apply_where": "csc,online",
+        "category": "work",
         "occupation": "labour,vendor,artisan", "min_age": 16, "max_age": 59, "no_taxpayers": 1,
     },
     {
@@ -234,6 +275,8 @@ SCHEMES = [
         "documents_hi": "आधार, बैंक खाता",
         "documents_mr": "आधार, बँक खाते",
         "apply_link": "https://maandhan.in",
+        "apply_where": "csc",
+        "category": "pension",
         "occupation": "labour,vendor,artisan", "min_age": 18, "max_age": 40,
         "max_monthly_income": 15000, "no_taxpayers": 1,
     },
@@ -246,6 +289,8 @@ SCHEMES = [
         "documents_hi": "आधार, बैंक खाता, मोबाइल नंबर",
         "documents_mr": "आधार, बँक खाते, मोबाईल नंबर",
         "apply_link": "https://pmvishwakarma.gov.in",
+        "apply_where": "csc",
+        "category": "work",
         "occupation": "artisan", "min_age": 18,
     },
     {
@@ -257,6 +302,8 @@ SCHEMES = [
         "documents_hi": "आधार, वेंडिंग प्रमाण पत्र या पहचान पत्र, बैंक खाता",
         "documents_mr": "आधार, फेरीवाला प्रमाणपत्र किंवा ओळखपत्र, बँक खाते",
         "apply_link": "https://pmsvanidhi.mohua.gov.in",
+        "apply_where": "online,csc",
+        "category": "work",
         "occupation": "vendor",
     },
     {
@@ -268,6 +315,8 @@ SCHEMES = [
         "documents_hi": "आधार, पैन, बिज़नेस प्लान, बैंक खाता",
         "documents_mr": "आधार, पॅन, व्यवसाय आराखडा, बँक खाते",
         "apply_link": "https://www.mudra.org.in",
+        "apply_where": "bank",
+        "category": "work",
         "occupation": "business,artisan,vendor",
     },
 
@@ -281,6 +330,8 @@ SCHEMES = [
         "documents_hi": "आधार, आय और जाति प्रमाण पत्र, मार्कशीट, बैंक खाता",
         "documents_mr": "आधार, उत्पन्न व जातीचा दाखला, गुणपत्रिका, बँक खाते",
         "apply_link": "https://scholarships.gov.in",
+        "apply_where": "online",
+        "category": "education",
         "occupation": "student", "needs_reserved_category": 1,
     },
     {
@@ -292,6 +343,8 @@ SCHEMES = [
         "documents_hi": "आधार, शैक्षणिक प्रमाण पत्र, बैंक खाता",
         "documents_mr": "आधार, शैक्षणिक प्रमाणपत्रे, बँक खाते",
         "apply_link": "https://pminternship.mca.gov.in",
+        "apply_where": "online",
+        "category": "education",
         "min_age": 18, "max_age": 25,
     },
     {
@@ -303,6 +356,8 @@ SCHEMES = [
         "documents_hi": "आधार, बैंक खाता",
         "documents_mr": "आधार, बँक खाते",
         "apply_link": "https://www.skillindiadigital.gov.in",
+        "apply_where": "online",
+        "category": "work",
         "min_age": 15,
     },
 
@@ -316,6 +371,8 @@ SCHEMES = [
         "documents_hi": "आधार, आय प्रमाण पत्र, बैंक खाता",
         "documents_mr": "आधार, उत्पन्नाचा दाखला, बँक खाते",
         "apply_link": "https://www.myscheme.gov.in",
+        "apply_where": "panchayat,online",
+        "category": "home",
         "needs_no_pucca_house": 1,
     },
     {
@@ -327,6 +384,8 @@ SCHEMES = [
         "documents_hi": "राशन कार्ड, आधार",
         "documents_mr": "रेशन कार्ड, आधार",
         "apply_link": "https://nfsa.gov.in",
+        "apply_where": "ration",
+        "category": "home",
         "needs_bpl": 1,
     },
     {
@@ -338,6 +397,8 @@ SCHEMES = [
         "documents_hi": "आधार",
         "documents_mr": "आधार",
         "apply_link": "https://pmjdy.gov.in",
+        "apply_where": "bank,post",
+        "category": "home",
         "min_age": 10,
     },
 
@@ -351,6 +412,8 @@ SCHEMES = [
         "documents_hi": "आधार, महाराष्ट्र निवास प्रमाण या राशन कार्ड, आय प्रमाण पत्र, बैंक खाता",
         "documents_mr": "आधार, महाराष्ट्र अधिवास दाखला किंवा रेशन कार्ड, उत्पन्नाचा दाखला, बँक खाते",
         "apply_link": "https://ladakibahin.maharashtra.gov.in",
+        "apply_where": "anganwadi,online",
+        "category": "women",
         "state": "MH", "gender": "f", "min_age": 21, "max_age": 65, "max_monthly_income": 20833,
     },
     {
@@ -362,6 +425,8 @@ SCHEMES = [
         "documents_hi": "PM-KISAN जैसे ही: आधार, ज़मीन के कागज़, बैंक खाता",
         "documents_mr": "PM-KISAN प्रमाणेच: आधार, 7/12 उतारा, बँक खाते",
         "apply_link": "https://www.myscheme.gov.in",
+        "apply_where": "csc",
+        "category": "farming",
         "state": "MH", "occupation": "farmer", "no_taxpayers": 1,
     },
     {
@@ -373,6 +438,8 @@ SCHEMES = [
         "documents_hi": "बेटी का जन्म प्रमाण पत्र, पीला या केसरी राशन कार्ड, माता-पिता का आधार, आय प्रमाण पत्र, बैंक खाता",
         "documents_mr": "मुलीचा जन्म दाखला, पिवळे किंवा केशरी रेशन कार्ड, पालकांचे आधार, उत्पन्नाचा दाखला, बँक खाते",
         "apply_link": "https://womenchild.maharashtra.gov.in",
+        "apply_where": "anganwadi",
+        "category": "women",
         "state": "MH", "needs_girl_child": 1, "needs_bpl": 1, "max_monthly_income": 8333,
     },
     {
@@ -384,6 +451,8 @@ SCHEMES = [
         "documents_hi": "राशन कार्ड, आधार",
         "documents_mr": "रेशन कार्ड, आधार",
         "apply_link": "https://www.jeevandayee.gov.in",
+        "apply_where": "hospital",
+        "category": "health",
         "state": "MH",
     },
 ]
