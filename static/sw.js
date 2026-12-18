@@ -2,9 +2,9 @@
 // - Design files (/static/...): use the saved copy first, so repeat visits load almost instantly.
 // - Pages: try the network first (always fresh), use the saved copy if offline.
 // - /api/ and /admin are never saved: answers depend on what the person says, and admin pages are private.
-const CACHE = "sarkari-saathi-v8";
+const CACHE = "sarkari-saathi-v9";
 const APP_SHELL = ["/", "/speak", "/schemes", "/manifest.webmanifest",
-                   "/static/style.css?v=8", "/static/icon-192.png", "/static/icon-512.png", "/static/logo.svg"];
+                   "/static/style.css?v=9", "/static/icon-192.png", "/static/icon-512.png", "/static/logo.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)));

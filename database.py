@@ -1,7 +1,11 @@
+import os
 import sqlite3
 from schemes_data import SCHEMES
 
-DB_NAME = "sarkari_saathi.db"
+# Full path, so the same database is used however the app is started (laptop or PythonAnywhere).
+# Tests set SARKARI_SAATHI_DB to use a separate, temporary database.
+DB_NAME = os.environ.get("SARKARI_SAATHI_DB") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "sarkari_saathi.db")
 
 # Every column of the schemes table, apart from id and is_active.
 # Used when adding schemes, so the order always matches.
@@ -130,6 +134,31 @@ def upgrade_database():
             for scheme in SCHEMES:   # fill the new column for the schemes we already have
                 conn.execute(f"UPDATE schemes SET {new_column} = ? WHERE name_en = ?",
                              (scheme.get(new_column), scheme["name_en"]))
+
+    # Extra details saved with each search, for the analytics dashboard.
+    # Old searches simply have these columns empty.
+    columns = [row["name"] for row in conn.execute("PRAGMA table_info(searches)")]
+    for new_column, kind in (("source", "TEXT"),        # voice, typed, sample, form or demo
+                             ("occupation", "TEXT"),
+                             ("state", "TEXT"),
+                             ("used_ai", "INTEGER"),    # 1 = AI understood it, 0 = keyword rules
+                             ("scheme_names", "TEXT")):  # English names of the schemes found, joined by |
+        if new_column not in columns:
+            conn.execute(f"ALTER TABLE searches ADD COLUMN {new_column} {kind}")
+    conn.commit()
+    conn.close()
+
+
+def log_search(user_text, language, source, person, used_ai, eligible):
+    """Save one search, so the admin dashboard can show how the app is used."""
+    conn = get_connection()
+    conn.execute(
+        """INSERT INTO searches (user_text, language, schemes_found, source, occupation, state,
+                                 used_ai, scheme_names)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (user_text, language, len(eligible), source, person.get("occupation"), person.get("state"),
+         1 if used_ai else 0, "|".join(item["scheme"]["name_en"] for item in eligible)),
+    )
     conn.commit()
     conn.close()
 

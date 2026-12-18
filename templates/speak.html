@@ -74,6 +74,8 @@
             empty: "पहले कुछ बोलिए या लिखिए।", failed: "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
             warning: "⚠️ योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें। आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।",
             warningSpoken: "ध्यान दें, किसी एजेंट या दलाल को पैसे न दें।",
+            docsTitle: "📋 ये कागज़ तैयार रखें", docsHelp: "जो कागज़ आपके पास है, उस पर ✓ लगाएं।", forN: n => n === 1 ? "1 योजना के लिए" : `${n} योजनाओं के लिए`, ready: (a, b) => `${a} / ${b} तैयार`, docsSpoken: "ये कागज़ तैयार रखें:",
+            placesTitle: "📍 पास में कहां जाएं", placesHelp: "बटन दबाएं, Google Maps पर आपके पास की जगहें खुलेंगी।", docsShare: "📋 कागज़:",
             where: "कहां आवेदन करें:", share: "📱 WhatsApp पर भेजें", shareTitle: "सरकारी साथी - मेरी योजनाएं",
             moreQ: "आपकी योजना नहीं मिली?", moreText: "भारत सरकार की myScheme वेबसाइट पर 4,000 से ज़्यादा योजनाएं हैं।", moreBtn: "myScheme पर देखें →",
             feedbackQ: "क्या यह आपके काम आया?", comment: "कुछ और बताना चाहें तो लिखें (ज़रूरी नहीं)",
@@ -94,6 +96,8 @@
             empty: "Please speak or type something first.", failed: "Something went wrong. Please try again.",
             warning: "⚠️ Never pay an agent or middleman to \"get\" a scheme. Applying is free, or costs only a small fixed fee at a CSC centre.",
             warningSpoken: "Remember, never pay any agent or middleman.",
+            docsTitle: "📋 Keep these documents ready", docsHelp: "Tick the ones you already have.", forN: n => `for ${n} ${n === 1 ? "scheme" : "schemes"}`, ready: (a, b) => `${a} of ${b} ready`, docsSpoken: "Keep these documents ready:",
+            placesTitle: "📍 Where to go near you", placesHelp: "Tap a button to see these places near you on Google Maps.", docsShare: "📋 Documents:",
             where: "Where to apply:", share: "📱 Send on WhatsApp", shareTitle: "Sarkari Saathi - my schemes",
             moreQ: "Didn't find your scheme?", moreText: "The Government of India's myScheme website lists over 4,000 schemes.", moreBtn: "Search on myScheme →",
             feedbackQ: "Was this helpful?", comment: "Anything else to tell us? (optional)",
@@ -114,6 +118,8 @@
             empty: "आधी काहीतरी बोला किंवा लिहा.", failed: "काहीतरी चुकले. पुन्हा प्रयत्न करा.",
             warning: "⚠️ योजना मिळवून देण्याच्या नावाखाली कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका. अर्ज मोफत आहे, किंवा CSC केंद्रावर अगदी कमी ठरलेले शुल्क लागते.",
             warningSpoken: "लक्षात ठेवा, कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका.",
+            docsTitle: "📋 ही कागदपत्रे तयार ठेवा", docsHelp: "जी कागदपत्रे तुमच्याकडे आहेत त्यावर ✓ करा.", forN: n => n === 1 ? "1 योजनेसाठी" : `${n} योजनांसाठी`, ready: (a, b) => `${a} / ${b} तयार`, docsSpoken: "ही कागदपत्रे तयार ठेवा:",
+            placesTitle: "📍 जवळ कुठे जावे", placesHelp: "बटण दाबा, Google Maps वर तुमच्या जवळची ठिकाणे दिसतील.", docsShare: "📋 कागदपत्रे:",
             where: "कुठे अर्ज करावा:", share: "📱 WhatsApp वर पाठवा", shareTitle: "सरकारी साथी - माझ्या योजना",
             moreQ: "तुमची योजना सापडली नाही?", moreText: "भारत सरकारच्या myScheme संकेतस्थळावर 4,000 हून अधिक योजना आहेत.", moreBtn: "myScheme वर पहा →",
             feedbackQ: "हे तुम्हाला उपयोगी पडले का?", comment: "आणखी काही सांगायचे असल्यास लिहा (गरजेचे नाही)",
@@ -138,6 +144,7 @@
     let lang = SiteLang.get();
     let answers = {};
     let lastResult = null;
+    let inputSource = "typed";   // voice, typed or sample: shown on the admin dashboard
     let filter = "all";
     let rating = null;
     let autoRead = load("autoRead", true);
@@ -211,7 +218,7 @@
         const response = await fetch("/api/find", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, lang, state: $("state").value, answers }),
+          body: JSON.stringify({ text, lang, state: $("state").value, answers, source: inputSource }),
           signal: controller.signal,
         });
         if (!response.ok) throw new Error(response.status);
@@ -291,6 +298,31 @@
       }
       html += `<div id="cards" class="card-grid">${r.eligible.map(schemeCard).join("")}</div>`;
 
+      if (r.checklist.length) {
+        const have = loadDocs();
+        html += `
+        <div class="panel checklist" id="checklist">
+          <div class="panel-top"><h2>${t.docsTitle}</h2><button class="btn btn-ghost hear" id="hear-docs" aria-label="${t.hear}">🔊</button></div>
+          <p class="muted">${t.docsHelp} <b id="docready"></b></p>
+          <ul class="doc-list">${r.checklist.map(d => `
+            <li><label title="${esc(d.schemes.join(", "))}">
+              <input type="checkbox" data-doc="${esc(d.key)}" ${have.includes(d.key) ? "checked" : ""}>
+              <span class="doc-icon">${d.icon}</span>
+              <span class="doc-name">${esc(d.name)}<small>${t.forN(d.count)}</small></span>
+            </label></li>`).join("")}
+          </ul>
+        </div>`;
+      }
+      if (r.centres.length) {
+        html += `
+        <div class="panel places-panel">
+          <h2>${t.placesTitle}</h2>
+          <p class="muted">${t.placesHelp}</p>
+          <div class="map-buttons">${r.centres.map(c =>
+            `<a class="btn btn-ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label)} ↗</a>`).join("")}
+          </div>
+        </div>`;
+      }
       if (r.maybe.length) html += `<p class="maybe-list">🤔 <b>${t.maybe}</b> ${r.maybe.map(s => esc(s.name)).join(", ")}</p>`;
       if (r.eligible.length) html += `<button class="btn btn-green btn-block" id="share" style="margin:16px 0">${t.share}</button>`;
       html += `
@@ -311,6 +343,7 @@
           <p style="margin:12px 0 0"><button class="btn btn-primary btn-block" id="sendfeedback">${t.send}</button></p>
         </div>`;
       $("results").innerHTML = html;
+      updateDocCount();
       $("listen").hidden = false;
       rating = null;
     }
@@ -328,6 +361,7 @@
       recognition.lang = SPEECH_LANG[lang];
       recognition.interimResults = true;
       recognition.onresult = event => {
+        inputSource = "voice";
         let text = "";
         for (const result of event.results) text += result[0].transcript;
         $("say").value = text;
@@ -341,6 +375,16 @@
       $("micnote").textContent = T[lang].listening;
     });
 
+    // ---------- Document checklist: ticks are saved on this phone only ----------
+    function loadDocs() { try { return JSON.parse(localStorage.getItem("docsHave") || "[]"); } catch (e) { return []; } }
+    function saveDocs(keys) { try { localStorage.setItem("docsHave", JSON.stringify(keys)); } catch (e) {} }
+    function updateDocCount() {
+      const boxes = document.querySelectorAll("#checklist input[data-doc]");
+      if (!boxes.length) return;
+      const done = [...boxes].filter(b => b.checked).length;
+      $("docready").textContent = "✅ " + T[lang].ready(done, boxes.length);
+    }
+
     // ---------- Share on WhatsApp ----------
     function shareOnWhatsApp() {
       if (!lastResult) return;
@@ -351,6 +395,11 @@
         if (s.where.length) lines.push(`   📍 ${s.where.join(", ")}`);
         lines.push("");
       });
+      if (lastResult.checklist.length) {
+        lines.push(t.docsShare);
+        lastResult.checklist.forEach(d => lines.push(`☐ ${d.name}`));
+        lines.push("");
+      }
       lines.push(t.warning, "", location.origin);
       window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
     }
@@ -374,6 +423,7 @@
     }
 
     // ---------- Buttons ----------
+    $("say").addEventListener("input", () => { inputSource = "typed"; });   // fires only when the person types
     $("go").addEventListener("click", () => { answers = {}; findSchemes(); });
     $("listen").addEventListener("click", () => { if (lastResult) speak(summaryText(lastResult)); });
     $("restart").addEventListener("click", () => {
@@ -394,11 +444,24 @@
       const b = e.target.closest("button[data-i]");
       if (!b) return;
       $("say").value = SAMPLES[lang][b.dataset.i];
+      inputSource = "sample";
       answers = {};
       findSchemes();
     });
+    $("results").addEventListener("change", e => {
+      const box = e.target.closest("input[data-doc]");
+      if (!box) return;
+      const have = new Set(loadDocs());
+      box.checked ? have.add(box.dataset.doc) : have.delete(box.dataset.doc);
+      saveDocs([...have]);
+      updateDocCount();
+    });
     $("results").addEventListener("click", e => {
       if (e.target.closest("#share")) { shareOnWhatsApp(); return; }
+      if (e.target.closest("#hear-docs") && lastResult) {
+        speak(T[lang].docsSpoken + " " + lastResult.checklist.map(d => d.name).join(", ") + ".");
+        return;
+      }
       if (e.target.closest("#sendfeedback")) { sendFeedback(); return; }
       const face = e.target.closest("button[data-rating]");
       if (face) {

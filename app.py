@@ -1,11 +1,12 @@
 import os
 from flask import Flask, render_template, request, jsonify, send_from_directory
-from database import get_connection, setup_database
+from database import get_connection, setup_database, log_search
 from eligibility import find_schemes
 from admin import admin
 from understand import understand
 from ai import ai_understand
-from texts import QUESTION_TEXT, YES_NO_DETAILS, describe_person, where_text, category_info, CATEGORIES
+from documents import checklist, centres
+from texts import WHERE_TEXT, QUESTION_TEXT, YES_NO_DETAILS, describe_person, where_text, category_info, CATEGORIES
 
 app = Flask(__name__)
 # The secret key protects the login session. Change it before putting the site online.
@@ -90,21 +91,23 @@ def check():
 
     eligible, maybe = find_schemes(person, lang="hi")
 
-    # Save the search, for the admin dashboard later
-    conn = get_connection()
-    conn.execute(
-        "INSERT INTO searches (user_text, language, schemes_found) VALUES (?, ?, ?)",
-        (str(person), "form", len(eligible)),
-    )
-    conn.commit()
-    conn.close()
+    # Save the search, for the admin dashboard
+    log_search(str(person), "hi", "form", person, False, eligible)
 
+    schemes_found = [item["scheme"] for item in eligible]
     return render_template("check.html", questions=QUESTIONS, person=person,
                            eligible=eligible, maybe=maybe, missing_text=MISSING_TEXT,
-                           categories=CATEGORIES)
+                           categories=CATEGORIES,
+                           docs=checklist(schemes_found, "hi"),
+                           places=centres(schemes_found, where_labels("hi"), person.get("state")))
 
 
 LANGUAGES = ("hi", "en", "mr")
+
+
+def where_labels(lang):
+    """{"csc": "🏢 CSC / जन सेवा केंद्र", ...} in one language"""
+    return {code: names[lang] for code, names in WHERE_TEXT.items()}
 
 
 @app.route("/speak")
@@ -141,11 +144,8 @@ def api_find():
     still_need = [QUESTION_TEXT[k][lang] for k in ordered if k not in YES_NO_DETAILS]
 
     if text and not data.get("answers"):   # save only new searches, not every answer click
-        conn = get_connection()
-        conn.execute("INSERT INTO searches (user_text, language, schemes_found) VALUES (?, ?, ?)",
-                     (text, lang, len(eligible)))
-        conn.commit()
-        conn.close()
+        source = data.get("source") if data.get("source") in ("voice", "typed", "sample") else "typed"
+        log_search(text, lang, source, person, ai_person is not None, eligible)
 
     return jsonify(
         understood=describe_person(person, lang),
@@ -160,6 +160,8 @@ def api_find():
             "reasons": item["reasons"],
         } for item in eligible],
         maybe=[{"name": item["scheme"][f"name_{lang}"]} for item in maybe],
+        checklist=checklist([item["scheme"] for item in eligible], lang),
+        centres=centres([item["scheme"] for item in eligible], where_labels(lang), person.get("state")),
         questions=questions,
         still_need=still_need,
     )

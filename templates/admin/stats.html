@@ -1,0 +1,100 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  {% set s = data.summary %}
+  {% set r = data.ratings %}
+  <div class="cards">
+    <div class="card"><small>Total searches</small><b>{{ s.total }}</b></div>
+    <div class="card"><small>Schemes found per search (average)</small><b>{{ s.avg_found }}</b></div>
+    <div class="card"><small>Searches understood by AI</small><b>{{ s.ai_percent ~ '%' if s.ai_percent is not none else '–' }}</b></div>
+    <div class="card"><small>Happy feedback</small>
+      <b>{{ ((100 * r.happy / r.total)|round|int ~ '%') if r.total else '–' }}</b>
+      <small>{{ r.total }} ratings</small></div>
+    <div class="card"><small>Searches with 0 schemes</small><b>{{ s.zero }}</b>
+      <small>Tells us which people we can't help yet</small></div>
+  </div>
+
+  {% if s.total == 0 %}
+    <p class="empty">No searches yet. Try the app, then come back here.</p>
+  {% endif %}
+
+  <div class="charts">
+    <div class="chart-box wide"><h2>Searches per day (last 30 days)</h2><div class="chart-area"><canvas id="perDay"></canvas></div></div>
+    <div class="chart-box"><h2>Language</h2><div class="chart-area"><canvas id="languages"></canvas></div></div>
+    <div class="chart-box"><h2>How people asked</h2><div class="chart-area"><canvas id="sources"></canvas></div></div>
+    <div class="chart-box wide"><h2>Schemes found most often</h2><div class="chart-area" style="height:320px"><canvas id="topSchemes"></canvas></div></div>
+    <div class="chart-box"><h2>Was it helpful?</h2><div class="chart-area"><canvas id="ratings"></canvas></div></div>
+    <div class="chart-box"><h2>Where people live</h2><div class="chart-area"><canvas id="states"></canvas></div></div>
+    <div class="chart-box wide"><h2>Kind of work</h2><div class="chart-area" style="height:420px"><canvas id="occupations"></canvas></div></div>
+  </div>
+
+  <h2>Latest searches</h2>
+  <table>
+    <thead><tr><th>When (UTC)</th><th>What they said</th><th>Language</th><th>How</th><th>Found</th></tr></thead>
+    <tbody>
+    {% for row in data.recent_searches %}
+      <tr><td><small>{{ row.created_at }}</small></td><td>{{ row.user_text[:90] }}</td>
+          <td>{{ row.language }}</td><td>{{ row.source or '–' }}</td><td>{{ row.schemes_found }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">No searches yet</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Latest comments</h2>
+  <table>
+    <thead><tr><th>When (UTC)</th><th>Rating</th><th>Comment</th></tr></thead>
+    <tbody>
+    {% for row in data.recent_comments %}
+      <tr><td><small>{{ row.created_at }}</small></td>
+          <td>{{ {1: '☹️', 3: '😐', 5: '😊'}.get(row.rating, row.rating) }}</td><td>{{ row.comment }}</td></tr>
+    {% else %}
+      <tr><td colspan="3" class="empty">No comments yet</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/vendor/chart.umd.min.js"></script>   <!-- Chart.js 4.4.1, MIT licence, kept in our own folder so it works offline -->
+<script>
+  // Data from analytics.py, put into the page by Flask
+  const D = {{ {
+    "perDay": data.per_day,
+    "languages": data.languages,
+    "sources": data.sources,
+    "occupations": data.occupations,
+    "states": data.states,
+    "topSchemes": data.top_schemes,
+    "ratings": [data.ratings.happy, data.ratings.okay, data.ratings.sad]
+  }|tojson }};
+
+  const SAFFRON = "#FF9933", GREEN = "#138808", NAVY = "#000080";
+  const PALETTE = [NAVY, SAFFRON, GREEN, "#7a8cc4", "#f7c08a", "#7cc47a", "#b0b0b0"];
+
+  function chart(id, type, labels, values, options = {}) {
+    if (!window.Chart) return;                      // the chart library could not load
+    new Chart(document.getElementById(id), {
+      type,
+      data: { labels, datasets: [{ data: values, backgroundColor: options.colors || PALETTE,
+                                   borderColor: options.line ? NAVY : undefined, tension: 0.3,
+                                   fill: false, borderRadius: 6 }] },
+      options: {
+        maintainAspectRatio: false,
+        indexAxis: options.horizontal ? "y" : "x",
+        plugins: { legend: { display: type === "doughnut", position: "bottom" } },
+        scales: type === "doughnut" ? {} : { x: { ticks: { precision: 0, autoSkip: !options.horizontal } },
+                                             y: { beginAtZero: true, ticks: { precision: 0, autoSkip: false } } },
+      },
+    });
+  }
+
+  chart("perDay", "line", D.perDay.map(d => d[0].slice(5)), D.perDay.map(d => d[1]), { line: true, colors: NAVY });
+  chart("languages", "doughnut", Object.keys(D.languages), Object.values(D.languages));
+  chart("sources", "bar", Object.keys(D.sources), Object.values(D.sources));
+  chart("topSchemes", "bar", D.topSchemes.map(t => t[0]), D.topSchemes.map(t => t[1]), { horizontal: true, colors: SAFFRON });
+  chart("occupations", "bar", Object.keys(D.occupations), Object.values(D.occupations), { horizontal: true, colors: GREEN });
+  chart("states", "doughnut", Object.keys(D.states), Object.values(D.states));
+  chart("ratings", "bar", ["😊 Happy", "😐 Okay", "☹️ Not helpful"], D.ratings, { colors: [GREEN, SAFFRON, "#c62828"] });
+</script>
+{% endblock %}

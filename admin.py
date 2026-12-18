@@ -81,6 +81,17 @@ def scheme_list():
     return render_template("admin/list.html", schemes=schemes, total_searches=total_searches)
 
 
+@admin.route("/stats")
+@login_required
+def stats():
+    """Analytics dashboard: how people use the app."""
+    from analytics import dashboard_data
+    conn = get_connection()
+    data = dashboard_data(conn)
+    conn.close()
+    return render_template("admin/stats.html", data=data)
+
+
 @admin.route("/scheme/<int:scheme_id>/toggle", methods=["POST"])
 @login_required
 def toggle(scheme_id):

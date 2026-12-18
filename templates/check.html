@@ -107,6 +107,30 @@
             {% endfor %}
           </div>
         {% endif %}
+        {% if docs %}
+          <div class="panel checklist" id="checklist">
+            <h2>📋 ये कागज़ तैयार रखें</h2>
+            <p class="muted">जो कागज़ आपके पास है, उस पर ✓ लगाएं। <b id="docready"></b></p>
+            <ul class="doc-list">
+            {% for d in docs %}
+              <li><label title="{{ d.schemes|join(', ') }}">
+                <input type="checkbox" data-doc="{{ d.key }}">
+                <span class="doc-icon">{{ d.icon }}</span>
+                <span class="doc-name">{{ d.name }}<small>{{ d.count }} {{ 'योजना' if d.count == 1 else 'योजनाओं' }} के लिए</small></span>
+              </label></li>
+            {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {% if places %}
+          <div class="panel places-panel">
+            <h2>📍 पास में कहां जाएं</h2>
+            <p class="muted">बटन दबाएं, Google Maps पर आपके पास की जगहें खुलेंगी।</p>
+            <div class="map-buttons">
+            {% for p in places %}<a class="btn btn-ghost" href="{{ p.url }}" target="_blank" rel="noopener">{{ p.label }} ↗</a>{% endfor %}
+            </div>
+          </div>
+        {% endif %}
         {% include "_myscheme.html" %}
       {% else %}
         <div class="panel empty-state">
@@ -124,6 +148,30 @@
 <script>
   // On phones, jump to the results after the form is sent
   if (!window.matchMedia("(min-width: 1000px)").matches) document.getElementById("results").scrollIntoView({ block: "start" });
+</script>
+<script>
+  // Document checklist: ticks are saved on this phone only
+  (function () {
+    const boxes = document.querySelectorAll("#checklist input[data-doc]");
+    if (!boxes.length) return;
+    let have = [];
+    try { have = JSON.parse(localStorage.getItem("docsHave") || "[]"); } catch (e) {}
+    const count = () => {
+      const done = [...boxes].filter(b => b.checked).length;
+      document.getElementById("docready").textContent = "✅ " + done + " / " + boxes.length + " तैयार";
+    };
+    boxes.forEach(b => {
+      b.checked = have.includes(b.dataset.doc);
+      b.addEventListener("change", () => {
+        const set = new Set(have);
+        b.checked ? set.add(b.dataset.doc) : set.delete(b.dataset.doc);
+        have = [...set];
+        try { localStorage.setItem("docsHave", JSON.stringify(have)); } catch (e) {}
+        count();
+      });
+    });
+    count();
+  })();
 </script>
 {% endif %}
 {% endblock %}
