@@ -101,7 +101,8 @@ def describe_person(person, lang):
     if person.get("monthly_income") is not None:
         chips.append(UNDERSTOOD_TEXT["income"][lang].format(f"{person['monthly_income']:,}"))
     if person.get("state"):
-        chips.append(UNDERSTOOD_TEXT[person["state"]][lang])
+        from states import state_name
+        chips.append(state_name(person["state"], lang))
     for key in YES_NO_DETAILS:
         if person.get(key) is True:
             chips.append(UNDERSTOOD_TEXT[key][lang])
@@ -150,3 +151,206 @@ def category_info(code, lang):
     """"farming" -> {"key": "farming", "icon": "🌾", "color": "#2e7d32", "name": "खेती-किसानी"}"""
     c = CATEGORIES.get(code or "", {"icon": "📌", "color": "#555555", "en": "Other", "hi": "अन्य", "mr": "इतर"})
     return {"key": code or "other", "icon": c["icon"], "color": c["color"], "name": c[lang]}
+
+
+# ---------- The form page (/check) ----------
+# Each yes/no question: the question, why we ask it, and when to show it.
+#   show: "always" | "woman_under_50" | "woman" | "adult" | "income_unknown_or_high"
+# A question that is hidden is simply left as "don't know".
+FORM_QUESTIONS = [
+    {"key": "bpl", "show": "always",
+     "q": {"hi": "क्या आपके पास BPL (पीला/केसरी) राशन कार्ड है?", "en": "Do you have a BPL (yellow/orange) ration card?",
+           "mr": "तुमच्याकडे BPL (पिवळे/केशरी) रेशन कार्ड आहे का?"},
+     "why": {"hi": "कई योजनाएं गरीब परिवारों के लिए हैं।", "en": "Many schemes are for poor families.",
+             "mr": "अनेक योजना गरीब कुटुंबांसाठी आहेत."}},
+    {"key": "no_pucca_house", "show": "always",
+     "q": {"hi": "क्या आपके परिवार के पास पक्का घर नहीं है?", "en": "Does your family have no pucca (brick/concrete) house?",
+           "mr": "तुमच्या कुटुंबाकडे पक्के घर नाही का?"},
+     "why": {"hi": "घर बनाने की योजनाओं के लिए।", "en": "For house-building schemes.", "mr": "घर बांधण्याच्या योजनांसाठी."}},
+    {"key": "reserved_category", "show": "always",
+     "q": {"hi": "क्या आप SC / ST / OBC वर्ग से हैं?", "en": "Are you from the SC / ST / OBC category?",
+           "mr": "तुम्ही SC / ST / OBC प्रवर्गातील आहात का?"},
+     "why": {"hi": "कुछ योजनाएं इन वर्गों के लिए हैं। आप \"पता नहीं\" भी चुन सकते हैं।",
+             "en": "Some schemes are for these groups. You can also choose \"Don't know\".",
+             "mr": "काही योजना या प्रवर्गांसाठी आहेत. तुम्ही \"माहीत नाही\" पण निवडू शकता."}},
+    {"key": "pregnant", "show": "woman_under_50",
+     "q": {"hi": "क्या आप गर्भवती हैं?", "en": "Are you pregnant?", "mr": "तुम्ही गर्भवती आहात का?"},
+     "why": {"hi": "गर्भवती महिलाओं को ₹5,000 तक की मदद मिलती है।", "en": "Pregnant women can get up to ₹5,000 in help.",
+             "mr": "गर्भवती महिलांना ₹5,000 पर्यंत मदत मिळते."}},
+    {"key": "girl_child", "show": "adult",
+     "q": {"hi": "क्या आपकी 10 साल से छोटी बेटी है?", "en": "Do you have a daughter under 10?",
+           "mr": "तुम्हाला 10 वर्षांखालील मुलगी आहे का?"},
+     "why": {"hi": "बेटियों के लिए बचत और मदद की योजनाएं हैं।", "en": "There are savings and help schemes for daughters.",
+             "mr": "मुलींसाठी बचत व मदतीच्या योजना आहेत."}},
+    {"key": "widow", "show": "woman",
+     "q": {"hi": "क्या आप विधवा हैं?", "en": "Are you a widow?", "mr": "तुम्ही विधवा आहात का?"},
+     "why": {"hi": "विधवा पेंशन के लिए।", "en": "For widow pensions.", "mr": "विधवा पेन्शनसाठी."}},
+    {"key": "disability", "show": "always",
+     "q": {"hi": "क्या आप दिव्यांग हैं?", "en": "Do you have a disability?", "mr": "तुम्ही दिव्यांग आहात का?"},
+     "why": {"hi": "दिव्यांग पेंशन, उपकरण और कार्ड के लिए।", "en": "For disability pensions, aids and cards.",
+             "mr": "दिव्यांग पेन्शन, उपकरणे व कार्डसाठी."}},
+    {"key": "taxpayer", "show": "income_unknown_or_high",
+     "q": {"hi": "क्या आप इनकम टैक्स भरते हैं?", "en": "Do you pay income tax?", "mr": "तुम्ही आयकर भरता का?"},
+     "why": {"hi": "कुछ योजनाएं (जैसे PM-KISAN) टैक्स भरने वालों के लिए नहीं हैं।",
+             "en": "Some schemes (like PM-KISAN) are not for income tax payers.",
+             "mr": "काही योजना (उदा. PM-KISAN) आयकर भरणाऱ्यांसाठी नाहीत."}},
+]
+
+# What to ask for when a scheme is "maybe"
+MISSING_TEXT = {
+    "age": {"hi": "आपकी उम्र", "en": "your age", "mr": "तुमचे वय"},
+    "gender": {"hi": "आप महिला हैं या पुरुष", "en": "whether you are a woman or a man", "mr": "तुम्ही स्त्री आहात की पुरुष"},
+    "occupation": {"hi": "आप क्या काम करते हैं", "en": "what work you do", "mr": "तुम्ही काय काम करता"},
+    "monthly_income": {"hi": "परिवार की महीने की कमाई", "en": "your family's monthly income", "mr": "कुटुंबाचे मासिक उत्पन्न"},
+    "state": {"hi": "आप किस राज्य में रहते हैं", "en": "which state you live in", "mr": "तुम्ही कोणत्या राज्यात राहता"},
+}
+for _q in FORM_QUESTIONS:
+    MISSING_TEXT[_q["key"]] = _q["q"]
+
+# Words on the results part of the form page, which Flask fills in the chosen language
+FORM_TEXT = {
+    "hi": {
+        "warning": "योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें। आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।",
+        "found": "योजनाएं जिनकी शर्तें आप पूरी करते दिखते हैं",
+        "confirm": "आख़िरी फ़ैसला सरकारी विभाग करता है। आवेदन से पहले सरकारी वेबसाइट पर शर्तें ज़रूर देखें।",
+        "none_title": "आपके जवाबों से अभी कोई योजना पक्की नहीं हुई",
+        "none_help": "\"पता नहीं\" वाले सवालों का जवाब दें, या अपने जवाब बदलकर फिर देखें। नीचे सरकार की पूरी सूची का लिंक भी है।",
+        "edit": "✏️ जवाब बदलें",
+        "why": "क्यों मिल सकती है:", "docs": "कागज़:", "apply": "आवेदन करें →",
+        "opens": "सरकारी वेबसाइट खुलेगी:", "checked": "जानकारी जांची गई:",
+        "maybe": "शायद ये भी मिल सकती हैं", "tell": "बताइए:",
+        "docs_title": "📋 ये कागज़ तैयार रखें", "docs_help": "जो कागज़ आपके पास है, उस पर ✓ लगाएं।",
+        "for1": "1 योजना के लिए", "forN": "{} योजनाओं के लिए", "ready": "{} / {} तैयार",
+        "places_title": "📍 पास में कहां जाएं", "places_help": "बटन दबाएं, Google Maps पर आपके पास की जगहें खुलेंगी।",
+        "terms": "ℹ️ इन शब्दों का मतलब",
+    },
+    "en": {
+        "warning": "Never pay an agent or middleman to get a scheme. Applying is free, or a small fixed fee at a CSC centre.",
+        "found": "schemes whose conditions you seem to meet",
+        "confirm": "The government department makes the final decision. Check the conditions on the official website before applying.",
+        "none_title": "No scheme matched your answers yet",
+        "none_help": "Answer the \"Don't know\" questions, or change your answers and try again. The government's full list is linked below.",
+        "edit": "✏️ Change answers",
+        "why": "Why it may match:", "docs": "Documents:", "apply": "Apply →",
+        "opens": "Opens the official website:", "checked": "Information checked:",
+        "maybe": "You might also get these", "tell": "Tell us:",
+        "docs_title": "📋 Keep these documents ready", "docs_help": "Tick the ones you already have.",
+        "for1": "for 1 scheme", "forN": "for {} schemes", "ready": "{} of {} ready",
+        "places_title": "📍 Where to go near you", "places_help": "Tap a button to see these places near you on Google Maps.",
+        "terms": "ℹ️ What these words mean",
+    },
+    "mr": {
+        "warning": "योजना मिळवून देण्याच्या नावाखाली कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका. अर्ज मोफत आहे, किंवा CSC वर अल्प ठरलेले शुल्क लागते.",
+        "found": "योजना ज्यांच्या अटी तुम्ही पूर्ण करता असे दिसते",
+        "confirm": "अंतिम निर्णय सरकारी विभाग घेतो. अर्ज करण्यापूर्वी अधिकृत संकेतस्थळावर अटी नक्की तपासा.",
+        "none_title": "तुमच्या उत्तरांवरून अजून कोणतीही योजना जुळली नाही",
+        "none_help": "\"माहीत नाही\" असलेल्या प्रश्नांची उत्तरे द्या, किंवा उत्तरे बदलून पुन्हा पहा. खाली सरकारच्या पूर्ण यादीची लिंक आहे.",
+        "edit": "✏️ उत्तरे बदला",
+        "why": "का मिळू शकते:", "docs": "कागदपत्रे:", "apply": "अर्ज करा →",
+        "opens": "अधिकृत संकेतस्थळ उघडेल:", "checked": "माहिती तपासली:",
+        "maybe": "कदाचित याही मिळू शकतील", "tell": "सांगा:",
+        "docs_title": "📋 ही कागदपत्रे तयार ठेवा", "docs_help": "जी कागदपत्रे तुमच्याकडे आहेत त्यावर ✓ करा.",
+        "for1": "1 योजनेसाठी", "forN": "{} योजनांसाठी", "ready": "{} / {} तयार",
+        "places_title": "📍 जवळ कुठे जावे", "places_help": "बटण दाबा, Google Maps वर तुमच्या जवळची ठिकाणे दिसतील.",
+        "terms": "ℹ️ या शब्दांचा अर्थ",
+    },
+}
+
+MONTHS = {
+    "hi": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+    "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    "mr": ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"],
+}
+
+
+def month_year(iso_date, lang):
+    """'2026-12-18', 'hi' -> 'दिसंबर 2026'"""
+    if not iso_date:
+        return ""
+    year, month = iso_date[:4], int(iso_date[5:7])
+    return f"{MONTHS[lang][month - 1]} {year}"
+
+
+# ---------- Plain-language meanings of government words ----------
+# Shown under a scheme card when its text uses one of these words.
+GLOSSARY = [
+    ("BPL", r"\bBPL\b", {"hi": "गरीबी रेखा से नीचे। ऐसे परिवारों को पीला या केसरी राशन कार्ड मिलता है।",
+                        "en": "Below Poverty Line. Such families get a yellow or orange ration card.",
+                        "mr": "दारिद्र्यरेषेखालील. अशा कुटुंबांना पिवळे किंवा केशरी रेशन कार्ड मिळते."}),
+    ("UDID", r"\bUDID\b", {"hi": "दिव्यांग लोगों का एक पहचान कार्ड, जो सभी दिव्यांग योजनाओं में काम आता है।",
+                          "en": "A single ID card for people with disabilities, used for all disability schemes.",
+                          "mr": "दिव्यांग व्यक्तींचे एक ओळखपत्र, जे सर्व दिव्यांग योजनांसाठी चालते."}),
+    ("Ayushman / PM-JAY", r"PM-JAY|आयुष्मान|Ayushman", {"hi": "सरकारी स्वास्थ्य बीमा: अस्पताल में ₹5 लाख तक का मुफ़्त इलाज।",
+                          "en": "Government health insurance: free hospital treatment up to ₹5 lakh.",
+                          "mr": "सरकारी आरोग्य विमा: रुग्णालयात ₹5 लाखांपर्यंत मोफत उपचार."}),
+    ("ESIC", r"\bESIC\b", {"hi": "कर्मचारियों का सरकारी बीमा, जिससे ESIC अस्पताल में मुफ़्त इलाज मिलता है।",
+                          "en": "Government insurance for employees, giving free treatment at ESIC hospitals.",
+                          "mr": "कर्मचाऱ्यांचा सरकारी विमा, ज्यामुळे ESIC रुग्णालयात मोफत उपचार मिळतात."}),
+    ("NCMC", r"\bNCMC\b", {"hi": "बस और मेट्रो के लिए एक स्मार्ट कार्ड। ST बस में छूट के लिए अब ज़रूरी है।",
+                          "en": "A smart card for bus and metro travel. Now needed for ST bus concessions.",
+                          "mr": "बस व मेट्रोसाठी स्मार्ट कार्ड. एसटी सवलतीसाठी आता आवश्यक."}),
+    ("MCP card", r"\bMCP\b", {"hi": "जच्चा-बच्चा कार्ड, जो गर्भावस्था में आंगनवाड़ी या अस्पताल से मिलता है।",
+                             "en": "Mother and child card, given by the anganwadi or hospital during pregnancy.",
+                             "mr": "माता-बाल कार्ड, जे गर्भावस्थेत अंगणवाडी किंवा रुग्णालयातून मिळते."}),
+    ("UAN / PF", r"\bUAN\b|\bEPF|\bPF\b", {"hi": "नौकरी वालों का भविष्य निधि (PF) नंबर। आपकी कंपनी से मिलता है।",
+                          "en": "Your Provident Fund (PF) number as an employee. Your employer gives it.",
+                          "mr": "नोकरदारांचा भविष्य निर्वाह निधी (PF) क्रमांक. तुमच्या कंपनीकडून मिळतो."}),
+    ("7/12", r"7/12", {"hi": "महाराष्ट्र में ज़मीन का रिकॉर्ड (सातबारा उतारा)। तलाठी या ऑनलाइन से मिलता है।",
+                      "en": "Maharashtra's land record (satbara utara). Get it from the talathi or online.",
+                      "mr": "जमिनीचा सातबारा उतारा. तलाठी कार्यालय किंवा ऑनलाइन मिळतो."}),
+    ("CSC", r"\bCSC\b", {"hi": "जन सेवा केंद्र: पास की दुकान जहां सरकारी फ़ॉर्म भरने में मदद मिलती है।",
+                        "en": "Common Service Centre: a nearby centre that helps you fill government forms.",
+                        "mr": "आपले सरकार / CSC केंद्र: जवळचे केंद्र जिथे सरकारी अर्ज भरायला मदत मिळते."}),
+    ("SC / ST / OBC", r"\bSC\b|\bOBC\b|SC/ST|SC / ST", {"hi": "अनुसूचित जाति, अनुसूचित जनजाति और अन्य पिछड़ा वर्ग। इसके लिए जाति प्रमाण पत्र लगता है।",
+                          "en": "Scheduled Castes, Scheduled Tribes and Other Backward Classes. A caste certificate is needed.",
+                          "mr": "अनुसूचित जाती, अनुसूचित जमाती व इतर मागास वर्ग. यासाठी जातीचा दाखला लागतो."}),
+    ("EWS / SEBC", r"\bEWS\b|\bSEBC\b", {"hi": "आर्थिक रूप से कमज़ोर वर्ग (EWS) और सामाजिक व शैक्षिक रूप से पिछड़ा वर्ग (SEBC)।",
+                          "en": "Economically Weaker Sections (EWS) and Socially and Educationally Backward Classes (SEBC).",
+                          "mr": "आर्थिकदृष्ट्या दुर्बल घटक (EWS) आणि सामाजिक व शैक्षणिक मागास वर्ग (SEBC)."}),
+    ("Domicile", r"[Dd]omicile|अधिवास", {"hi": "प्रमाण पत्र कि आप इस राज्य में रहते हैं। तहसील या ऑनलाइन बनता है।",
+                          "en": "A certificate that you live in this state. Made at the tahsil office or online.",
+                          "mr": "तुम्ही या राज्यात राहता याचा दाखला. तहसील कार्यालय किंवा ऑनलाइन मिळतो."}),
+    ("Aadhaar-linked", r"[Aa]adhaar-linked|आधार से जुड़ा|आधार-लिंक", {"hi": "बैंक खाता या मोबाइल जो आपके आधार से जुड़ा हो, ताकि पैसा सीधे खाते में आए।",
+                          "en": "A bank account or mobile number joined to your Aadhaar, so money comes straight to your account.",
+                          "mr": "तुमच्या आधारशी जोडलेले बँक खाते किंवा मोबाईल, म्हणजे पैसे थेट खात्यात येतात."}),
+]
+
+
+def glossary_for(scheme, lang):
+    """The government words used in one scheme's text, with their meanings in this language."""
+    import re
+    text = " ".join(str(scheme[f"{field}_{l}"] or "") for field in ("name", "benefit", "documents")
+                    for l in ("en", lang))
+    return [{"term": term, "meaning": meanings[lang]}
+            for term, pattern, meanings in GLOSSARY if re.search(pattern, text)]
+
+
+# ---------- Everyday words for the "All schemes" search ----------
+# People search with ordinary words ("help for students", "इलाज", "घर"), not scheme names.
+# Each category gets the words people use for it, in 3 languages.
+SEARCH_WORDS = {
+    "farming": "farmer farmers farm farming crop crops kisan kheti agriculture tractor seeds land "
+               "किसान खेती फसल खेत बीज ज़मीन जमीन शेतकरी शेती पीक बियाणे जमीन",
+    "health": "health medical medicine treatment hospital doctor operation illness sick ilaj "
+              "इलाज अस्पताल दवा डॉक्टर बीमारी स्वास्थ्य ऑपरेशन उपचार रुग्णालय औषध आजार आरोग्य",
+    "women": "woman women girl girls daughter mother pregnant pregnancy child children baby widow "
+             "महिला औरत बेटी लड़की मां गर्भवती बच्चा बच्चे विधवा स्त्री मुलगी आई मूल मुले गरोदर",
+    "pension": "pension old elderly senior aged retirement insurance accident death widow disabled "
+               "पेंशन बुज़ुर्ग बुजुर्ग बूढ़े वृद्ध बीमा दुर्घटना मृत्यु पेन्शन ज्येष्ठ म्हातारे विमा अपघात",
+    "work": "job jobs work employment business loan shop start money rozgar naukri skill training "
+            "नौकरी रोज़गार रोजगार काम धंधा व्यापार लोन कर्ज दुकान प्रशिक्षण नोकरी व्यवसाय कर्ज",
+    "education": "student students study studies college school scholarship fees education hostel padhai "
+                 "पढ़ाई छात्र छात्रवृत्ति कॉलेज स्कूल फ़ीस फीस शिक्षा विद्यार्थी शिष्यवृत्ती शाळा शिक्षण वसतिगृह",
+    "home": "house home housing gas cylinder lpg electricity solar toilet ghar makan "
+            "घर मकान गैस सिलेंडर बिजली सोलर शौचालय घरकुल वीज",
+}
+
+
+def search_text(scheme):
+    """Everything the search box looks through for one scheme, in lower case."""
+    parts = [scheme[f"{field}_{lang}"] or "" for field in ("name", "benefit", "documents") for lang in ("en", "hi", "mr")]
+    parts.append(SEARCH_WORDS.get(scheme["category"], ""))
+    for code in (scheme["occupation"] or "").split(","):
+        if code in OCCUPATION_NAMES:
+            parts.extend(OCCUPATION_NAMES[code].values())
+    return " ".join(parts).lower()

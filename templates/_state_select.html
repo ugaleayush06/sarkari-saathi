@@ -1,0 +1,7 @@
+{# State picker used on the voice page and the form. Needs `all_states` (from states.STATES) and `selected`. #}
+<select name="state" id="state" aria-label="State">
+  <option value="" data-hi="📍 राज्य चुनें" data-en="📍 Choose your state" data-mr="📍 राज्य निवडा" {% if not selected %}selected{% endif %}>📍 राज्य चुनें</option>
+  {% for code, en, hi, mr in all_states %}
+    <option value="{{ code }}" data-hi="{{ hi }}" data-en="{{ en }}" data-mr="{{ mr }}" {% if selected == code %}selected{% endif %}>{{ hi }}</option>
+  {% endfor %}
+</select>

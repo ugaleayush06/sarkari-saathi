@@ -167,7 +167,9 @@ footer.site a { color: var(--muted); }
 .wrap-wide { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
 
 /* ---------- Offline / slow network banner ---------- */
-.netbar { background: #37474f; color: #fff; text-align: center; padding: 8px 12px; font-size: 16px; }
+.netbar { display: none; }
+.netbar.show { display: block; background: #37474f; color: #fff; text-align: center; padding: 8px 12px; font-size: 16px; }
+.netbar button { margin-left: 8px; font: inherit; font-weight: 700; color: #37474f; background: #fff; border: 0; border-radius: 999px; padding: 4px 14px; cursor: pointer; }
 
 /* ---------- Loading spinner ---------- */
 .loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 30px 10px; font-size: 20px; font-weight: 600; color: var(--muted); }
@@ -308,3 +310,45 @@ footer.site a { color: var(--muted); }
 .map-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .map-buttons .btn { flex: 1 1 200px; font-size: 17px; min-height: 54px; justify-content: flex-start; }
 @media (min-width: 700px) { .doc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Form in 3 short parts ---------- */
+.js-only { display: none !important; }
+html.js .js-only { display: block !important; }
+html.js .step-nav.js-only { display: flex !important; }
+.step { border: 0; margin: 0; padding: 0; min-width: 0; }
+.step + .step { margin-top: 22px; }
+.step legend { font-size: 22px; font-weight: 800; padding: 0; margin-bottom: 4px; color: var(--ink); }
+html.js .form-steps:not(.all) .step { display: none; }
+html.js .form-steps:not(.all) .step.active { display: block; }
+html.js .form-steps:not(.all) .step + .step { margin-top: 0; }
+html.js .form-steps.all .progress, html.js .form-steps.all .step-nav, html.js .form-steps.all .review { display: none !important; }
+.progress { margin-bottom: 14px; }
+.progress-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.progress-bar span { display: block; height: 100%; width: 33%; background: var(--green); border-radius: 999px; transition: width .3s; }
+.progress p { margin: 6px 0 0; font-weight: 700; color: var(--muted); }
+.step-nav { gap: 10px; margin-top: 18px; }
+.step-nav .btn { flex: 1; }
+.why-ask { display: block; color: var(--muted); font-size: 15px; margin: 4px 0 2px; line-height: 1.35; }
+.qrow .why-ask { margin-top: -4px; margin-bottom: 8px; }
+.review { background: var(--green-soft); border-radius: 14px; padding: 12px 14px; margin-top: 16px; }
+.review #reviewtext { font-size: 18px; font-weight: 700; margin: 4px 0 10px; }
+.review .row { gap: 8px; flex-wrap: wrap; }
+.privacy-note { font-size: 15px; color: var(--muted); margin: 16px 0 0; }
+#state { width: 100%; font-size: 18px; min-height: 52px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+
+/* ---------- Trust details on scheme cards ---------- */
+.confirm-note { margin: -6px 0 16px; color: var(--muted); font-size: 16px; }
+.source-note { margin: 8px 0 0; font-size: 14px; color: var(--muted); line-height: 1.45; word-break: break-word; }
+.terms { margin: 8px 0 4px; font-size: 15px; }
+.terms summary { cursor: pointer; font-weight: 700; color: #000080; min-height: 32px; }
+.terms dl { margin: 6px 0 0; }
+.terms dt { font-weight: 800; margin-top: 6px; }
+.terms dd { margin: 0; color: var(--muted); }
+.no-results h2 { margin-top: 0; }
+.scheme-actions { flex-wrap: wrap; }
+.scheme-actions .source-note { flex-basis: 100%; }
+
+/* ---------- Privacy page ---------- */
+.privacy .panel h2 { margin-top: 0; }
+.privacy li { margin-bottom: 8px; line-height: 1.5; }
+.privacy p { line-height: 1.55; }

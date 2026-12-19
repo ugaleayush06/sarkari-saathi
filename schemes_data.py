@@ -24,6 +24,10 @@
 #   hospital, anganwadi, gas, ration, tahsil, depot, college, rto, labour, fisheries, employer
 #   (comma-separated)
 
+# The date every scheme below was last checked against official sources.
+# A scheme edited in the admin panel gets that day's date instead.
+LAST_CHECKED = "2026-12-18"
+
 SCHEMES = [
     # ---------------- Farmers ----------------
     {

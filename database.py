@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from schemes_data import SCHEMES
+from schemes_data import SCHEMES, LAST_CHECKED
 
 # Full path, so the same database is used however the app is started (laptop or PythonAnywhere).
 # Tests set SARKARI_SAATHI_DB to use a separate, temporary database.
@@ -18,6 +18,7 @@ SCHEME_COLUMNS = [
     "needs_bpl", "needs_no_pucca_house", "needs_reserved_category",
     "needs_pregnant", "needs_girl_child", "needs_widow", "needs_disability",
     "no_taxpayers",
+    "last_checked",   # date the scheme was last checked against official sources, e.g. "2026-12-18"
 ]
 
 
@@ -114,6 +115,8 @@ def add_schemes():
         values = []
         for col in SCHEME_COLUMNS:
             default = 0 if col.startswith("needs_") or col == "no_taxpayers" else None
+            if col == "last_checked":
+                default = LAST_CHECKED
             values.append(scheme.get(col, default))
         conn.execute(sql, values)
 
@@ -135,6 +138,11 @@ def upgrade_database():
                 conn.execute(f"UPDATE schemes SET {new_column} = ? WHERE name_en = ?",
                              (scheme.get(new_column), scheme["name_en"]))
 
+    # The date each scheme was last checked; schemes added before this column get the batch date
+    if "last_checked" not in columns:
+        conn.execute("ALTER TABLE schemes ADD COLUMN last_checked TEXT")
+        conn.execute("UPDATE schemes SET last_checked = ?", (LAST_CHECKED,))
+
     # Extra details saved with each search, for the analytics dashboard.
     # Old searches simply have these columns empty.
     columns = [row["name"] for row in conn.execute("PRAGMA table_info(searches)")]
@@ -149,6 +157,9 @@ def upgrade_database():
     conn.close()
 
 
+KEEP_SEARCHES_DAYS = 90
+
+
 def log_search(user_text, language, source, person, used_ai, eligible):
     """Save one search, so the admin dashboard can show how the app is used."""
     conn = get_connection()
@@ -159,6 +170,8 @@ def log_search(user_text, language, source, person, used_ai, eligible):
         (user_text, language, len(eligible), source, person.get("occupation"), person.get("state"),
          1 if used_ai else 0, "|".join(item["scheme"]["name_en"] for item in eligible)),
     )
+    # Keep searches for 90 days only (as the privacy page promises)
+    conn.execute(f"DELETE FROM searches WHERE created_at < datetime('now', '-{KEEP_SEARCHES_DAYS} days')")
     conn.commit()
     conn.close()
 

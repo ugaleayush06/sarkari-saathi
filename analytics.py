@@ -6,6 +6,8 @@ which the dashboard page turns into charts (Chart.js).
 from collections import Counter
 from datetime import date, timedelta
 
+from states import NAMES as STATE_NAMES
+
 LANGUAGE_NAMES = {"hi": "Hindi", "en": "English", "mr": "Marathi"}
 SOURCE_NAMES = {"voice": "🎤 Voice", "typed": "⌨️ Typed", "sample": "👆 Example tapped",
                 "form": "📝 Form page", None: "Not recorded",
@@ -96,7 +98,8 @@ def dashboard_data(conn):
         "languages": count_by(conn, "language", {**LANGUAGE_NAMES, None: "Not recorded"}),
         "sources": count_by(conn, "source", SOURCE_NAMES),
         "occupations": count_by(conn, "occupation", {**occupation_names, None: "Not said"}),
-        "states": count_by(conn, "state", {"MH": "Maharashtra", "OTHER": "Other state", None: "Not said"}),
+        "states": count_by(conn, "state", {**{code: names["en"] for code, names in STATE_NAMES.items()},
+                                           None: "Not said"}),
         "top_schemes": top_schemes(conn),
         "ratings": ratings(conn),
         "recent_searches": searches,

@@ -1,97 +1,173 @@
 {% extends "layout.html" %}
-{% block title %}फ़ॉर्म भरकर योजनाएं खोजें - Sarkari Saathi{% endblock %}
-{% block langs %}{% endblock %}
+{% block title %}Fill a form to find schemes · फ़ॉर्म भरकर योजनाएं खोजें - Sarkari Saathi{% endblock %}
 
-{% macro choice(name, value, label, current, kind='') -%}
-  <label class="opt {{ kind }}"><input type="radio" name="{{ name }}" value="{{ value }}" {% if current == value %}checked{% endif %}><span>{{ label }}</span></label>
+{# A word or sentence in 3 languages: the site's language switch picks one #}
+{% macro t3(hi, en, mr) -%}
+  <span data-hi="{{ hi }}" data-en="{{ en }}" data-mr="{{ mr }}">{{ {'hi': hi, 'en': en, 'mr': mr}[lang] }}</span>
+{%- endmacro %}
+
+{# One tap-button choice #}
+{% macro choice(name, value, current, hi, en, mr, kind='') -%}
+  <label class="opt {{ kind }}"><input type="radio" name="{{ name }}" value="{{ value }}" {% if current == value %}checked{% endif %}>{{ t3(hi, en, mr) }}</label>
 {%- endmacro %}
 
 {% block content %}
   <main class="wrap two-col">
     <div class="side">
-      <h1 style="margin:22px 0 4px">📝 फ़ॉर्म भरकर खोजें</h1>
-      <p class="muted">जो पता न हो, उसे "पता नहीं" पर छोड़ दें। (Leave "Don't know" if unsure.)<br>
-        बोलना आसान लगे तो <a href="/speak">🎤 बोलकर खोजें</a></p>
+      <h1 style="margin:22px 0 4px">
+        {% if person %}{{ t3('✏️ अपने जवाब बदलें', '✏️ Change your answers', '✏️ तुमची उत्तरे बदला') }}
+        {% else %}{{ t3('📝 फ़ॉर्म भरकर खोजें', '📝 Find schemes with a form', '📝 फॉर्म भरून शोधा') }}{% endif %}
+      </h1>
+      <p class="muted">
+        {{ t3('3 छोटे हिस्से। जो पता न हो, उसे "पता नहीं" पर छोड़ दें।',
+              '3 short parts. If you are not sure, leave it as "Don\'t know".',
+              '3 छोटे भाग. जे माहीत नसेल ते "माहीत नाही" वर सोडा.') }}
+        <a href="/speak">{{ t3('🎤 बोलकर खोजें', '🎤 Search by speaking', '🎤 बोलून शोधा') }}</a>
+      </p>
 
-      <form method="post" class="panel">
-        <div class="form-grid">
-          <div>
-            <label class="field" for="age">🎂 उम्र <small>(Age)</small></label>
-            <input type="number" id="age" name="age" min="0" max="120" inputmode="numeric"
-                   value="{{ person.age if person and person.age is not none else '' }}">
+      <form method="post" class="panel form-steps {{ 'all' if person else '' }}" id="checkform">
+        <input type="hidden" name="lang" id="formlang" value="{{ lang }}">
+
+        <div class="progress js-only" aria-hidden="true">
+          <div class="progress-bar"><span id="progressfill"></span></div>
+          <p id="steplabel"></p>
+        </div>
+
+        {# ---------- Part 1: about you ---------- #}
+        <fieldset class="step" data-step="1">
+          <legend>{{ t3('1. आपके बारे में', '1. About you', '1. तुमच्याबद्दल') }}</legend>
+          <label class="field" for="age">{{ t3('🎂 आपकी उम्र (साल)', '🎂 Your age (years)', '🎂 तुमचे वय (वर्षे)') }}</label>
+          <input type="number" id="age" name="age" min="0" max="120" inputmode="numeric"
+                 value="{{ person.age if person and person.age is not none else '' }}">
+
+          <p class="field">{{ t3('🧑 आप कौन हैं?', '🧑 You are', '🧑 तुम्ही कोण आहात?') }}</p>
+          <div class="choices-row">
+            {{ choice('gender', 'f', person.gender if person else None, '👩 महिला', '👩 Woman', '👩 स्त्री') }}
+            {{ choice('gender', 'm', person.gender if person else None, '👨 पुरुष', '👨 Man', '👨 पुरुष') }}
           </div>
-          <div>
-            <label class="field" for="income">💰 परिवार की महीने की कमाई ₹ <small>(Income/month)</small></label>
-            <input type="number" id="income" name="monthly_income" min="0" inputmode="numeric"
-                   value="{{ person.monthly_income if person and person.monthly_income is not none else '' }}">
+
+          <label class="field" for="state">{{ t3('📍 आप किस राज्य में रहते हैं?', '📍 Which state do you live in?', '📍 तुम्ही कोणत्या राज्यात राहता?') }}</label>
+          {% with selected = (person.state if person else None) %}{% include "_state_select.html" %}{% endwith %}
+          <small class="why-ask">{{ t3('ℹ️ कुछ योजनाएं सिर्फ़ एक राज्य के लिए होती हैं।', 'ℹ️ Some schemes are only for one state.', 'ℹ️ काही योजना फक्त एका राज्यासाठी असतात.') }}</small>
+
+          <div class="step-nav js-only">
+            <button type="button" class="btn btn-primary" data-go="2">{{ t3('आगे →', 'Next →', 'पुढे →') }}</button>
           </div>
-        </div>
+        </fieldset>
 
-        <p class="field">🧑 लिंग <small>(Gender)</small></p>
-        <div class="choices-row">
-          {{ choice('gender', 'f', '👩 महिला', person.gender if person else None) }}
-          {{ choice('gender', 'm', '👨 पुरुष', person.gender if person else None) }}
-        </div>
+        {# ---------- Part 2: work and income ---------- #}
+        <fieldset class="step" data-step="2">
+          <legend>{{ t3('2. काम और कमाई', '2. Work and income', '2. काम आणि उत्पन्न') }}</legend>
+          <p class="field">{{ t3('💼 आप क्या काम करते हैं?', '💼 What work do you do?', '💼 तुम्ही काय काम करता?') }}</p>
+          <div class="choices-row">
+            {% for value, hi, en, mr in [
+                ('farmer', '🌾 किसान', '🌾 Farmer', '🌾 शेतकरी'),
+                ('livestock', '🐄 पशुपालक', '🐄 Dairy / livestock', '🐄 पशुपालक'),
+                ('fisher', '🐟 मछुआरे', '🐟 Fisher', '🐟 मच्छीमार'),
+                ('labour', '🧱 मज़दूर', '🧱 Labourer', '🧱 मजूर'),
+                ('domestic', '🧹 घरेलू कामगार', '🧹 Domestic worker', '🧹 घरकामगार'),
+                ('sanitation', '🚮 सफ़ाई कर्मचारी', '🚮 Sanitation worker', '🚮 सफाई कामगार'),
+                ('driver', '🛺 ड्राइवर', '🛺 Driver', '🛺 चालक'),
+                ('gig', '🛵 डिलीवरी / ऐप काम', '🛵 Delivery / app work', '🛵 डिलिव्हरी / ॲप काम'),
+                ('vendor', '🛒 फेरीवाला', '🛒 Street vendor', '🛒 फेरीवाला'),
+                ('artisan', '🧵 कारीगर', '🧵 Artisan / craftsperson', '🧵 कारागीर'),
+                ('business', '🏪 दुकान / धंधा', '🏪 Shop / business', '🏪 दुकान / व्यवसाय'),
+                ('salaried', '💼 नौकरी', '💼 Salaried job', '💼 नोकरी'),
+                ('artist', '🎭 कलाकार', '🎭 Artist', '🎭 कलावंत'),
+                ('student', '🎓 छात्र', '🎓 Student', '🎓 विद्यार्थी'),
+                ('unemployed', '🔍 बेरोज़गार', '🔍 Looking for work', '🔍 बेरोजगार'),
+                ('other', '📌 अन्य', '📌 Other', '📌 इतर')] %}
+              {{ choice('occupation', value, person.occupation if person else None, hi, en, mr) }}
+            {% endfor %}
+          </div>
 
-        <p class="field">💼 काम <small>(Work)</small></p>
-        <div class="choices-row">
-          {% for value, label in [('farmer', '🌾 किसान'), ('livestock', '🐄 पशुपालक'), ('fisher', '🐟 मछुआरे'),
-                                  ('labour', '🧱 मज़दूर'), ('domestic', '🧹 घरेलू कामगार'), ('sanitation', '🚮 सफ़ाई कर्मचारी'),
-                                  ('driver', '🛺 ड्राइवर'), ('gig', '🛵 डिलीवरी / ऐप काम'), ('vendor', '🛒 फेरीवाला'),
-                                  ('artisan', '🧵 कारीगर'), ('business', '🏪 दुकान / धंधा'), ('salaried', '💼 नौकरी'),
-                                  ('artist', '🎭 कलाकार'), ('student', '🎓 छात्र'), ('unemployed', '🔍 बेरोज़गार'),
-                                  ('other', '📌 अन्य')] %}
-            {{ choice('occupation', value, label, person.occupation if person else None) }}
-          {% endfor %}
-        </div>
+          <label class="field" for="income">{{ t3('💰 पूरे परिवार की महीने की कमाई (₹)', '💰 Whole family\'s income per month (₹)', '💰 संपूर्ण कुटुंबाचे मासिक उत्पन्न (₹)') }}</label>
+          <input type="number" id="income" name="monthly_income" min="0" inputmode="numeric"
+                 value="{{ person.monthly_income if person and person.monthly_income is not none else '' }}">
+          <small class="why-ask">{{ t3('ℹ️ अंदाज़ा भी चलेगा। कई योजनाओं में कमाई की सीमा होती है।', 'ℹ️ A rough guess is fine. Many schemes have an income limit.', 'ℹ️ अंदाज पुरेसा आहे. अनेक योजनांना उत्पन्नाची मर्यादा असते.') }}</small>
 
-        <p class="field">📍 राज्य <small>(State)</small></p>
-        <div class="choices-row">
-          {{ choice('state', 'MH', 'महाराष्ट्र', person.state if person else 'MH') }}
-          {{ choice('state', 'OTHER', 'दूसरा राज्य', person.state if person else 'MH') }}
-        </div>
+          <div class="step-nav js-only">
+            <button type="button" class="btn btn-ghost" data-go="1">{{ t3('← पीछे', '← Back', '← मागे') }}</button>
+            <button type="button" class="btn btn-primary" data-go="3">{{ t3('आगे →', 'Next →', 'पुढे →') }}</button>
+          </div>
+        </fieldset>
 
-        <div style="margin-top:14px">
-          {% for key, hindi, english in questions %}
-            {% set current = 'yes' if person and person[key] == true else ('no' if person and person[key] == false else '') %}
-            <div class="qrow">
-              <p>{{ hindi }} <small class="muted">({{ english }})</small></p>
+        {# ---------- Part 3: your situation ---------- #}
+        <fieldset class="step" data-step="3">
+          <legend>{{ t3('3. आपकी स्थिति', '3. Your situation', '3. तुमची परिस्थिती') }}</legend>
+          {% for q in questions %}
+            {% set current = 'yes' if person and person[q.key] == true else ('no' if person and person[q.key] == false else '') %}
+            <div class="qrow" data-show="{{ q.show }}">
+              <p>{{ t3(q.q.hi, q.q.en, q.q.mr) }}</p>
+              <small class="why-ask">ℹ️ {{ t3(q.why.hi, q.why.en, q.why.mr) }}</small>
               <div class="choices-row">
-                {{ choice(key, 'yes', '✓ हां', current, 'yes') }}
-                {{ choice(key, 'no', '✗ नहीं', current, 'no') }}
-                {{ choice(key, '', 'पता नहीं', current) }}
+                {{ choice(q.key, 'yes', current, '✓ हां', '✓ Yes', '✓ हो', 'yes') }}
+                {{ choice(q.key, 'no', current, '✗ नहीं', '✗ No', '✗ नाही', 'no') }}
+                {{ choice(q.key, '', current, 'पता नहीं', "Don't know", 'माहीत नाही') }}
               </div>
             </div>
           {% endfor %}
-        </div>
 
-        <p style="margin-top:18px"><button type="submit" class="btn btn-primary btn-block">🔍 योजनाएं खोजें</button></p>
+          <div class="review js-only" id="review" hidden>
+            <p class="field" style="margin-top:0">{{ t3('आपने बताया:', 'You told us:', 'तुम्ही सांगितले:') }}</p>
+            <p id="reviewtext"></p>
+            <div class="row">
+              <button type="button" class="btn btn-ghost" data-go="1">{{ t3('✏️ हिस्सा 1 बदलें', '✏️ Change part 1', '✏️ भाग 1 बदला') }}</button>
+              <button type="button" class="btn btn-ghost" data-go="2">{{ t3('✏️ हिस्सा 2 बदलें', '✏️ Change part 2', '✏️ भाग 2 बदला') }}</button>
+            </div>
+          </div>
+
+          <p style="margin-top:18px"><button type="submit" class="btn btn-primary btn-block">{{ t3('🔍 योजनाएं खोजें', '🔍 Find schemes', '🔍 योजना शोधा') }}</button></p>
+          <div class="step-nav js-only">
+            <button type="button" class="btn btn-ghost" data-go="2">{{ t3('← पीछे', '← Back', '← मागे') }}</button>
+          </div>
+        </fieldset>
+
+        <p class="privacy-note">🔒 {{ t3('आपका नाम, फ़ोन या आधार नहीं मांगा जाता।', 'We never ask for your name, phone or Aadhaar.', 'तुमचे नाव, फोन किंवा आधार विचारले जात नाही.') }}
+          <a href="/privacy">{{ t3('हम क्या रखते हैं?', 'What do we keep?', 'आम्ही काय ठेवतो?') }}</a></p>
       </form>
     </div>
 
     <section class="main">
       {% if person %}
-        <div class="warning"><b>⚠️</b><div><strong>योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें।</strong> आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।</div></div>
+        <div class="warning"><b>⚠️</b><div><strong>{{ t.warning }}</strong></div></div>
 
-        <div class="summary {{ '' if eligible else 'empty' }}" id="results">
-          <div class="num">{{ eligible|length }}</div>
-          <div class="txt">{{ 'योजनाएं आपके लिए 🎉' if eligible else 'अभी कोई योजना नहीं मिली। थोड़ा और बताइए।' }}</div>
-        </div>
+        {% if eligible %}
+          <div class="summary" id="results">
+            <div class="num">{{ eligible|length }}</div>
+            <div class="txt">{{ t.found }}</div>
+          </div>
+          <p class="confirm-note">ℹ️ {{ t.confirm }}</p>
+        {% else %}
+          <div class="panel no-results" id="results">
+            <h2>🤔 {{ t.none_title }}</h2>
+            <p>{{ t.none_help }}</p>
+            <a class="btn btn-primary" href="#checkform">{{ t.edit }}</a>
+          </div>
+        {% endif %}
 
         <div class="card-grid">
         {% for item in eligible %}
-          {% set c = categories.get(item.scheme.category) or {'icon': '📌', 'color': '#555', 'hi': 'अन्य'} %}
+          {% set s = item.scheme %}
+          {% set c = categories.get(s.category) or {'icon': '📌', 'color': '#555', 'hi': 'अन्य', 'en': 'Other', 'mr': 'इतर'} %}
           <article class="scheme" style="--c: {{ c.color }}">
             <div class="scheme-head">
               <div class="scheme-icon">{{ c.icon }}</div>
-              <div><div class="scheme-cat">{{ c.hi }}</div><h3>{{ item.scheme.name_hi }}</h3></div>
+              <div><div class="scheme-cat">{{ c[lang] }}</div><h3>{{ s['name_' ~ lang] }}</h3></div>
             </div>
             <div class="scheme-body">
-              <p class="benefit">💰 {{ item.scheme.benefit_hi }}</p>
-              {% if item.reasons %}<p class="meta why">✅ <b>क्यों:</b> {{ item.reasons|join(', ') }}</p>{% endif %}
-              <p class="meta">📄 <b>कागज़:</b> {{ item.scheme.documents_hi }}</p>
+              <p class="benefit">💰 {{ s['benefit_' ~ lang] }}</p>
+              {% if item.reasons %}<p class="meta why">✅ <b>{{ t.why }}</b> {{ item.reasons|join(', ') }}</p>{% endif %}
+              <p class="meta">📄 <b>{{ t.docs }}</b> {{ s['documents_' ~ lang] }}</p>
+              {% if item.terms %}
+                <details class="terms"><summary>{{ t.terms }}</summary>
+                  <dl>{% for g in item.terms %}<dt>{{ g.term }}</dt><dd>{{ g.meaning }}</dd>{% endfor %}</dl>
+                </details>
+              {% endif %}
               <div class="scheme-actions">
-                <a class="btn btn-primary" href="{{ item.scheme.apply_link }}" target="_blank" rel="noopener">आवेदन करें →</a>
+                <a class="btn btn-primary" href="{{ s.apply_link }}" target="_blank" rel="noopener">{{ t.apply }}</a>
+                <p class="source-note">🔗 {{ t.opens }} <b>{{ s.apply_link|domain }}</b>
+                  {% if s.last_checked %}<br>🗓️ {{ t.checked }} {{ month_year(s.last_checked, lang) }}{% endif %}</p>
               </div>
             </div>
           </article>
@@ -100,43 +176,48 @@
 
         {% if maybe %}
           <div class="panel">
-            <h2>🤔 शायद ये भी मिल सकती हैं ({{ maybe|length }})</h2>
+            <h2>🤔 {{ t.maybe }} ({{ maybe|length }})</h2>
             {% for item in maybe %}
-              <p class="meta"><b>{{ item.scheme.name_hi }}</b> — बताइए:
-                {% for m in item.missing %}{{ missing_text[m] }}{% if not loop.last %}; {% endif %}{% endfor %}</p>
+              <p class="meta"><b>{{ item.scheme['name_' ~ lang] }}</b> · {{ t.tell }}
+                {% for m in item.missing %}{{ missing_text[m][lang] }}{% if not loop.last %}; {% endif %}{% endfor %}</p>
             {% endfor %}
+            <a class="btn btn-ghost" href="#checkform">{{ t.edit }}</a>
           </div>
         {% endif %}
+
         {% if docs %}
-          <div class="panel checklist" id="checklist">
-            <h2>📋 ये कागज़ तैयार रखें</h2>
-            <p class="muted">जो कागज़ आपके पास है, उस पर ✓ लगाएं। <b id="docready"></b></p>
+          <div class="panel checklist" id="checklist" data-ready="{{ t.ready }}">
+            <h2>{{ t.docs_title }}</h2>
+            <p class="muted">{{ t.docs_help }} <b id="docready"></b></p>
             <ul class="doc-list">
             {% for d in docs %}
               <li><label title="{{ d.schemes|join(', ') }}">
                 <input type="checkbox" data-doc="{{ d.key }}">
                 <span class="doc-icon">{{ d.icon }}</span>
-                <span class="doc-name">{{ d.name }}<small>{{ d.count }} {{ 'योजना' if d.count == 1 else 'योजनाओं' }} के लिए</small></span>
+                <span class="doc-name">{{ d.name }}<small>{{ t.for1 if d.count == 1 else t.forN.format(d.count) }}</small></span>
               </label></li>
             {% endfor %}
             </ul>
           </div>
         {% endif %}
+
         {% if places %}
           <div class="panel places-panel">
-            <h2>📍 पास में कहां जाएं</h2>
-            <p class="muted">बटन दबाएं, Google Maps पर आपके पास की जगहें खुलेंगी।</p>
+            <h2>{{ t.places_title }}</h2>
+            <p class="muted">{{ t.places_help }}</p>
             <div class="map-buttons">
             {% for p in places %}<a class="btn btn-ghost" href="{{ p.url }}" target="_blank" rel="noopener">{{ p.label }} ↗</a>{% endfor %}
             </div>
           </div>
         {% endif %}
+
         {% include "_myscheme.html" %}
       {% else %}
         <div class="panel empty-state">
-          <div class="big-icon">📝 ➜ 📋</div>
-          <h2>आपकी योजनाएं यहां दिखेंगी</h2>
-          <p>फ़ॉर्म भरिए और "योजनाएं खोजें" दबाइए। जितना ज़्यादा बताएंगे, उतनी सही योजनाएं मिलेंगी।</p>
+          <div class="big">📝</div>
+          <p>{{ t3('बाईं ओर के 3 छोटे हिस्से भरें। आपकी योजनाएं यहां दिखेंगी।',
+                   'Fill in the 3 short parts. Your schemes will appear here.',
+                   '3 छोटे भाग भरा. तुमच्या योजना इथे दिसतील.') }}</p>
         </div>
       {% endif %}
     </section>
@@ -144,34 +225,124 @@
 {% endblock %}
 
 {% block scripts %}
-{% if person %}
 <script>
-  // On phones, jump to the results after the form is sent
-  if (!window.matchMedia("(min-width: 1000px)").matches) document.getElementById("results").scrollIntoView({ block: "start" });
-</script>
-<script>
-  // Document checklist: ticks are saved on this phone only
   (function () {
-    const boxes = document.querySelectorAll("#checklist input[data-doc]");
-    if (!boxes.length) return;
-    let have = [];
-    try { have = JSON.parse(localStorage.getItem("docsHave") || "[]"); } catch (e) {}
-    const count = () => {
-      const done = [...boxes].filter(b => b.checked).length;
-      document.getElementById("docready").textContent = "✅ " + done + " / " + boxes.length + " तैयार";
-    };
-    boxes.forEach(b => {
-      b.checked = have.includes(b.dataset.doc);
-      b.addEventListener("change", () => {
-        const set = new Set(have);
-        b.checked ? set.add(b.dataset.doc) : set.delete(b.dataset.doc);
-        have = [...set];
-        try { localStorage.setItem("docsHave", JSON.stringify(have)); } catch (e) {}
-        count();
+    const form = document.getElementById("checkform");
+    const steps = [...form.querySelectorAll(".step")];
+    const STEP_TEXT = { hi: "हिस्सा {n} / 3", en: "Part {n} of 3", mr: "भाग {n} / 3" };
+    let current = 1;
+
+    // ---------- Show only the questions that apply ----------
+    function value(name) {
+      const checked = form.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : "";
+    }
+    function updateConditions() {
+      const gender = value("gender");
+      const age = parseInt(document.getElementById("age").value, 10);
+      const income = parseInt(document.getElementById("income").value, 10);
+      const RULES = {
+        always: true,
+        woman: gender !== "m",
+        woman_under_50: gender !== "m" && (isNaN(age) || (age >= 15 && age < 50)),
+        adult: isNaN(age) || age >= 18,
+        income_unknown_or_high: isNaN(income) || income > 30000,
+      };
+      form.querySelectorAll(".qrow").forEach(row => {
+        const show = RULES[row.dataset.show] !== false;
+        row.hidden = !show;
+        if (!show) {   // a hidden question counts as "don't know"
+          const unknown = row.querySelector('input[value=""]');
+          if (unknown) unknown.checked = true;
+        }
       });
+    }
+
+    // ---------- One part at a time, with a progress bar ----------
+    function showStep(n) {
+      current = n;
+      steps.forEach(s => s.classList.toggle("active", Number(s.dataset.step) === n));
+      document.getElementById("progressfill").style.width = (n / 3 * 100) + "%";
+      document.getElementById("steplabel").textContent = STEP_TEXT[SiteLang.get()].replace("{n}", n);
+      if (n === 3) buildReview();
+      updateConditions();
+      if (!form.classList.contains("all")) form.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+
+    // ---------- "You told us" summary before searching ----------
+    function labelOf(name) {
+      const checked = form.querySelector(`input[name="${name}"]:checked`);
+      return checked && checked.value ? checked.parentElement.textContent.trim() : "";
+    }
+    function buildReview() {
+      const lang = SiteLang.get();
+      const age = document.getElementById("age").value;
+      const income = document.getElementById("income").value;
+      const stateBox = document.getElementById("state");
+      const AGE = { hi: "{n} साल", en: "{n} years", mr: "{n} वर्षे" };
+      const MONTH = { hi: "₹{n} महीना", en: "₹{n} a month", mr: "दरमहा ₹{n}" };
+      const parts = [
+        age ? AGE[lang].replace("{n}", age) : "",
+        labelOf("gender"),
+        stateBox.value ? stateBox.options[stateBox.selectedIndex].textContent.trim() : "",
+        labelOf("occupation"),
+        income ? MONTH[lang].replace("{n}", Number(income).toLocaleString("en-IN")) : "",
+      ].filter(Boolean);
+      const box = document.getElementById("review");
+      box.hidden = parts.length === 0;
+      document.getElementById("reviewtext").textContent = parts.join(" · ");
+    }
+
+    form.addEventListener("click", e => {
+      const go = e.target.closest("[data-go]");
+      if (go) { e.preventDefault(); form.classList.remove("all"); showStep(Number(go.dataset.go)); }
     });
-    count();
+    form.addEventListener("change", updateConditions);
+    form.addEventListener("input", updateConditions);
+    form.addEventListener("submit", () => { document.getElementById("formlang").value = SiteLang.get(); });
+
+    // Language switch: the questions change at once. Results were made by the server in one
+    // language, so if the chosen language is different, the form is sent again to remake them.
+    // (This event also fires once when the page loads.)
+    const renderedLang = document.getElementById("formlang").value;
+    document.addEventListener("langchange", e => {
+      if (!form.classList.contains("all")) showStep(current);
+      if (document.getElementById("results") && e.detail !== renderedLang) {
+        document.getElementById("formlang").value = e.detail;
+        form.submit();
+      }
+    });
+
+    updateConditions();
+    if (!form.classList.contains("all")) showStep(1);
+
+    // After a search: show the results first on phones
+    const results = document.getElementById("results");
+    if (results && !window.matchMedia("(min-width: 1000px)").matches) results.scrollIntoView({ block: "start" });
+
+    // ---------- Document checklist: ticks are saved on this phone only ----------
+    const list = document.getElementById("checklist");
+    if (list) {
+      const boxes = list.querySelectorAll("input[data-doc]");
+      let have = [];
+      try { have = JSON.parse(localStorage.getItem("docsHave") || "[]"); } catch (e) {}
+      const count = () => {
+        const done = [...boxes].filter(b => b.checked).length;
+        document.getElementById("docready").textContent =
+          "✅ " + list.dataset.ready.replace("{}", done).replace("{}", boxes.length);
+      };
+      boxes.forEach(b => {
+        b.checked = have.includes(b.dataset.doc);
+        b.addEventListener("change", () => {
+          const set = new Set(have);
+          b.checked ? set.add(b.dataset.doc) : set.delete(b.dataset.doc);
+          have = [...set];
+          try { localStorage.setItem("docsHave", JSON.stringify(have)); } catch (e) {}
+          count();
+        });
+      });
+      count();
+    }
   })();
 </script>
-{% endif %}
 {% endblock %}

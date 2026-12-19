@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% block title %}Privacy · गोपनीयता - Sarkari Saathi{% endblock %}
+
+{# One line of text in 3 languages; the language switch picks one #}
+{% macro t3(tag, hi, en, mr) -%}
+  <{{ tag }} data-hi="{{ hi }}" data-en="{{ en }}" data-mr="{{ mr }}">{{ hi }}</{{ tag }}>
+{%- endmacro %}
+
+{% block content %}
+  <main class="wrap privacy">
+    <h1 style="margin:22px 0 4px">🔒 {{ t3('span', 'आपकी जानकारी और गोपनीयता', 'Your information and privacy', 'तुमची माहिती आणि गोपनीयता') }}</h1>
+    {{ t3('p', 'छोटे में: हम आपका नाम, फ़ोन नंबर, आधार या बैंक खाता कभी नहीं मांगते। हम कोई खाता या लॉग-इन नहीं बनाते।',
+             'In short: we never ask for your name, phone number, Aadhaar or bank account. There are no accounts or log-ins.',
+             'थोडक्यात: आम्ही तुमचे नाव, फोन नंबर, आधार किंवा बँक खाते कधीच विचारत नाही. कोणतेही खाते किंवा लॉग-इन नाही.') }}
+
+    <div class="panel">
+      <h2>{{ t3('span', '1. हम क्या रखते हैं, और क्यों', '1. What we keep, and why', '1. आम्ही काय ठेवतो, आणि का') }}</h2>
+      <ul>
+        {{ t3('li', 'बोलकर/लिखकर खोजने पर: आपने जो वाक्य कहा या लिखा, उसकी भाषा, उससे समझा गया काम और राज्य, और कितनी योजनाएं मिलीं। इससे हम ऐप की समझ सुधारते हैं।',
+                 'When you search by voice or typing: the sentence you said or typed, its language, the work and state we understood from it, and how many schemes were found. This helps us improve how the app understands people.',
+                 'बोलून/लिहून शोधल्यावर: तुम्ही म्हटलेले किंवा लिहिलेले वाक्य, त्याची भाषा, त्यातून समजलेले काम व राज्य, आणि किती योजना मिळाल्या. यामुळे आम्ही ॲपची समज सुधारतो.') }}
+        {{ t3('li', 'फ़ॉर्म से खोजने पर: सिर्फ़ आपका काम, राज्य और मिली योजनाओं की संख्या। जाति, गर्भावस्था, विधवा, दिव्यांग जैसे जवाब नहीं रखे जाते।',
+                 'When you search with the form: only your work, state and the number of schemes found. Answers about caste, pregnancy, widowhood or disability are not kept.',
+                 'फॉर्मने शोधल्यावर: फक्त तुमचे काम, राज्य आणि मिळालेल्या योजनांची संख्या. जात, गर्भावस्था, विधवा, दिव्यांग अशी उत्तरे ठेवली जात नाहीत.') }}
+        {{ t3('li', 'अगर आप 😊 😐 ☹️ दबाते हैं: आपकी रेटिंग और लिखी हुई टिप्पणी।',
+                 'If you tap 😊 😐 ☹️: your rating and any comment you write.',
+                 'तुम्ही 😊 😐 ☹️ दाबल्यास: तुमचे रेटिंग आणि लिहिलेली टिप्पणी.') }}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>{{ t3('span', '2. कितने समय तक', '2. For how long', '2. किती काळ') }}</h2>
+      {{ t3('p', 'खोज की जानकारी 90 दिन बाद अपने आप मिट जाती है। रेटिंग और टिप्पणियां बिना किसी नाम के रखी जाती हैं।',
+               'Search details are deleted automatically after 90 days. Ratings and comments are kept without any name.',
+               'शोधाची माहिती 90 दिवसांनी आपोआप मिटते. रेटिंग व टिप्पण्या कोणत्याही नावाशिवाय ठेवल्या जातात.') }}
+      {{ t3('p', 'क्योंकि कोई भी जानकारी आपके नाम से जुड़ी नहीं है, हम किसी एक व्यक्ति की खोज अलग से ढूंढ नहीं सकते। इसलिए सब कुछ 90 दिन में अपने आप मिट जाता है।',
+               'Because nothing is linked to your name, we cannot pick out one person\'s searches. That is why everything is deleted automatically within 90 days.',
+               'कोणतीही माहिती तुमच्या नावाशी जोडलेली नसल्याने आम्ही एका व्यक्तीचे शोध वेगळे शोधू शकत नाही. म्हणून सर्व काही 90 दिवसांत आपोआप मिटते.') }}
+    </div>
+
+    <div class="panel">
+      <h2>{{ t3('span', '3. कौन देख सकता है', '3. Who can see it', '3. कोण पाहू शकते') }}</h2>
+      {{ t3('p', 'सिर्फ़ इस प्रोजेक्ट का एडमिन, पासवर्ड वाले पेज पर, कुल आंकड़ों के रूप में। हम यह जानकारी किसी को बेचते या देते नहीं हैं।',
+               'Only this project\'s admin, on a password-protected page, mostly as totals. We never sell or give this information to anyone.',
+               'फक्त या प्रकल्पाचा ॲडमिन, पासवर्ड असलेल्या पानावर, मुख्यतः एकूण आकड्यांच्या स्वरूपात. आम्ही ही माहिती कोणालाही विकत किंवा देत नाही.') }}
+    </div>
+
+    <div class="panel">
+      <h2>{{ t3('span', '4. दूसरी कंपनियों की सेवाएं', '4. Services from other companies', '4. इतर कंपन्यांच्या सेवा') }}</h2>
+      <ul>
+        {{ t3('li', 'बोलकर खोज: आपकी आवाज़ को अक्षरों में बदलने का काम आपका ब्राउज़र करता है। Chrome में आवाज़ Google के पास जाती है। यह न चाहें तो लिखकर या फ़ॉर्म से खोजें।',
+                 'Voice search: your browser turns your voice into text. In Chrome, the audio goes to Google to do this. If you prefer not to, search by typing or with the form.',
+                 'बोलून शोध: तुमचा आवाज अक्षरांत बदलण्याचे काम तुमचा ब्राउझर करतो. Chrome मध्ये आवाज Google कडे जातो. नको असल्यास लिहून किंवा फॉर्मने शोधा.') }}
+        {{ t3('li', 'AI से समझना: जब AI चालू होता है, आपका वाक्य समझने के लिए Google की Gemini AI सेवा को भेजा जाता है। फ़ॉर्म के जवाब किसी AI को नहीं भेजे जाते।',
+                 'Understanding with AI: when AI is switched on, your sentence is sent to Google\'s Gemini AI service to understand it. Form answers are never sent to any AI.',
+                 'AI ने समजणे: AI चालू असताना तुमचे वाक्य समजण्यासाठी Google च्या Gemini AI सेवेकडे पाठवले जाते. फॉर्मची उत्तरे कोणत्याही AI कडे पाठवली जात नाहीत.') }}
+        {{ t3('li', '"पास में कहां जाएं" बटन Google Maps खोलता है। आपकी जगह Google Maps देखता है, यह ऐप नहीं।',
+                 'The "Where to go near you" buttons open Google Maps. Google Maps sees your location, not this app.',
+                 '"जवळ कुठे जावे" बटणे Google Maps उघडतात. तुमचे ठिकाण Google Maps पाहते, हे ॲप नाही.') }}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>{{ t3('span', '5. सिर्फ़ आपके फ़ोन पर', '5. Only on your phone', '5. फक्त तुमच्या फोनवर') }}</h2>
+      {{ t3('p', 'चुनी हुई भाषा और कागज़ों की चेकलिस्ट के ✓ सिर्फ़ आपके फ़ोन के ब्राउज़र में रहते हैं। ब्राउज़र का डेटा साफ़ करने पर ये मिट जाते हैं।',
+               'Your chosen language and the ticks in the document checklist stay only in your phone\'s browser. Clearing the browser\'s data removes them.',
+               'निवडलेली भाषा आणि कागदपत्र यादीतील ✓ फक्त तुमच्या फोनच्या ब्राउझरमध्ये राहतात. ब्राउझरचा डेटा साफ केल्यास ते मिटतात.') }}
+    </div>
+
+    <div class="panel">
+      <h2>{{ t3('span', '6. ध्यान रखें', '6. Please remember', '6. लक्षात ठेवा') }}</h2>
+      {{ t3('p', 'बोलते या लिखते समय अपना नाम, आधार नंबर या बैंक खाता न बताएं। योजनाएं ढूंढने के लिए इनकी ज़रूरत नहीं है। यह एक छात्र प्रोजेक्ट है, सरकारी वेबसाइट नहीं।',
+               'Don\'t say or type your name, Aadhaar number or bank account. They are not needed to find schemes. This is a student project, not a government website.',
+               'बोलताना किंवा लिहिताना तुमचे नाव, आधार क्रमांक किंवा बँक खाते सांगू नका. योजना शोधण्यासाठी त्यांची गरज नाही. हा विद्यार्थी प्रकल्प आहे, सरकारी वेबसाइट नाही.') }}
+    </div>
+
+    <p class="muted">{{ t3('span', 'आख़िरी बदलाव: 19 दिसंबर 2026', 'Last updated: 19 December 2026', 'शेवटचा बदल: 19 डिसेंबर 2026') }}</p>
+  </main>
+{% endblock %}

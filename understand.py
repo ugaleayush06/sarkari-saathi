@@ -1,9 +1,11 @@
 """Understand a sentence like "मैं 45 साल का किसान हूं" and turn it into a person's details.
 
 This is a rule-based version: it looks for numbers and keywords in Hindi, Marathi and English.
-Next session, AI will make this much smarter. This version stays as the backup if AI is unavailable.
+ai.py makes this smarter with AI; this version is the backup when AI is unavailable.
 """
 import re
+
+from states import find_state
 
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
@@ -159,6 +161,8 @@ def understand(text):
 
     if has(s, MAHARASHTRA_WORDS):
         person["state"] = "MH"
+    elif find_state(text):                    # another state named, e.g. "गुजरात"
+        person["state"] = find_state(text)
 
     for detail, words in FLAG_WORDS.items():
         if has(s, words):

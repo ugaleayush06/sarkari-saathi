@@ -9,6 +9,8 @@ import os
 import requests
 from dotenv import load_dotenv
 
+from states import CODES as STATE_CODES
+
 load_dotenv()   # reads GEMINI_API_KEY from the .env file
 
 API_KEY = os.environ.get("GEMINI_API_KEY")
@@ -28,7 +30,7 @@ SCHEMA = {
         "gender": {"type": "string", "enum": ["f", "m"], "nullable": True},
         "occupation": {"type": "string", "enum": OCCUPATIONS, "nullable": True},
         "monthly_income": {"type": "integer", "nullable": True},
-        "state": {"type": "string", "enum": ["MH", "OTHER"], "nullable": True},
+        "state": {"type": "string", "enum": sorted(STATE_CODES - {"OTHER"}), "nullable": True},
         **{key: {"type": "boolean", "nullable": True} for key in YES_NO},
     },
 }
@@ -53,7 +55,8 @@ Rules:
   other. A farmer who also keeps a few animals is "farmer".
 - monthly_income: the whole family's income per month in rupees. Yearly income -> divide by 12.
   "10 hazar" = 10000, "1.5 lakh" = 150000.
-- state: "MH" if they live in Maharashtra or a city in it, "OTHER" for any other state, else null.
+- state: the two-letter code of the Indian state or union territory they live in (MH = Maharashtra,
+  GJ = Gujarat, KA = Karnataka, UP = Uttar Pradesh, DL = Delhi...), also when they name a city in it; else null.
 - bpl: true if they have a BPL, Antyodaya, yellow or orange ration card, or say they are very poor.
 - no_pucca_house: true if they live in a kutcha house or hut, or have no house.
 - reserved_category: true if SC, ST, OBC, Dalit or Adivasi.
@@ -80,7 +83,7 @@ def clean(result):
     income = result.get("monthly_income")
     if isinstance(income, int) and income >= 0:
         person["monthly_income"] = income
-    if result.get("state") in ("MH", "OTHER"):
+    if result.get("state") in STATE_CODES:
         person["state"] = result["state"]
     for key in YES_NO:
         if isinstance(result.get(key), bool):
@@ -92,7 +95,7 @@ FIELDS_HELP = """
 Reply with ONLY a JSON object with exactly these keys (use null when unknown):
 age (number), gender ("f" or "m"), occupation (one of: farmer, student, labour, artisan,
 vendor, business, fisher, livestock, driver, gig, domestic, sanitation, salaried, artist,
-unemployed, other), monthly_income (number), state ("MH" or "OTHER"),
+unemployed, other), monthly_income (number), state (two-letter Indian state code such as "MH", or null),
 bpl, no_pucca_house, reserved_category, pregnant, girl_child, widow, disability, taxpayer
 (each true, false or null).
 """

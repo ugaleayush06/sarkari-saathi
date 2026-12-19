@@ -6,6 +6,8 @@ from admin import admin
 from understand import understand
 from ai import ai_understand
 from documents import checklist, centres
+from states import CODES as STATE_CODES, STATES
+from texts import FORM_QUESTIONS, FORM_TEXT, MISSING_TEXT, glossary_for, month_year, search_text
 from texts import WHERE_TEXT, QUESTION_TEXT, YES_NO_DETAILS, describe_person, where_text, category_info, CATEGORIES
 
 app = Flask(__name__)
@@ -13,32 +15,25 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-this-key")
 app.register_blueprint(admin)
 
+
+@app.template_filter("domain")
+def domain(link):
+    """'https://pmkisan.gov.in/abc' -> 'pmkisan.gov.in' (shown so people know which site opens)"""
+    from urllib.parse import urlparse
+    return urlparse(link or "").netloc.removeprefix("www.")
+
+
+app.add_template_global(month_year, "month_year")
+
+
+@app.context_processor
+def add_states():
+    """Every page can use the list of states (for the state picker)."""
+    return {"all_states": STATES}
+
 setup_database()   # creates or upgrades the database when the app starts
 
 # Yes/no questions on the form: (detail name, Hindi question, English question)
-QUESTIONS = [
-    ("bpl", "क्या आपके पास BPL / राशन कार्ड है?", "Do you have a BPL / ration card?"),
-    ("no_pucca_house", "क्या आपके परिवार के पास पक्का घर नहीं है?", "Does your family have no pucca house?"),
-    ("reserved_category", "क्या आप SC / ST / OBC वर्ग से हैं?", "Are you SC / ST / OBC?"),
-    ("pregnant", "क्या आप गर्भवती हैं?", "Are you pregnant?"),
-    ("girl_child", "क्या आपकी 10 साल से छोटी बेटी है?", "Do you have a daughter under 10?"),
-    ("widow", "क्या आप विधवा हैं?", "Are you a widow?"),
-    ("disability", "क्या आप दिव्यांग हैं?", "Do you have a disability?"),
-    ("taxpayer", "क्या आप इनकम टैक्स भरते हैं?", "Do you pay income tax?"),
-]
-
-# Hindi names for details the engine may say are missing
-MISSING_TEXT = {
-    "age": "आपकी उम्र",
-    "gender": "आप महिला हैं या पुरुष",
-    "occupation": "आप क्या काम करते हैं",
-    "monthly_income": "परिवार की महीने की कमाई",
-    "state": "आप किस राज्य में रहते हैं",
-}
-for key, hindi, english in QUESTIONS:
-    MISSING_TEXT[key] = hindi
-
-
 def read_number(text):
     """'45' -> 45, empty or not a number -> None"""
     text = (text or "").strip()
@@ -68,14 +63,18 @@ def schemes():
     conn = get_connection()
     rows = conn.execute("SELECT * FROM schemes WHERE is_active = 1").fetchall()
     conn.close()
-    return render_template("schemes.html", schemes=rows, categories=CATEGORIES)
+    return render_template("schemes.html", schemes=rows, categories=CATEGORIES, search_text=search_text)
 
 
 @app.route("/check", methods=["GET", "POST"])
 def check():
+    # The page's language: sent with the form (hidden field), or ?lang= in the address
+    lang = request.values.get("lang")
+    lang = lang if lang in LANGUAGES else "hi"
+
     # GET = the person just opened the page: show the empty form
     if request.method == "GET":
-        return render_template("check.html", questions=QUESTIONS, person=None)
+        return render_template("check.html", questions=FORM_QUESTIONS, person=None, lang=lang)
 
     # POST = the person submitted the form: read their details
     form = request.form
@@ -84,22 +83,25 @@ def check():
         "gender": form.get("gender") or None,
         "occupation": form.get("occupation") or None,
         "monthly_income": read_number(form.get("monthly_income")),
-        "state": form.get("state") or None,
+        "state": form.get("state") if form.get("state") in STATE_CODES else None,
     }
-    for key, hindi, english in QUESTIONS:
-        person[key] = read_yes_no(form.get(key))
+    for question in FORM_QUESTIONS:
+        person[question["key"]] = read_yes_no(form.get(question["key"]))
 
-    eligible, maybe = find_schemes(person, lang="hi")
+    eligible, maybe = find_schemes(person, lang=lang)
 
     # Save the search, for the admin dashboard
-    log_search(str(person), "hi", "form", person, False, eligible)
+    # Only work and state are kept (for the dashboard), never the sensitive yes/no answers.
+    log_search("(form)", lang, "form", person, False, eligible)
 
     schemes_found = [item["scheme"] for item in eligible]
-    return render_template("check.html", questions=QUESTIONS, person=person,
+    for item in eligible:
+        item["terms"] = glossary_for(item["scheme"], lang)
+    return render_template("check.html", questions=FORM_QUESTIONS, person=person, lang=lang,
                            eligible=eligible, maybe=maybe, missing_text=MISSING_TEXT,
-                           categories=CATEGORIES,
-                           docs=checklist(schemes_found, "hi"),
-                           places=centres(schemes_found, where_labels("hi"), person.get("state")))
+                           categories=CATEGORIES, t=FORM_TEXT[lang],
+                           docs=checklist(schemes_found, lang),
+                           places=centres(schemes_found, where_labels(lang), person.get("state")))
 
 
 LANGUAGES = ("hi", "en", "mr")
@@ -126,7 +128,7 @@ def api_find():
     ai_person = ai_understand(text)    # AI: smarter, but may be unavailable
     if ai_person:
         person.update(ai_person)       # where AI found a detail, use the AI's answer
-    if not person.get("state") and data.get("state") in ("MH", "OTHER"):
+    if not person.get("state") and data.get("state") in STATE_CODES:
         person["state"] = data["state"]
     for key, value in (data.get("answers") or {}).items():   # answers to follow-up questions
         if key in YES_NO_DETAILS and isinstance(value, bool):
@@ -158,6 +160,9 @@ def api_find():
             "where": where_text(item["scheme"]["apply_where"], lang),
             "category": category_info(item["scheme"]["category"], lang),
             "reasons": item["reasons"],
+            "site": domain(item["scheme"]["apply_link"]),
+            "checked": month_year(item["scheme"]["last_checked"], lang),
+            "terms": glossary_for(item["scheme"], lang),
         } for item in eligible],
         maybe=[{"name": item["scheme"][f"name_{lang}"]} for item in maybe],
         checklist=checklist([item["scheme"] for item in eligible], lang),
@@ -185,6 +190,17 @@ def api_feedback():
 
 # Files for "install on phone" (PWA). The service worker must be served from the top
 # level of the site, so it can work for every page.
+@app.route("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+
+@app.route("/ping")
+def ping():
+    """Tiny answer used by the page to check it can really reach the server."""
+    return "ok", 200, {"Cache-Control": "no-store"}
+
+
 @app.route("/sw.js")
 def service_worker():
     response = send_from_directory("static", "sw.js", mimetype="application/javascript")

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+  <script>document.documentElement.classList.add("js");   // CSS can tell that JavaScript works</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}सरकारी साथी - Sarkari Saathi{% endblock %}</title>
@@ -11,7 +12,7 @@
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=9">
+  <link rel="stylesheet" href="/static/style.css?v=10">
 </head>
 <body>
   <header class="topbar">
@@ -33,10 +34,7 @@
     </div>
   </header>
 
-  <div class="netbar" id="netbar" hidden
-       data-hi="📶 इंटरनेट नहीं है। जुड़ते ही फिर से कोशिश करें।"
-       data-en="📶 No internet. Please try again when you are connected."
-       data-mr="📶 इंटरनेट नाही. जोडणी मिळताच पुन्हा प्रयत्न करा.">📶 No internet.</div>
+  <div class="netbar" id="netbar" role="status" aria-live="polite"></div>   <!-- filled only after a real connection check fails -->
 
   {% block content %}{% endblock %}
 
@@ -46,6 +44,7 @@
           data-mr="सरकारी साथी हा विद्यार्थी प्रकल्प आहे, सरकारी वेबसाइट नाही. अर्ज करण्यापूर्वी योजनेच्या अधिकृत वेबसाइटवर किंवा myscheme.gov.in वर माहिती नक्की तपासा.">Sarkari Saathi is a student project, not an official government website.</span><br>
     <a href="/" data-hi="होम" data-en="Home" data-mr="होम">Home</a> ·
     <a href="/schemes" data-hi="सभी योजनाएं" data-en="All schemes" data-mr="सर्व योजना">All schemes</a> ·
+    <a href="/privacy" data-hi="🔒 गोपनीयता" data-en="🔒 Privacy" data-mr="🔒 गोपनीयता">🔒 Privacy</a> ·
     <a href="/admin">Admin</a>
   </footer>
 
@@ -79,10 +78,32 @@
   })();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
   // Show a banner when the phone loses internet
-  function updateNet() { document.getElementById("netbar").hidden = navigator.onLine; }
+  // Offline banner. navigator.onLine can be wrong on some networks, so before showing the
+  // banner we really try to reach our own server. The page holds no "offline" text until then.
+  const NET_TEXT = {
+    hi: ["📶 इंटरनेट से जुड़ नहीं पा रहे।", "फिर से कोशिश करें"],
+    en: ["📶 Can't connect to the internet.", "Try again"],
+    mr: ["📶 इंटरनेटशी जोडता येत नाही.", "पुन्हा प्रयत्न करा"],
+  };
+  async function reallyOnline() {
+    try {
+      const ctrl = new AbortController();
+      setTimeout(() => ctrl.abort(), 5000);
+      const r = await fetch("/ping?t=" + Date.now(), { cache: "no-store", signal: ctrl.signal });
+      return r.ok;
+    } catch (e) { return false; }
+  }
+  async function updateNet() {
+    const bar = document.getElementById("netbar");
+    if (await reallyOnline()) { bar.innerHTML = ""; bar.classList.remove("show"); return; }
+    const [msg, btn] = NET_TEXT[SiteLang.get()] || NET_TEXT.hi;
+    bar.innerHTML = `${msg} <button type="button" id="net-retry">${btn}</button>`;
+    bar.classList.add("show");
+    document.getElementById("net-retry").onclick = updateNet;
+  }
   window.addEventListener("online", updateNet);
   window.addEventListener("offline", updateNet);
-  updateNet();
+  if (!navigator.onLine) updateNet();   // check only when the browser suspects a problem
   </script>
   {% block scripts %}{% endblock %}
   <script>SiteLang.apply(SiteLang.get());</script>

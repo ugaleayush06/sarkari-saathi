@@ -7,9 +7,9 @@
 
     <div class="panel" style="padding:12px">
       <input type="text" id="search"
-             data-ph-hi="🔍 योजना खोजें... (जैसे: पेंशन, किसान, लोन)"
-             data-ph-en="🔍 Search schemes... (e.g. pension, farmer, loan)"
-             data-ph-mr="🔍 योजना शोधा... (जसे: पेन्शन, शेतकरी, कर्ज)"
+             data-ph-hi="🔍 अपने शब्दों में खोजें... (जैसे: बुज़ुर्ग पेंशन, पढ़ाई, इलाज)"
+             data-ph-en="🔍 Search in your own words... (e.g. help for students, treatment)"
+             data-ph-mr="🔍 तुमच्या शब्दांत शोधा... (जसे: ज्येष्ठ पेन्शन, शिक्षण, उपचार)"
              placeholder="🔍 योजना खोजें...">
     </div>
 
@@ -28,7 +28,7 @@
           <div class="card-grid three">
           {% for s in group %}
             <article class="scheme" style="--c: {{ c.color }}"
-                     data-text="{{ (s.name_hi ~ ' ' ~ s.name_en ~ ' ' ~ s.name_mr ~ ' ' ~ s.benefit_hi ~ ' ' ~ s.benefit_en ~ ' ' ~ s.benefit_mr)|lower }}">
+                     data-text="{{ search_text(s) }}">
               <div class="scheme-head">
                 <div class="scheme-icon">{{ c.icon }}</div>
                 <div>
@@ -47,6 +47,11 @@
                 <div class="scheme-actions">
                   <a class="btn btn-primary" href="{{ s.apply_link }}" target="_blank" rel="noopener"
                      data-hi="आवेदन करें →" data-en="Apply →" data-mr="अर्ज करा →">आवेदन करें →</a>
+                  <p class="source-note">🔗 <span data-hi="सरकारी वेबसाइट:" data-en="Official website:" data-mr="अधिकृत संकेतस्थळ:">सरकारी वेबसाइट:</span>
+                    <b>{{ s.apply_link|domain }}</b>
+                    {% if s.last_checked %}<br>🗓️ <span data-hi="जानकारी जांची गई: {{ month_year(s.last_checked, 'hi') }}"
+                      data-en="Information checked: {{ month_year(s.last_checked, 'en') }}"
+                      data-mr="माहिती तपासली: {{ month_year(s.last_checked, 'mr') }}">जानकारी जांची गई: {{ month_year(s.last_checked, 'hi') }}</span>{% endif %}</p>
                 </div>
               </div>
             </article>
@@ -67,13 +72,19 @@
   const search = document.getElementById("search");
 
   function update() {
-    const words = search.value.trim().toLowerCase();
+    // Search in everyday words: each meaningful word must appear somewhere in the scheme's text.
+    // Small words like "for", "help", "के", "लिए" are skipped.
+    const SKIP = new Set(["for", "the", "a", "an", "of", "to", "in", "and", "help", "scheme", "schemes", "yojana",
+      "support", "money", "get", "i", "me", "my", "want", "need",
+      "के", "की", "का", "लिए", "में", "और", "मदद", "योजना", "योजनाएं", "चाहिए", "पैसा", "पैसे",
+      "साठी", "ची", "चा", "चे", "आणि", "मदत", "योजना", "हवी", "पैसे"]);
+    const words = search.value.trim().toLowerCase().split(/[\s,]+/).filter(w => w && !SKIP.has(w));
     let shown = 0;
     document.querySelectorAll(".group").forEach(group => {
       let groupShown = 0;
       group.querySelectorAll(".scheme").forEach(card => {
         const ok = (category === "all" || group.dataset.cat === category) &&
-                   (!words || card.dataset.text.includes(words));
+                   (!words.length || words.every(w => card.dataset.text.includes(w)));
         card.hidden = !ok;
         if (ok) groupShown++;
       });

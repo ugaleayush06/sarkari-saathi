@@ -90,3 +90,81 @@ def test_every_scheme_has_all_three_languages():
             for lang in ("en", "hi", "mr"):
                 assert scheme.get(f"{field}_{lang}"), f"{scheme['name_en']} has no {field}_{lang}"
         assert scheme["apply_link"].startswith("https://"), scheme["name_en"]
+
+
+# ---------- Changes from the usability audit (19 Dec 2026) ----------
+from states import find_state
+from texts import glossary_for
+
+
+def test_ping_and_privacy_pages(client):
+    assert client.get("/ping").data == b"ok"
+    assert client.get("/privacy").status_code == 200
+    assert b"/privacy" in client.get("/").data            # footer link on every page
+
+
+def test_no_offline_text_in_the_page(client):
+    # The audit saw "No internet" on working pages: the words must not be in the HTML
+    assert b"No internet" not in client.get("/").data
+
+
+def test_every_state_is_offered(client):
+    page = client.get("/check").data.decode()
+    for name in ("Gujarat", "Bihar", "Tamil Nadu", "Ladakh", "Delhi"):
+        assert name in page
+
+
+def test_other_state_gets_no_maharashtra_schemes(client):
+    page = client.post("/check", data={"age": "45", "occupation": "farmer", "state": "GJ", "lang": "en"}).data
+    assert b"Namo Shetkari" not in page
+    assert b"PM-KISAN" in page
+
+
+def test_form_works_in_english_and_marathi(client):
+    english = client.post("/check", data={"age": "45", "occupation": "farmer", "state": "MH", "lang": "en"}).data
+    marathi = client.post("/check", data={"age": "45", "occupation": "farmer", "state": "MH", "lang": "mr"}).data
+    assert b"schemes whose conditions you seem to meet" in english
+    assert "योजना ज्यांच्या अटी".encode() in marathi
+
+
+def test_form_does_not_store_sensitive_answers(client):
+    client.post("/check", data={"age": "30", "gender": "f", "pregnant": "yes", "reserved_category": "yes",
+                                "state": "MH"})
+    conn = database.get_connection()
+    row = conn.execute("SELECT user_text FROM searches ORDER BY id DESC LIMIT 1").fetchone()
+    conn.close()
+    assert row["user_text"] == "(form)"
+
+
+def test_old_searches_are_deleted_after_90_days(client):
+    conn = database.get_connection()
+    conn.execute("INSERT INTO searches (user_text, language, schemes_found, created_at) "
+                 "VALUES ('old', 'hi', 1, datetime('now', '-100 days'))")
+    conn.commit()
+    conn.close()
+    client.post("/api/find", json={"text": "मैं किसान हूं", "lang": "hi"})   # any new search cleans up
+    conn = database.get_connection()
+    left = conn.execute("SELECT COUNT(*) FROM searches WHERE user_text = 'old'").fetchone()[0]
+    conn.close()
+    assert left == 0
+
+
+def test_results_show_site_and_checked_date(client):
+    reply = client.post("/api/find", json={"text": "मैं 45 साल का किसान हूं", "lang": "en", "state": "MH"}).get_json()
+    kisan = next(s for s in reply["eligible"] if s["name"] == "PM-KISAN")
+    assert kisan["site"] == "pmkisan.gov.in"
+    assert kisan["checked"] == "December 2026"
+
+
+def test_glossary_explains_government_words():
+    scheme = {"name_en": "X", "name_hi": "X", "benefit_en": "For BPL families", "benefit_hi": "",
+              "documents_en": "UDID card, 7/12 extract", "documents_hi": ""}
+    terms = {g["term"] for g in glossary_for(scheme, "hi")}
+    assert terms == {"BPL", "UDID", "7/12"}
+
+
+def test_state_names_are_found_as_whole_words():
+    assert find_state("मैं गुजरात में रहता हूं") == "GJ"
+    assert find_state("मी कर्नाटकात राहतो") == "KA"
+    assert find_state("my goal is a job") is None          # "goal" is not Goa
+    assert find_state("मैं असमर्थ हूं") is None             # "असमर्थ" is not असम

@@ -1,3 +1,4 @@
+from datetime import date
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, session, abort
 from werkzeug.security import check_password_hash
@@ -120,6 +121,7 @@ def read_scheme_form(form):
     values["occupation"] = ",".join(chosen) if chosen else None
     places = form.getlist("apply_where")                 # all ticked places to apply
     values["apply_where"] = ",".join(places) if places else None
+    values["last_checked"] = date.today().isoformat()   # saving a scheme = an admin has just checked it
     return values
 
 

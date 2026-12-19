@@ -16,10 +16,8 @@
       <div class="panel">
         <label class="field" for="say" id="typelabel" style="margin-top:0"></label>
         <textarea id="say"></textarea>
-        <select id="state" style="margin-top:12px">
-          <option value="MH">📍 Maharashtra / महाराष्ट्र</option>
-          <option value="OTHER">📍 Other state / दूसरा राज्य</option>
-        </select>
+        <small class="why-ask" id="fixtext"></small>
+        <div style="margin-top:12px">{% with selected = 'MH' %}{% include "_state_select.html" %}{% endwith %}</div>
         <div class="row" style="margin-top:12px">
           <button class="btn btn-primary" id="go"></button>
           <button class="btn btn-ghost" id="restart"></button>
@@ -63,14 +61,14 @@
             go: "🔍 योजनाएं खोजें", listen: "🔊 फिर से सुनें", restart: "↺ फिर से शुरू",
             autoread: "🔊 अपने-आप सुनाएं", slow: "🐢 धीरे बोलें", help: "❓ मदद",
             state: "राज्य: ", samples: "या कोई उदाहरण दबाइए:",
-            understood: "हमने समझा:", ai: "✨ AI से समझा", found: n => `योजनाएं आपके लिए 🎉`,
+            understood: "हमने समझा:", ai: "✨ AI से समझा", found: n => `योजनाएं जिनकी शर्तें आप पूरी करते दिखते हैं`, confirm: "आख़िरी फ़ैसला सरकारी विभाग करता है। आवेदन से पहले सरकारी वेबसाइट पर शर्तें ज़रूर देखें।", opens: "सरकारी वेबसाइट खुलेगी:", checked: "जानकारी जांची गई:", terms: "ℹ️ इन शब्दों का मतलब",
             why: "क्यों:", docs: "कागज़:", apply: "आवेदन करें →", hear: "सुनें",
             questions: "इन सवालों का जवाब दें:", yes: "✓ हां", no: "✗ नहीं",
             tell: "और योजनाओं के लिए बताइए:", maybe: "शायद ये भी:",
             say: n => `आपको ${n} योजनाएं मिल सकती हैं।`, more: n => `और ${n} योजनाएं।`,
             askFirst: "एक सवाल:", none: "अभी कोई योजना नहीं मिली। अपने बारे में थोड़ा और बताइए।",
             helpText: "नमस्ते। बड़े नारंगी माइक बटन को दबाइए और अपने बारे में बोलिए। जैसे अपनी उम्र, आप क्या काम करते हैं, और घर की कमाई। हम आपको बताएंगे कि आपको कौन सी सरकारी योजनाएं मिल सकती हैं।",
-            nomic: "इस ब्राउज़र में माइक नहीं चलता। कृपया Chrome इस्तेमाल करें या लिखें।",
+            nomic: "इस ब्राउज़र में माइक नहीं चलता। कृपया Chrome इस्तेमाल करें या लिखें।", allowTip: "फ़ोन माइक की अनुमति मांगे तो \"Allow / अनुमति दें\" दबाएं।", micBlocked: "माइक की अनुमति बंद है। पता-पट्टी में 🔒 या ⓘ दबाएं → Permissions / अनुमति → Microphone → Allow, फिर माइक दोबारा दबाएं। या नीचे लिखें।", noSpeech: "कुछ सुनाई नहीं दिया। माइक दबाकर थोड़ा पास से बोलें, या नीचे लिखें।", noMicFound: "फ़ोन में माइक नहीं मिला। कृपया नीचे लिखें।", voiceNet: "बोलकर खोजने के लिए इंटरनेट चाहिए। नीचे लिखकर खोजें।", fixText: "✏️ गलत लिखा गया? यहां ठीक करके फिर \"खोजें\" दबाएं। नाम या आधार न लिखें।",
             empty: "पहले कुछ बोलिए या लिखिए।", failed: "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
             warning: "⚠️ योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें। आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।",
             warningSpoken: "ध्यान दें, किसी एजेंट या दलाल को पैसे न दें।",
@@ -85,14 +83,14 @@
             go: "🔍 Find schemes", listen: "🔊 Hear again", restart: "↺ Start again",
             autoread: "🔊 Read aloud", slow: "🐢 Speak slowly", help: "❓ Help",
             state: "State: ", samples: "Or tap an example:",
-            understood: "We understood:", ai: "✨ Understood with AI", found: n => `schemes for you 🎉`,
+            understood: "We understood:", ai: "✨ Understood with AI", found: n => `schemes whose conditions you seem to meet`, confirm: "The government department makes the final decision. Check the conditions on the official website before applying.", opens: "Opens the official website:", checked: "Information checked:", terms: "ℹ️ What these words mean",
             why: "Why:", docs: "Documents:", apply: "Apply →", hear: "Listen",
             questions: "Answer these questions:", yes: "✓ Yes", no: "✗ No",
             tell: "To find more schemes, tell us:", maybe: "You may also get:",
             say: n => `You may be eligible for ${n} schemes.`, more: n => `And ${n} more.`,
             askFirst: "One question:", none: "No schemes found yet. Tell us a little more about yourself.",
             helpText: "Hello. Tap the big orange mic button and tell us about yourself, like your age, the work you do, and your family's income. We will tell you which government schemes you may get.",
-            nomic: "The mic doesn't work in this browser. Please use Chrome or type instead.",
+            nomic: "The mic doesn't work in this browser. Please use Chrome or type instead.", allowTip: "If your phone asks to use the microphone, tap \"Allow\".", micBlocked: "Microphone permission is off. Tap 🔒 or ⓘ in the address bar → Permissions → Microphone → Allow, then tap the mic again. Or type below.", noSpeech: "We didn't hear anything. Tap the mic and speak a little closer, or type below.", noMicFound: "No microphone was found on this device. Please type below.", voiceNet: "Voice search needs the internet. Please type below instead.", fixText: "✏️ Written wrongly? Fix it here and tap \"Find\" again. Don't type your name or Aadhaar.",
             empty: "Please speak or type something first.", failed: "Something went wrong. Please try again.",
             warning: "⚠️ Never pay an agent or middleman to \"get\" a scheme. Applying is free, or costs only a small fixed fee at a CSC centre.",
             warningSpoken: "Remember, never pay any agent or middleman.",
@@ -107,14 +105,14 @@
             go: "🔍 योजना शोधा", listen: "🔊 पुन्हा ऐका", restart: "↺ पुन्हा सुरू करा",
             autoread: "🔊 आपोआप ऐकवा", slow: "🐢 हळू बोला", help: "❓ मदत",
             state: "राज्य: ", samples: "किंवा उदाहरण दाबा:",
-            understood: "आम्ही समजलो:", ai: "✨ AI ने समजले", found: n => `योजना तुमच्यासाठी 🎉`,
+            understood: "आम्ही समजलो:", ai: "✨ AI ने समजले", found: n => `योजना ज्यांच्या अटी तुम्ही पूर्ण करता असे दिसते`, confirm: "अंतिम निर्णय सरकारी विभाग घेतो. अर्ज करण्यापूर्वी अधिकृत संकेतस्थळावर अटी नक्की तपासा.", opens: "अधिकृत संकेतस्थळ उघडेल:", checked: "माहिती तपासली:", terms: "ℹ️ या शब्दांचा अर्थ",
             why: "का:", docs: "कागदपत्रे:", apply: "अर्ज करा →", hear: "ऐका",
             questions: "या प्रश्नांची उत्तरे द्या:", yes: "✓ हो", no: "✗ नाही",
             tell: "आणखी योजनांसाठी सांगा:", maybe: "कदाचित या देखील:",
             say: n => `तुम्हाला ${n} योजना मिळू शकतात.`, more: n => `आणि आणखी ${n} योजना.`,
             askFirst: "एक प्रश्न:", none: "अजून कोणतीही योजना मिळाली नाही. तुमच्याबद्दल थोडे अधिक सांगा.",
             helpText: "नमस्कार. मोठे नारंगी माइक बटण दाबा आणि तुमच्याबद्दल सांगा. जसे तुमचे वय, तुम्ही काय काम करता, आणि घरचे उत्पन्न. तुम्हाला कोणत्या सरकारी योजना मिळू शकतात ते आम्ही सांगू.",
-            nomic: "या ब्राउझरमध्ये माइक चालत नाही. कृपया Chrome वापरा किंवा लिहा.",
+            nomic: "या ब्राउझरमध्ये माइक चालत नाही. कृपया Chrome वापरा किंवा लिहा.", allowTip: "फोन माइकची परवानगी मागेल तेव्हा \"Allow / परवानगी द्या\" दाबा.", micBlocked: "माइकची परवानगी बंद आहे. पत्त्याच्या पट्टीतील 🔒 किंवा ⓘ दाबा → Permissions / परवानगी → Microphone → Allow, मग माइक पुन्हा दाबा. किंवा खाली लिहा.", noSpeech: "काही ऐकू आले नाही. माइक दाबून थोडे जवळून बोला, किंवा खाली लिहा.", noMicFound: "या फोनमध्ये माइक सापडला नाही. कृपया खाली लिहा.", voiceNet: "बोलून शोधण्यासाठी इंटरनेट लागते. खाली लिहून शोधा.", fixText: "✏️ चुकीचे लिहिले गेले? इथे दुरुस्त करून पुन्हा \"शोधा\" दाबा. नाव किंवा आधार लिहू नका.",
             empty: "आधी काहीतरी बोला किंवा लिहा.", failed: "काहीतरी चुकले. पुन्हा प्रयत्न करा.",
             warning: "⚠️ योजना मिळवून देण्याच्या नावाखाली कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका. अर्ज मोफत आहे, किंवा CSC केंद्रावर अगदी कमी ठरलेले शुल्क लागते.",
             warningSpoken: "लक्षात ठेवा, कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका.",
@@ -183,6 +181,7 @@
     function applyLanguage() {
       const t = T[lang];
       $("micnote").textContent = t.mic;
+      $("fixtext").textContent = t.fixText;
       $("typelabel").textContent = t.typeHere;
       $("say").placeholder = t.placeholder;
       $("go").textContent = t.go;
@@ -256,9 +255,12 @@
             ${s.reasons.length ? `<p class="meta why">✅ <b>${t.why}</b> ${s.reasons.map(esc).join(", ")}</p>` : ""}
             <p class="meta">📄 <b>${t.docs}</b> ${esc(s.documents)}</p>
             ${s.where.length ? `<p class="meta"><b>📍 ${t.where}</b></p><div class="places">${s.where.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
+            ${s.terms.length ? `<details class="terms"><summary>${t.terms}</summary><dl>${s.terms.map(g =>
+              `<dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}</dd>`).join("")}</dl></details>` : ""}
             <div class="scheme-actions">
               <button class="btn btn-ghost hear" data-card="${i}" aria-label="${t.hear}">🔊 ${t.hear}</button>
               <a class="btn btn-primary" href="${esc(s.link)}" target="_blank" rel="noopener">${t.apply}</a>
+              <p class="source-note">🔗 ${t.opens} <b>${esc(s.site)}</b>${s.checked ? `<br>🗓️ ${t.checked} ${esc(s.checked)}` : ""}</p>
             </div>
           </div>
         </article>`;
@@ -288,6 +290,7 @@
                  <div class="num">${r.eligible.length}</div>
                  <div class="txt">${r.eligible.length ? t.found(r.eligible.length) : esc(t.none)}</div>
                </div>`;
+      if (r.eligible.length) html += `<p class="confirm-note">ℹ️ ${esc(t.confirm)}</p>`;
 
       // Category filter chips, e.g. "🌾 खेती-किसानी (5)"
       const cats = {};
@@ -367,12 +370,23 @@
         $("say").value = text;
         if (event.results[event.results.length - 1].isFinal) { answers = {}; findSchemes(); }
       };
-      recognition.onerror = () => { $("error").textContent = T[lang].nomic; };
+      recognition.onerror = event => {
+        // A clear message for each problem, so people know what to do next
+        const t = T[lang];
+        const MESSAGES = { "not-allowed": t.micBlocked, "service-not-allowed": t.micBlocked,
+                           "no-speech": t.noSpeech, "audio-capture": t.noMicFound, "network": t.voiceNet };
+        if (event.error === "aborted") return;   // the person stopped it themselves
+        $("error").textContent = MESSAGES[event.error] || t.nomic;
+      };
       recognition.onend = () => { listening = false; $("mic").classList.remove("on"); $("micnote").textContent = T[lang].mic; };
+      $("error").textContent = "";
+      let firstTime = true;
+      try { firstTime = !localStorage.getItem("micUsed"); localStorage.setItem("micUsed", "1"); } catch (e) {}
+      recognition.onstart = () => { $("micnote").textContent = T[lang].listening; };
       recognition.start();
       listening = true;
       $("mic").classList.add("on");
-      $("micnote").textContent = T[lang].listening;
+      $("micnote").textContent = firstTime ? T[lang].allowTip : T[lang].listening;
     });
 
     // ---------- Document checklist: ticks are saved on this phone only ----------
