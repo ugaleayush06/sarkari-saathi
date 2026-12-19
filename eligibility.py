@@ -102,7 +102,29 @@ def check_scheme(scheme, person):
         elif "caste" not in missing:
             missing.append("caste")
 
-    # 8. Income tax payers are excluded from some schemes.
+    # 8. Farmland: "own" = the family must own farmland; "small" = up to 2 hectares (about 5 acres)
+    if scheme["land_rule"]:
+        land = person.get("land")          # "none", "small" or "big"
+        if land is None:
+            missing.append("land")
+        elif land == "none" or (scheme["land_rule"] == "small" and land == "big"):
+            return "no", [], []
+        else:
+            reasons.append(("land", land))
+
+    # 9. Disability percentage on the certificate, e.g. 80% for the central disability pension
+    if scheme["min_disability_percent"]:
+        level = person.get("disability_level")      # "80", "40" or "low"
+        if person.get("disability") is False:
+            return "no", [], []
+        if level is None:
+            missing.append("disability_level")
+        elif level == "low" or int(level) < scheme["min_disability_percent"]:
+            return "no", [], []
+        else:
+            reasons.append(("disability_level", level))
+
+    # 10. Income tax payers are excluded from some schemes.
     #    If we don't know, we assume the person does not pay tax (true for most of our users).
     if scheme["no_taxpayers"] == 1 and person.get("taxpayer") is True:
         return "no", [], []
@@ -117,6 +139,8 @@ def find_schemes(person, lang="en"):
     lang = "en", "hi" or "mr": the language of the reasons."""
     person = dict(person)
     # A known caste group also answers the general "SC / ST / OBC?" question
+    if person.get("disability_level") in ("80", "40", "low"):
+        person["disability"] = True       # someone who gave a disability % has a disability
     if person.get("caste") in ("SC", "ST", "OBC"):
         person["reserved_category"] = True
     elif person.get("caste") == "GEN":

@@ -19,6 +19,7 @@
           </div>
         </div>
       </div>
+      <p class="novoice" id="novoice" role="status" hidden></p>
       <div class="alt-ways">
         <button type="button" class="btn btn-ghost" id="typeinstead" data-hi="⌨️ लिखकर खोजें" data-en="⌨️ Type instead" data-mr="⌨️ लिहून शोधा">⌨️ लिखकर खोजें</button>
         <a class="btn btn-ghost" href="/check" data-hi="📝 फ़ॉर्म भरकर खोजें" data-en="📝 Use the form" data-mr="📝 फॉर्म भरून शोधा">📝 फ़ॉर्म भरकर खोजें</a>
@@ -76,14 +77,14 @@
             go: "🔍 योजनाएं खोजें", listen: "🔊 फिर से सुनें", restart: "↺ फिर से शुरू",
             autoread: "🔊 अपने-आप सुनाएं", slow: "🐢 धीरे बोलें", help: "❓ मदद",
             state: "राज्य: ", samples: "या कोई उदाहरण दबाइए:",
-            understood: "हमने समझा:", ai: "✨ AI से समझा", found: n => `योजनाएं जिनकी शर्तें आप पूरी करते दिखते हैं`, confirm: "आख़िरी फ़ैसला सरकारी विभाग करता है। आवेदन से पहले सरकारी वेबसाइट पर शर्तें ज़रूर देखें।", opens: "सरकारी वेबसाइट खुलेगी:", checked: "जानकारी जांची गई:", terms: "ℹ️ इन शब्दों का मतलब",
+            understood: "हमने समझा:", ai: "✨ AI से समझा", found: n => `योजनाएं जिनकी शर्तें आप पूरी करते दिखते हैं`, confirm: "रकम, तारीख़ें और नियम बदलते रहते हैं, और आख़िरी फ़ैसला सरकारी विभाग करता है। आवेदन से पहले सरकारी वेबसाइट या दफ़्तर से ज़रूर पक्का करें।", getAt: "कहां मिलेगा:", otherState: "अभी इस ऐप में राज्य की अपनी योजनाएं सिर्फ़ महाराष्ट्र की हैं। आपको पूरे भारत की योजनाएं दिख रही हैं। अपने राज्य की योजनाओं के लिए नीचे myScheme देखें।", print: "🖨️ प्रिंट करें / PDF सेव करें",  opens: "सरकारी वेबसाइट खुलेगी:", checked: "जानकारी जांची गई:", terms: "ℹ️ इन शब्दों का मतलब",
             why: "क्यों:", docs: "कागज़:", apply: "आवेदन करें →", hear: "सुनें",
             questions: "इन सवालों का जवाब दें:", yes: "✓ हां", no: "✗ नहीं",
             tell: "और योजनाओं के लिए बताइए:", maybe: "शायद ये भी:",
             say: n => `आपको ${n} योजनाएं मिल सकती हैं।`, more: n => `और ${n} योजनाएं।`,
             askFirst: "एक सवाल:", none: "अभी कोई योजना नहीं मिली। अपने बारे में थोड़ा और बताइए।",
             helpText: "नमस्ते। बड़े नारंगी माइक बटन को दबाइए और अपने बारे में बोलिए। जैसे अपनी उम्र, आप क्या काम करते हैं, और घर की कमाई। हम आपको बताएंगे कि आपको कौन सी सरकारी योजनाएं मिल सकती हैं।",
-            nomic: "इस ब्राउज़र में माइक नहीं चलता। कृपया Chrome इस्तेमाल करें या लिखें।", criteria: "कौन आवेदन कर सकता है", infoNote: "यह सिर्फ़ जानकारी की वेबसाइट है। आवेदन ऊपर बताई जगह पर करें।", countdown: n => `⏳ ${n} सेकंड में खोजेंगे। लिखा हुआ गलत हो तो ठीक करें।`, searchNow: "🔍 अभी खोजें", fixNow: "✏️ ठीक करें", allowTip: "फ़ोन माइक की अनुमति मांगे तो \"Allow / अनुमति दें\" दबाएं।", micBlocked: "माइक की अनुमति बंद है। पता-पट्टी में 🔒 या ⓘ दबाएं → Permissions / अनुमति → Microphone → Allow, फिर माइक दोबारा दबाएं। या नीचे लिखें।", noSpeech: "कुछ सुनाई नहीं दिया। माइक दबाकर थोड़ा पास से बोलें, या नीचे लिखें।", noMicFound: "फ़ोन में माइक नहीं मिला। कृपया नीचे लिखें।", voiceNet: "बोलकर खोजने के लिए इंटरनेट चाहिए। नीचे लिखकर खोजें।", fixText: "✏️ गलत लिखा गया? यहां ठीक करके फिर \"खोजें\" दबाएं। नाम या आधार न लिखें।",
+            noVoice: "⚠️ इस ब्राउज़र में बोलकर खोज नहीं चलती। नीचे लिखकर या फ़ॉर्म से खोजें। बोलना हो तो Chrome खोलें।", nomic: "इस ब्राउज़र में माइक नहीं चलता। कृपया Chrome इस्तेमाल करें या लिखें।", criteria: "कौन आवेदन कर सकता है", infoNote: "यह सिर्फ़ जानकारी की वेबसाइट है। आवेदन ऊपर बताई जगह पर करें।", countdown: n => `⏳ ${n} सेकंड में खोजेंगे। लिखा हुआ गलत हो तो ठीक करें।`, searchNow: "🔍 अभी खोजें", fixNow: "✏️ ठीक करें", allowTip: "फ़ोन माइक की अनुमति मांगे तो \"Allow / अनुमति दें\" दबाएं।", micBlocked: "माइक की अनुमति बंद है। पता-पट्टी में 🔒 या ⓘ दबाएं → Permissions / अनुमति → Microphone → Allow, फिर माइक दोबारा दबाएं। या नीचे लिखें।", noSpeech: "कुछ सुनाई नहीं दिया। माइक दबाकर थोड़ा पास से बोलें, या नीचे लिखें।", noMicFound: "फ़ोन में माइक नहीं मिला। कृपया नीचे लिखें।", voiceNet: "बोलकर खोजने के लिए इंटरनेट चाहिए। नीचे लिखकर खोजें।", fixText: "✏️ गलत लिखा गया? यहां ठीक करके फिर \"खोजें\" दबाएं। नाम या आधार न लिखें।",
             empty: "पहले कुछ बोलिए या लिखिए।", failed: "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
             warning: "⚠️ योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें। आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।",
             warningSpoken: "ध्यान दें, किसी एजेंट या दलाल को पैसे न दें।",
@@ -98,14 +99,14 @@
             go: "🔍 Find schemes", listen: "🔊 Hear again", restart: "↺ Start again",
             autoread: "🔊 Read aloud", slow: "🐢 Speak slowly", help: "❓ Help",
             state: "State: ", samples: "Or tap an example:",
-            understood: "We understood:", ai: "✨ Understood with AI", found: n => `schemes whose conditions you seem to meet`, confirm: "The government department makes the final decision. Check the conditions on the official website before applying.", opens: "Opens the official website:", checked: "Information checked:", terms: "ℹ️ What these words mean",
+            understood: "We understood:", ai: "✨ Understood with AI", found: n => `schemes whose conditions you seem to meet`, confirm: "Amounts, dates and rules change, and the government department makes the final decision. Always confirm on the official website or at the office before applying.", getAt: "Where to get it:", otherState: "So far, the only state-specific schemes in this app are Maharashtra's. You are seeing all-India schemes. For your own state's schemes, see myScheme below.", print: "🖨️ Print / save as PDF",  opens: "Opens the official website:", checked: "Information checked:", terms: "ℹ️ What these words mean",
             why: "Why:", docs: "Documents:", apply: "Apply →", hear: "Listen",
             questions: "Answer these questions:", yes: "✓ Yes", no: "✗ No",
             tell: "To find more schemes, tell us:", maybe: "You may also get:",
             say: n => `You may be eligible for ${n} schemes.`, more: n => `And ${n} more.`,
             askFirst: "One question:", none: "No schemes found yet. Tell us a little more about yourself.",
             helpText: "Hello. Tap the big orange mic button and tell us about yourself, like your age, the work you do, and your family's income. We will tell you which government schemes you may get.",
-            nomic: "The mic doesn't work in this browser. Please use Chrome or type instead.", criteria: "Who can apply", infoNote: "This website only gives information. Apply at the place shown above.", countdown: n => `⏳ Searching in ${n} seconds. Fix the text if it is wrong.`, searchNow: "🔍 Search now", fixNow: "✏️ Fix the text", allowTip: "If your phone asks to use the microphone, tap \"Allow\".", micBlocked: "Microphone permission is off. Tap 🔒 or ⓘ in the address bar → Permissions → Microphone → Allow, then tap the mic again. Or type below.", noSpeech: "We didn't hear anything. Tap the mic and speak a little closer, or type below.", noMicFound: "No microphone was found on this device. Please type below.", voiceNet: "Voice search needs the internet. Please type below instead.", fixText: "✏️ Written wrongly? Fix it here and tap \"Find\" again. Don't type your name or Aadhaar.",
+            noVoice: "⚠️ Voice search doesn't work in this browser. Type below or use the form. To speak, open the site in Chrome.", nomic: "The mic doesn't work in this browser. Please use Chrome or type instead.", criteria: "Who can apply", infoNote: "This website only gives information. Apply at the place shown above.", countdown: n => `⏳ Searching in ${n} seconds. Fix the text if it is wrong.`, searchNow: "🔍 Search now", fixNow: "✏️ Fix the text", allowTip: "If your phone asks to use the microphone, tap \"Allow\".", micBlocked: "Microphone permission is off. Tap 🔒 or ⓘ in the address bar → Permissions → Microphone → Allow, then tap the mic again. Or type below.", noSpeech: "We didn't hear anything. Tap the mic and speak a little closer, or type below.", noMicFound: "No microphone was found on this device. Please type below.", voiceNet: "Voice search needs the internet. Please type below instead.", fixText: "✏️ Written wrongly? Fix it here and tap \"Find\" again. Don't type your name or Aadhaar.",
             empty: "Please speak or type something first.", failed: "Something went wrong. Please try again.",
             warning: "⚠️ Never pay an agent or middleman to \"get\" a scheme. Applying is free, or costs only a small fixed fee at a CSC centre.",
             warningSpoken: "Remember, never pay any agent or middleman.",
@@ -120,14 +121,14 @@
             go: "🔍 योजना शोधा", listen: "🔊 पुन्हा ऐका", restart: "↺ पुन्हा सुरू करा",
             autoread: "🔊 आपोआप ऐकवा", slow: "🐢 हळू बोला", help: "❓ मदत",
             state: "राज्य: ", samples: "किंवा उदाहरण दाबा:",
-            understood: "आम्ही समजलो:", ai: "✨ AI ने समजले", found: n => `योजना ज्यांच्या अटी तुम्ही पूर्ण करता असे दिसते`, confirm: "अंतिम निर्णय सरकारी विभाग घेतो. अर्ज करण्यापूर्वी अधिकृत संकेतस्थळावर अटी नक्की तपासा.", opens: "अधिकृत संकेतस्थळ उघडेल:", checked: "माहिती तपासली:", terms: "ℹ️ या शब्दांचा अर्थ",
+            understood: "आम्ही समजलो:", ai: "✨ AI ने समजले", found: n => `योजना ज्यांच्या अटी तुम्ही पूर्ण करता असे दिसते`, confirm: "रक्कम, तारखा आणि नियम बदलत असतात, आणि अंतिम निर्णय सरकारी विभाग घेतो. अर्ज करण्यापूर्वी अधिकृत संकेतस्थळावर किंवा कार्यालयात नक्की खात्री करा.", getAt: "कुठे मिळेल:", otherState: "सध्या या ॲपमध्ये राज्याच्या स्वतःच्या योजना फक्त महाराष्ट्राच्या आहेत. तुम्हाला संपूर्ण भारताच्या योजना दिसत आहेत. तुमच्या राज्याच्या योजनांसाठी खाली myScheme पहा.", print: "🖨️ प्रिंट करा / PDF सेव्ह करा",  opens: "अधिकृत संकेतस्थळ उघडेल:", checked: "माहिती तपासली:", terms: "ℹ️ या शब्दांचा अर्थ",
             why: "का:", docs: "कागदपत्रे:", apply: "अर्ज करा →", hear: "ऐका",
             questions: "या प्रश्नांची उत्तरे द्या:", yes: "✓ हो", no: "✗ नाही",
             tell: "आणखी योजनांसाठी सांगा:", maybe: "कदाचित या देखील:",
             say: n => `तुम्हाला ${n} योजना मिळू शकतात.`, more: n => `आणि आणखी ${n} योजना.`,
             askFirst: "एक प्रश्न:", none: "अजून कोणतीही योजना मिळाली नाही. तुमच्याबद्दल थोडे अधिक सांगा.",
             helpText: "नमस्कार. मोठे नारंगी माइक बटण दाबा आणि तुमच्याबद्दल सांगा. जसे तुमचे वय, तुम्ही काय काम करता, आणि घरचे उत्पन्न. तुम्हाला कोणत्या सरकारी योजना मिळू शकतात ते आम्ही सांगू.",
-            nomic: "या ब्राउझरमध्ये माइक चालत नाही. कृपया Chrome वापरा किंवा लिहा.", criteria: "कोण अर्ज करू शकतो", infoNote: "हे फक्त माहितीचे संकेतस्थळ आहे. अर्ज वर दिलेल्या ठिकाणी करा.", countdown: n => `⏳ ${n} सेकंदांत शोधू. लिहिलेले चुकीचे असल्यास दुरुस्त करा.`, searchNow: "🔍 आता शोधा", fixNow: "✏️ दुरुस्त करा", allowTip: "फोन माइकची परवानगी मागेल तेव्हा \"Allow / परवानगी द्या\" दाबा.", micBlocked: "माइकची परवानगी बंद आहे. पत्त्याच्या पट्टीतील 🔒 किंवा ⓘ दाबा → Permissions / परवानगी → Microphone → Allow, मग माइक पुन्हा दाबा. किंवा खाली लिहा.", noSpeech: "काही ऐकू आले नाही. माइक दाबून थोडे जवळून बोला, किंवा खाली लिहा.", noMicFound: "या फोनमध्ये माइक सापडला नाही. कृपया खाली लिहा.", voiceNet: "बोलून शोधण्यासाठी इंटरनेट लागते. खाली लिहून शोधा.", fixText: "✏️ चुकीचे लिहिले गेले? इथे दुरुस्त करून पुन्हा \"शोधा\" दाबा. नाव किंवा आधार लिहू नका.",
+            noVoice: "⚠️ या ब्राउझरमध्ये बोलून शोध चालत नाही. खाली लिहून किंवा फॉर्मने शोधा. बोलायचे असल्यास Chrome उघडा.", nomic: "या ब्राउझरमध्ये माइक चालत नाही. कृपया Chrome वापरा किंवा लिहा.", criteria: "कोण अर्ज करू शकतो", infoNote: "हे फक्त माहितीचे संकेतस्थळ आहे. अर्ज वर दिलेल्या ठिकाणी करा.", countdown: n => `⏳ ${n} सेकंदांत शोधू. लिहिलेले चुकीचे असल्यास दुरुस्त करा.`, searchNow: "🔍 आता शोधा", fixNow: "✏️ दुरुस्त करा", allowTip: "फोन माइकची परवानगी मागेल तेव्हा \"Allow / परवानगी द्या\" दाबा.", micBlocked: "माइकची परवानगी बंद आहे. पत्त्याच्या पट्टीतील 🔒 किंवा ⓘ दाबा → Permissions / परवानगी → Microphone → Allow, मग माइक पुन्हा दाबा. किंवा खाली लिहा.", noSpeech: "काही ऐकू आले नाही. माइक दाबून थोडे जवळून बोला, किंवा खाली लिहा.", noMicFound: "या फोनमध्ये माइक सापडला नाही. कृपया खाली लिहा.", voiceNet: "बोलून शोधण्यासाठी इंटरनेट लागते. खाली लिहून शोधा.", fixText: "✏️ चुकीचे लिहिले गेले? इथे दुरुस्त करून पुन्हा \"शोधा\" दाबा. नाव किंवा आधार लिहू नका.",
             empty: "आधी काहीतरी बोला किंवा लिहा.", failed: "काहीतरी चुकले. पुन्हा प्रयत्न करा.",
             warning: "⚠️ योजना मिळवून देण्याच्या नावाखाली कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका. अर्ज मोफत आहे, किंवा CSC केंद्रावर अगदी कमी ठरलेले शुल्क लागते.",
             warningSpoken: "लक्षात ठेवा, कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका.",
@@ -139,13 +140,13 @@
             send: "पाठवा", thanks: "धन्यवाद! तुमच्या मतामुळे आम्ही हे अधिक चांगले करू.", },
     };
     const SAMPLES = {
-      hi: ["मैं 45 साल का किसान हूं, महीने की कमाई 8 हजार है और राशन कार्ड है",
+      hi: ["मैं 45 साल का किसान हूं, 2 एकड़ ज़मीन है, महीने की कमाई 8 हजार है और राशन कार्ड है",
            "mere pati nahi rahe, main 58 saal ki hoon aur ghar mein bahut garibi hai",
            "main sabzi ka thela lagata hoon, 35 saal ka hoon"],
       en: ["I am a 20 year old OBC college student, family income 1.5 lakh per year",
            "I am a 30 year old woman street vendor, I earn 9000 a month",
            "I am 72 years old and I have a ration card"],
-      mr: ["मी 50 वर्षांचा शेतकरी आहे, महिन्याला 8 हजार उत्पन्न आहे",
+      mr: ["मी 50 वर्षांचा शेतकरी आहे, 3 एकर जमीन आहे, महिन्याला 8 हजार उत्पन्न आहे",
            "मी 32 वर्षांची महिला आहे, माझ्याकडे रेशन कार्ड आहे आणि मला 3 वर्षांची मुलगी आहे",
            "मी 25 वर्षांचा फेरीवाला आहे, रोज भाजी विकतो"],
     };
@@ -196,6 +197,11 @@
     function applyLanguage() {
       const t = T[lang];
       $("micnote").textContent = t.mic;
+      // Firefox and some iPhone browsers can't turn speech into text: say so before anyone taps the mic
+      const canHear = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+      $("novoice").hidden = canHear;
+      $("novoice").textContent = t.noVoice;
+      document.querySelector(".mic-card").classList.toggle("no-voice", !canHear);
       $("fixtext").textContent = t.fixText;
       $("typelabel").textContent = t.typeHere;
       $("say").placeholder = t.placeholder;
@@ -307,6 +313,7 @@
                  <div class="txt">${r.eligible.length ? t.found(r.eligible.length) : esc(t.none)}</div>
                </div>`;
       if (r.eligible.length) html += `<p class="confirm-note">ℹ️ ${esc(t.confirm)}</p>`;
+      if (r.other_state) html += `<p class="other-state">📍 ${esc(t.otherState)}</p>`;
 
       // Category filter chips, e.g. "🌾 खेती-किसानी (5)"
       const cats = {};
@@ -327,7 +334,7 @@
             <li><label title="${esc(d.schemes.join(", "))}">
               <input type="checkbox" data-doc="${esc(d.key)}" ${have.includes(d.key) ? "checked" : ""}>
               <span class="doc-icon">${d.icon}</span>
-              <span class="doc-name">${esc(d.name)}<small>${t.forN(d.count)}</small></span>
+              <span class="doc-name">${esc(d.name)}<small>${t.forN(d.count)}</small>${d.how ? `<small class="doc-how">📍 ${t.getAt} ${esc(d.how)}</small>` : ""}</span>
             </label></li>`).join("")}
           </ul>
         </div>`;
@@ -343,7 +350,8 @@
         </div>`;
       }
       if (r.maybe.length) html += `<p class="maybe-list">🤔 <b>${t.maybe}</b> ${r.maybe.map(s => esc(s.name)).join(", ")}</p>`;
-      if (r.eligible.length) html += `<button class="btn btn-green btn-block" id="share" style="margin:16px 0">${t.share}</button>`;
+      if (r.eligible.length) html += `<button class="btn btn-green btn-block no-print" id="share" style="margin:16px 0">${t.share}</button>
+        <button class="btn btn-ghost btn-block no-print print-btn" onclick="window.print()">${t.print}</button>`;
       html += `
         <div class="panel more-box">
           <div class="more-icon">🔎</div>

@@ -19,6 +19,8 @@ SCHEME_COLUMNS = [
     "needs_pregnant", "needs_girl_child", "needs_widow", "needs_disability",
     "no_taxpayers",
     "caste_groups",   # e.g. "SC" or "SC,ST" when a scheme is only for some caste groups
+    "land_rule",      # "own" or "small" (up to 2 hectares) for farmland schemes
+    "min_disability_percent",   # e.g. 80 for the central disability pension
     "last_checked",   # date the scheme was last checked against official sources, e.g. "2026-12-18"
 ]
 
@@ -139,13 +141,14 @@ def upgrade_database():
                 conn.execute(f"UPDATE schemes SET {new_column} = ? WHERE name_en = ?",
                              (scheme.get(new_column), scheme["name_en"]))
 
-    # Caste groups (new column): fill it from the scheme data for schemes we already have
-    if "caste_groups" not in columns:
-        conn.execute("ALTER TABLE schemes ADD COLUMN caste_groups TEXT")
-        for scheme in SCHEMES:
-            if scheme.get("caste_groups"):
-                conn.execute("UPDATE schemes SET caste_groups = ? WHERE name_en = ?",
-                             (scheme["caste_groups"], scheme["name_en"]))
+    # Newer rule columns: add them, then fill them from the scheme data for schemes we already have
+    for new_column, kind in [("caste_groups", "TEXT"), ("land_rule", "TEXT"), ("min_disability_percent", "INTEGER")]:
+        if new_column not in columns:
+            conn.execute(f"ALTER TABLE schemes ADD COLUMN {new_column} {kind}")
+            for scheme in SCHEMES:
+                if scheme.get(new_column) is not None:
+                    conn.execute(f"UPDATE schemes SET {new_column} = ? WHERE name_en = ?",
+                                 (scheme[new_column], scheme["name_en"]))
 
     # The date each scheme was last checked; schemes added before this column get the batch date
     if "last_checked" not in columns:

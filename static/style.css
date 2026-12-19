@@ -386,3 +386,32 @@ details.more summary { cursor: pointer; font-weight: 700; color: #000080; paddin
   html[lang="mr"] .privacy-table td::before { content: attr(data-label-mr); }
   .privacy-table td:first-child { font-weight: 700; }
 }
+
+/* Browser can't do voice: say so clearly and fade the mic */
+.novoice { background: #fff4e5; border: 2px solid #f0a020; color: #5a3a00; border-radius: 14px; padding: 10px 14px; font-weight: 700; margin: 12px 0 0; }
+.mic-card.no-voice .mic { opacity: .45; }
+
+/* Daily-wage helper under the income question */
+.wage-help { background: #f7f9ff; border-radius: 12px; padding: 6px 12px; margin: 8px 0; }
+.wage-help summary { cursor: pointer; font-weight: 700; color: #000080; min-height: 36px; padding-top: 6px; }
+.wage-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.wage-row label { flex: 1 1 140px; font-size: 15px; }
+.wage-row input { width: 100%; }
+.wage-help .btn { min-height: 46px; font-size: 17px; margin: 6px 0; }
+
+/* Results extras */
+.other-state { background: #eef3ff; border-left: 5px solid #000080; border-radius: 10px; padding: 10px 14px; font-weight: 600; margin: 10px 0; }
+.doc-how { display: block; font-size: 13px; color: #355; margin-top: 2px; }
+.print-btn { margin: 8px 0 14px; }
+
+/* Printing / saving results as PDF: only the results, no menus or buttons */
+@media print {
+  header, footer, .netbar, .no-print, .mic-card, .alt-ways, .voice-privacy, form, .form-steps, .pills, .examples,
+  .scheme-actions .btn, .filters, #feedback, .rating, .map-buttons { display: none !important; }
+  body { background: #fff !important; }
+  .panel, .scheme { box-shadow: none !important; break-inside: avoid; border: 1px solid #ccc; }
+  details.terms, details.more { display: block; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; color: #333; }
+}
+
+.not-official { background: #f1f8f1; border: 1px dashed #2e7d32; border-radius: 14px; padding: 10px 14px; font-size: 15px; margin: 12px 0; }

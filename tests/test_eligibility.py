@@ -13,7 +13,7 @@ def maybe_names(person):
 
 
 def test_farmer_gets_farmer_schemes():
-    found = names({"age": 45, "gender": "m", "occupation": "farmer", "state": "MH", "taxpayer": False})
+    found = names({"age": 45, "gender": "m", "occupation": "farmer", "state": "MH", "taxpayer": False, "land": "small"})
     assert "PM-KISAN" in found
     assert "Kisan Credit Card" in found
     assert "Namo Shetkari Mahasanman Nidhi" in found
@@ -31,7 +31,7 @@ def test_age_limits():
 
 
 def test_maharashtra_schemes_only_in_maharashtra():
-    person = {"age": 45, "gender": "m", "occupation": "farmer", "taxpayer": False}
+    person = {"age": 45, "gender": "m", "occupation": "farmer", "taxpayer": False, "land": "small"}
     assert "Namo Shetkari Mahasanman Nidhi" in names({**person, "state": "MH"})
     assert "Namo Shetkari Mahasanman Nidhi" not in names({**person, "state": "OTHER"})
 
@@ -65,7 +65,7 @@ def test_new_kinds_of_work():
 
 
 def test_reasons_are_in_the_chosen_language():
-    eligible, _ = find_schemes({"age": 45, "occupation": "farmer", "state": "MH", "taxpayer": False}, "hi")
+    eligible, _ = find_schemes({"age": 45, "occupation": "farmer", "state": "MH", "taxpayer": False, "land": "small"}, "hi")
     kisan = next(item for item in eligible if item["scheme"]["name_en"] == "PM-KISAN")
     assert any("किसान" in reason for reason in kisan["reasons"])
 
@@ -100,3 +100,30 @@ def test_transgender_person_gets_general_schemes():
     found = names({"age": 30, "gender": "t", "state": "MH"})
     assert "Atal Pension Yojana" in found
     assert "Mahila Sanman Yojana (half-price ST bus)" not in found
+
+
+# ---------- Land and disability % (difficulties review) ----------
+FARMER = {"age": 45, "gender": "m", "occupation": "farmer", "state": "MH", "taxpayer": False}
+
+
+def test_landless_farmer_does_not_get_pm_kisan():
+    assert "PM-KISAN" not in names({**FARMER, "land": "none"})
+    assert "Kisan Credit Card" in names({**FARMER, "land": "none"})     # tenant farmers can get KCC
+
+
+def test_unknown_land_is_asked():
+    assert "PM-KISAN" in maybe_names(FARMER)
+
+
+def test_farmer_pension_only_up_to_2_hectares():
+    assert "PM Kisan Maandhan (farmer pension)" in names({**FARMER, "age": 30, "land": "small"})
+    assert "PM Kisan Maandhan (farmer pension)" not in names({**FARMER, "age": 30, "land": "big"})
+    assert "PM-KISAN" in names({**FARMER, "land": "big"})
+
+
+def test_disability_pension_needs_80_percent():
+    poor = {"age": 30, "state": "MH", "bpl": True, "disability": True, "monthly_income": 3000}
+    assert "Disability Pension (IGNDPS)" in names({**poor, "disability_level": "80"})
+    assert "Disability Pension (IGNDPS)" not in names({**poor, "disability_level": "40"})
+    assert "ADIP (free aids and appliances)" in names({**poor, "disability_level": "40"})
+    assert "Disability Pension (IGNDPS)" in maybe_names(poor)

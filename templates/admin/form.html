@@ -51,6 +51,13 @@
         <label class="check"><input type="checkbox" name="occupation" value="{{ occ }}" {% if occ in chosen %}checked{% endif %}> {{ occ }}</label>
       {% endfor %}
 
+      <label for="land_rule">Farmland</label>
+      <select id="land_rule" name="land_rule">
+        <option value="">No land rule</option>
+        <option value="own" {% if s.get('land_rule') == 'own' %}selected{% endif %}>Must own farmland</option>
+        <option value="small" {% if s.get('land_rule') == 'small' %}selected{% endif %}>Must own up to 2 hectares (5 acres)</option>
+      </select>
+
       <label>Only these caste groups (leave all unticked if any group can apply)</label>
       {% set groups = (s.get('caste_groups') or '').split(',') %}
       {% for g in ['SC', 'ST', 'OBC'] %}

@@ -86,7 +86,18 @@
           <label class="field" for="income">{{ t3('💰 पूरे परिवार की महीने की कमाई (₹)', '💰 Whole family\'s income per month (₹)', '💰 संपूर्ण कुटुंबाचे मासिक उत्पन्न (₹)') }}</label>
           <input type="number" id="income" name="monthly_income" min="0" inputmode="numeric"
                  value="{{ person.monthly_income if person and person.monthly_income is not none else '' }}">
-          <small class="why-ask">{{ t3('ℹ️ अंदाज़ा भी चलेगा। कई योजनाओं में कमाई की सीमा होती है।', 'ℹ️ A rough guess is fine. Many schemes have an income limit.', 'ℹ️ अंदाज पुरेसा आहे. अनेक योजनांना उत्पन्नाची मर्यादा असते.') }}</small>
+          <small class="why-ask">{{ t3('ℹ️ घर के सभी कमाने वालों की कमाई जोड़ें। अंदाज़ा भी चलेगा। कई योजनाओं में कमाई की सीमा होती है।', 'ℹ️ Add up what everyone in the home earns. A rough guess is fine. Many schemes have an income limit.', 'ℹ️ घरातील सर्व कमावणाऱ्यांचे उत्पन्न जोडा. अंदाज पुरेसा आहे. अनेक योजनांना उत्पन्नाची मर्यादा असते.') }}</small>
+          <details class="wage-help js-only">
+            <summary>{{ t3('🧮 रोज़ की दिहाड़ी मिलती है? यहां हिसाब लगाएं', '🧮 Paid daily? Work it out here', '🧮 रोजंदारी मिळते? इथे हिशोब करा') }}</summary>
+            <div class="wage-row">
+              <label>{{ t3('एक दिन की कमाई ₹', 'Pay per day ₹', 'एका दिवसाचे उत्पन्न ₹') }}
+                <input type="number" id="wage" min="0" inputmode="numeric"></label>
+              <label>{{ t3('महीने में कितने दिन काम', 'Days of work in a month', 'महिन्यात किती दिवस काम') }}
+                <input type="number" id="wagedays" min="0" max="31" inputmode="numeric" value="20"></label>
+            </div>
+            <small class="why-ask">{{ t3('काम कुछ ही महीने मिलता है? साल भर की कमाई को 12 से भाग दें।', 'Work only in some months? Divide the whole year\'s earnings by 12.', 'काम काही महिनेच मिळते? वर्षभराच्या उत्पन्नाला 12 ने भागा.') }}</small>
+            <button type="button" class="btn btn-ghost" id="wageadd">{{ t3('➕ कमाई में जोड़ें', '➕ Add to income', '➕ उत्पन्नात जोडा') }}</button>
+          </details>
 
           <div class="step-nav js-only">
             <button type="button" class="btn btn-ghost" data-go="1">{{ t3('← पीछे', '← Back', '← मागे') }}</button>
@@ -146,6 +157,7 @@
             <div class="txt">{{ t.found }}</div>
           </div>
           <p class="confirm-note">ℹ️ {{ t.confirm }}</p>
+          <button type="button" class="btn btn-ghost no-print print-btn" onclick="window.print()">{{ t.print }}</button>
         {% else %}
           <div class="panel no-results" id="results">
             <h2>🤔 {{ t.none_title }}</h2>
@@ -154,6 +166,7 @@
           </div>
         {% endif %}
 
+        {% if other_state %}<p class="other-state">📍 {{ t.other_state }}</p>{% endif %}
         <div class="card-grid">
         {% for item in eligible %}
           {% set s = item.scheme %}
@@ -175,6 +188,7 @@
                 </details>
               {% endif %}
               <div class="scheme-actions">
+                <button type="button" class="btn btn-ghost hear no-print" data-say="{{ s['name_' ~ lang] }}. {{ s['benefit_' ~ lang] }}. {{ link_text.criteria[lang] }}: {{ key_criteria(s, lang)|join(', ') }}. {{ t.docs }} {{ s['documents_' ~ lang] }}">🔊 {{ t.listen }}</button>
                 {% set kind = link_kind(s.apply_link) %}
                 <a class="btn {{ 'btn-primary' if kind == 'apply' else 'btn-ghost' }}" href="{{ s.apply_link }}" target="_blank" rel="noopener">{{ link_text[kind][lang] }}</a>
                 <p class="source-note">{% if kind == 'info' and s.apply_where %}🏢 {{ link_text.apply_at[lang] }}:
@@ -206,7 +220,8 @@
               <li><label title="{{ d.schemes|join(', ') }}">
                 <input type="checkbox" data-doc="{{ d.key }}">
                 <span class="doc-icon">{{ d.icon }}</span>
-                <span class="doc-name">{{ d.name }}<small>{{ t.for1 if d.count == 1 else t.forN.format(d.count) }}</small></span>
+                <span class="doc-name">{{ d.name }}<small>{{ t.for1 if d.count == 1 else t.forN.format(d.count) }}</small>
+                  {% if d.how %}<small class="doc-how">📍 {{ t.get_at }} {{ d.how }}</small>{% endif %}</span>
               </label></li>
             {% endfor %}
             </ul>
@@ -259,6 +274,8 @@
         woman_under_50: gender !== "m" && (isNaN(age) || (age >= 15 && age < 50)),
         adult: isNaN(age) || age >= 18,
         income_unknown_or_high: isNaN(income) || income > 30000,
+        farmer: ["farmer", "livestock"].includes(value("occupation")),
+        disabled: value("disability") === "yes",
       };
       form.querySelectorAll(".qrow").forEach(row => {
         const show = RULES[row.dataset.show] !== false;
@@ -309,6 +326,32 @@
       const go = e.target.closest("[data-go]");
       if (go) { e.preventDefault(); form.classList.remove("all"); showStep(Number(go.dataset.go)); }
     });
+    // Daily-wage helper: pay per day × days worked, added to the family income
+    document.getElementById("wageadd").addEventListener("click", () => {
+      const wage = parseInt(document.getElementById("wage").value, 10);
+      const days = parseInt(document.getElementById("wagedays").value, 10);
+      if (isNaN(wage) || isNaN(days)) return;
+      const box = document.getElementById("income");
+      box.value = (parseInt(box.value, 10) || 0) + wage * Math.min(days, 31);
+      document.getElementById("wage").value = "";
+      updateConditions();
+      box.focus();
+    });
+
+    // ---------- 🔊 Read a scheme card aloud (for people who find reading hard) ----------
+    const VOICE_LANG = { hi: "hi-IN", en: "en-IN", mr: "mr-IN" };
+    document.addEventListener("click", e => {
+      const button = e.target.closest(".hear[data-say]");
+      if (!button || !window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(button.dataset.say);
+      speech.lang = VOICE_LANG["{{ lang }}"] || "hi-IN";
+      const voice = speechSynthesis.getVoices().find(v => v.lang === speech.lang);
+      if (voice) speech.voice = voice;
+      speech.rate = 0.9;
+      speechSynthesis.speak(speech);
+    });
+
     form.addEventListener("change", updateConditions);
     form.addEventListener("input", updateConditions);
     form.addEventListener("submit", () => { document.getElementById("formlang").value = SiteLang.get(); });

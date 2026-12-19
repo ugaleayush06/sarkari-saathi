@@ -11,7 +11,7 @@ DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789"
 
 AGE_UNITS = r"(साल|वर्ष|बरस|saal|sal|varsh|years?|yrs?)"
 CHILD_WORDS = r"(बेटी|बेटा|बच्ची|मुलगी|मुलगा|daughter|son|beti|beta)"
-LAND_UNITS = r"(एकड़|एकर|बीघा|हेक्टेयर|हेक्टर|acres?|bigha|hectares?)"
+LAND_UNITS = r"(एकड़|एकड|एकर|बीघा|हेक्टेयर|हेक्टर|गुंठे|गुंठा|acres?|bigha|hectares?|guntha)"
 
 OCCUPATION_WORDS = [  # checked in this order: more specific kinds of work come first
     ("unemployed", ["बेरोज़गार", "बेरोजगार", "नौकरी नहीं", "काम नहीं मिल", "नोकरी नाही", "काम नाही", "बेकार",
@@ -72,7 +72,7 @@ def find_age(s):
             continue
         return int(m.group(1))
     m = (re.search(r"(उम्र|उमर|वय|age|umar|umr)\D{0,12}(\d{1,3})", s)
-         or re.search(r"\bi am (\d{1,3})\b", s) or re.search(r"\bi'm (\d{1,3})\b", s))
+         or re.search(r"\bi am (\d{1,3})\b(?!\s*(?:%|percent))", s) or re.search(r"\bi'm (\d{1,3})\b(?!\s*(?:%|percent))", s))
     return int(m.groups()[-1]) if m else None
 
 
@@ -151,6 +151,30 @@ def find_caste(s):
     return None
 
 
+# Farmland: "2 एकड़ ज़मीन" -> "small" (up to 2 hectares), "ज़मीन नहीं" -> "none"
+NO_LAND = r"ज़मीन नहीं|जमीन नहीं|जमीन नाही|भूमिहीन|no land|landless|बटाई|वाटा|किराए की ज़मीन|भाड्याची जमीन|sharecrop"
+LAND_SIZES = [(r"हेक्टेयर|हेक्टर|hectare|ha\b", 1.0), (r"एकड़|एकड|एकर|acre", 0.405), (r"गुंठे|गुंठा|guntha", 0.0101)]
+
+
+def find_land(s):
+    if re.search(NO_LAND, s):
+        return "none"
+    for unit, hectares in LAND_SIZES:
+        match = re.search(r"(\d+(?:\.\d+)?)\s*(?:" + unit + ")", s)
+        if match:
+            return "small" if float(match.group(1)) * hectares <= 2 else "big"
+    return None
+
+
+# Disability %: "80% दिव्यांग", "75 प्रतिशत", "60 टक्के अपंग"
+def find_disability_level(s):
+    match = re.search(r"(\d{2,3})\s*(?:%|प्रतिशत|टक्के|percent)", s)
+    if not match or not re.search(r"दिव्यांग|विकलांग|अपंग|disab|handicap|divyang|udid", s):
+        return None
+    percent = int(match.group(1))
+    return "80" if percent >= 80 else ("40" if percent >= 40 else "low")
+
+
 def understand(text):
     """Return a dictionary with only the details found in the text."""
     s = text.translate(DEVANAGARI_DIGITS).lower()
@@ -187,6 +211,14 @@ def understand(text):
     if caste:
         person["caste"] = caste
         person["reserved_category"] = True
+
+    land = find_land(s)
+    if land:
+        person["land"] = land
+    level = find_disability_level(s)
+    if level:
+        person["disability_level"] = level
+        person["disability"] = True
 
     girl = find_girl_child(s)
     if girl is not None:

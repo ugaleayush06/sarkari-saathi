@@ -85,7 +85,8 @@ def schemes():
 @app.route("/check", methods=["GET", "POST"])
 def check():
     # The page's language: sent with the form (hidden field), or ?lang= in the address
-    lang = request.values.get("lang")
+    # The language sent with the form wins over ?lang= in the address (otherwise the page could keep reloading)
+    lang = request.form.get("lang") or request.args.get("lang")
     lang = lang if lang in LANGUAGES else "hi"
 
     # GET = the person just opened the page: show the empty form
@@ -121,7 +122,8 @@ def check():
                            eligible=eligible, maybe=maybe, missing_text=MISSING_TEXT,
                            categories=CATEGORIES, t=FORM_TEXT[lang],
                            docs=checklist(schemes_found, lang),
-                           places=centres(schemes_found, where_labels(lang), person.get("state")))
+                           places=centres(schemes_found, where_labels(lang), person.get("state")),
+                           other_state=bool(person.get("state")) and person.get("state") != "MH")
 
 
 LANGUAGES = ("hi", "en", "mr")
@@ -190,6 +192,7 @@ def api_find():
         maybe=[{"name": item["scheme"][f"name_{lang}"]} for item in maybe],
         checklist=checklist([item["scheme"] for item in eligible], lang),
         centres=centres([item["scheme"] for item in eligible], where_labels(lang), person.get("state")),
+        other_state=bool(person.get("state")) and person.get("state") != "MH",
         questions=questions,
         still_need=still_need,
     )

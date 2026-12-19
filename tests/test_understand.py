@@ -93,3 +93,16 @@ def test_caste_groups_are_understood():
 def test_st_bus_is_not_a_caste():
     person = understand("मैं एसटी बस से जाता हूं, 70 साल")
     assert "caste" not in person and "reserved_category" not in person
+
+
+def test_land_is_understood():
+    assert understand("मैं किसान हूं, 2 एकड़ ज़मीन है")["land"] == "small"
+    assert understand("मी शेतकरी आहे, 10 हेक्टर जमीन")["land"] == "big"
+    assert understand("मैं बटाई पर खेती करता हूं")["land"] == "none"
+    assert understand("मेरी 3 एकड जमीन है और कमाई 8000")["monthly_income"] == 8000
+
+
+def test_disability_percent_is_understood():
+    assert understand("मैं 80% दिव्यांग हूं")["disability_level"] == "80"
+    person = understand("I am 50 percent disabled")
+    assert person["disability_level"] == "40" and "age" not in person

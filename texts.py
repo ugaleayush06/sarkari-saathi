@@ -33,6 +33,8 @@ REASON_TEXT = {
                           "mr": "तुमच्याकडे गरीब कुटुंबाचे रेशन कार्ड (BPL / AAY / PHH) आहे"},
     "no_pucca_house":    {"en": "you don't have a pucca house", "hi": "आपके पास पक्का घर नहीं है", "mr": "तुमच्याकडे पक्के घर नाही"},
     "reserved_category": {"en": "you belong to SC / ST / OBC", "hi": "आप SC / ST / OBC वर्ग से हैं", "mr": "तुम्ही SC / ST / OBC प्रवर्गातील आहात"},
+    "land":              {"en": "your family owns farmland", "hi": "परिवार के नाम खेती की ज़मीन है", "mr": "कुटुंबाच्या नावावर शेतजमीन आहे"},
+    "disability_level":  {"en": "your disability certificate shows {}% or more", "hi": "दिव्यांग प्रमाण पत्र पर {}% या ज़्यादा है", "mr": "दिव्यांग प्रमाणपत्रावर {}% किंवा जास्त आहे"},
     "caste":             {"en": "you belong to the {} group", "hi": "आप {} वर्ग से हैं", "mr": "तुम्ही {} प्रवर्गातील आहात"},
     "pregnant":          {"en": "you are pregnant", "hi": "आप गर्भवती हैं", "mr": "तुम्ही गर्भवती आहात"},
     "girl_child":        {"en": "you have a daughter under 10", "hi": "आपकी 10 साल से छोटी बेटी है", "mr": "तुम्हाला 10 वर्षांखालील मुलगी आहे"},
@@ -58,6 +60,11 @@ QUESTION_TEXT = {
     "disability":        {"en": "Do you have a disability?", "hi": "क्या आप दिव्यांग हैं?", "mr": "तुम्ही दिव्यांग आहात का?"},
     "taxpayer":          {"en": "Do you pay income tax?", "hi": "क्या आप इनकम टैक्स भरते हैं?", "mr": "तुम्ही आयकर भरता का?"},
     "caste":             {"en": "whether you are SC, ST or OBC", "hi": "आप SC, ST या OBC में से किस वर्ग से हैं", "mr": "तुम्ही SC, ST की OBC प्रवर्गातील आहात"},
+    "land":              {"en": "how much farmland is in your family's name (e.g. \"2 acres\" or \"no land\")",
+                          "hi": "परिवार के नाम कितनी खेती की ज़मीन है (जैसे \"2 एकड़\" या \"ज़मीन नहीं\")",
+                          "mr": "कुटुंबाच्या नावावर किती शेतजमीन आहे (उदा. \"2 एकर\" किंवा \"जमीन नाही\")"},
+    "disability_level":  {"en": "the disability % on your certificate", "hi": "दिव्यांग प्रमाण पत्र पर कितने प्रतिशत लिखा है",
+                          "mr": "दिव्यांग प्रमाणपत्रावर किती टक्के लिहिले आहे"},
 }
 
 # Details that are answered with yes / no buttons
@@ -165,7 +172,7 @@ def category_info(code, lang):
 
 # ---------- The form page (/check) ----------
 # Each yes/no question: the question, why we ask it, and when to show it.
-#   show: "always" | "woman_under_50" | "woman" | "adult" | "income_unknown_or_high"
+#   show: "always" | "woman_under_50" | "woman" | "adult" | "income_unknown_or_high" | "farmer" | "disabled"
 # A question that is hidden is simply left as "don't know".
 FORM_QUESTIONS = [
     {"key": "bpl", "show": "always",
@@ -176,9 +183,12 @@ FORM_QUESTIONS = [
              "en": "These are cards for poor families; the type is printed on the card. Card colours differ from state to state.",
              "mr": "ही गरीब कुटुंबांची कार्डे आहेत; कार्डवर प्रकार छापलेला असतो. रंग प्रत्येक राज्यात वेगळा असतो."}},
     {"key": "no_pucca_house", "show": "always",
-     "q": {"hi": "क्या आपके परिवार के पास पक्का घर नहीं है?", "en": "Does your family have no pucca (brick/concrete) house?",
-           "mr": "तुमच्या कुटुंबाकडे पक्के घर नाही का?"},
-     "why": {"hi": "घर बनाने की योजनाओं के लिए।", "en": "For house-building schemes.", "mr": "घर बांधण्याच्या योजनांसाठी."}},
+     "q": {"hi": "क्या आप कच्चे घर (मिट्टी/झोपड़ी) में रहते हैं, या आपका अपना कोई घर नहीं है?",
+           "en": "Do you live in a kutcha (mud or hut) house, or have no house of your own?",
+           "mr": "तुम्ही कच्च्या घरात (माती/झोपडी) राहता, किंवा तुमचे स्वतःचे घर नाही का?"},
+     "why": {"hi": "\"हां\" = आपके परिवार का पक्का (ईंट/सीमेंट) घर नहीं है। घर बनाने की योजनाओं के लिए।",
+             "en": "\"Yes\" = your family has no pucca (brick/cement) house. For house-building schemes.",
+             "mr": "\"हो\" = तुमच्या कुटुंबाचे पक्के (वीट/सिमेंट) घर नाही. घर बांधण्याच्या योजनांसाठी."}},
     {"key": "caste", "show": "always", "type": "choice",
      "options": [("SC", "SC (अनुसूचित जाति)", "SC (Scheduled Caste)", "SC (अनुसूचित जाती)"),
                  ("ST", "ST (अनुसूचित जनजाति)", "ST (Scheduled Tribe)", "ST (अनुसूचित जमाती)"),
@@ -205,11 +215,29 @@ FORM_QUESTIONS = [
      "q": {"hi": "क्या आप दिव्यांग हैं?", "en": "Do you have a disability?", "mr": "तुम्ही दिव्यांग आहात का?"},
      "why": {"hi": "दिव्यांग पेंशन, उपकरण और कार्ड के लिए।", "en": "For disability pensions, aids and cards.",
              "mr": "दिव्यांग पेन्शन, उपकरणे व कार्डसाठी."}},
+    {"key": "disability_level", "show": "disabled", "type": "choice",
+     "options": [("80", "80% या ज़्यादा", "80% or more", "80% किंवा जास्त"),
+                 ("40", "40% से 79%", "40% to 79%", "40% ते 79%"),
+                 ("low", "40% से कम / प्रमाण पत्र नहीं", "Below 40% / no certificate", "40% पेक्षा कमी / प्रमाणपत्र नाही")],
+     "q": {"hi": "दिव्यांग प्रमाण पत्र (UDID) पर कितने प्रतिशत लिखा है?", "en": "What % is written on your disability certificate (UDID)?",
+           "mr": "दिव्यांग प्रमाणपत्रावर (UDID) किती टक्के लिहिले आहे?"},
+     "why": {"hi": "दिव्यांग पेंशन के लिए 80% और उपकरणों के लिए 40% चाहिए। प्रमाण पत्र नहीं है तो UDID कार्ड बनवाएं।",
+             "en": "The disability pension needs 80% and free aids need 40%. No certificate yet? Apply for a UDID card.",
+             "mr": "दिव्यांग पेन्शनसाठी 80% आणि उपकरणांसाठी 40% लागते. प्रमाणपत्र नसल्यास UDID कार्ड काढा."}},
     {"key": "taxpayer", "show": "income_unknown_or_high",
      "q": {"hi": "क्या आप इनकम टैक्स भरते हैं?", "en": "Do you pay income tax?", "mr": "तुम्ही आयकर भरता का?"},
-     "why": {"hi": "कुछ योजनाएं (जैसे PM-KISAN) टैक्स भरने वालों के लिए नहीं हैं।",
-             "en": "Some schemes (like PM-KISAN) are not for income tax payers.",
-             "mr": "काही योजना (उदा. PM-KISAN) आयकर भरणाऱ्यांसाठी नाहीत."}},
+     "why": {"hi": "कुछ योजनाएं (जैसे PM-KISAN) टैक्स भरने वालों के लिए नहीं हैं। महीने में लगभग ₹1 लाख से कम कमाने वाले ज़्यादातर परिवार टैक्स नहीं भरते। पक्का न हो तो \"पता नहीं\" चुनें।",
+             "en": "Some schemes (like PM-KISAN) are not for income tax payers. Most families earning less than about ₹1 lakh a month pay no income tax. If unsure, choose \"Don't know\".",
+             "mr": "काही योजना (उदा. PM-KISAN) आयकर भरणाऱ्यांसाठी नाहीत. महिन्याला सुमारे ₹1 लाखापेक्षा कमी कमावणारी बहुतेक कुटुंबे आयकर भरत नाहीत. खात्री नसल्यास \"माहीत नाही\" निवडा."}},
+    {"key": "land", "show": "farmer", "type": "choice",
+     "options": [("none", "ज़मीन नहीं (बटाई / किराए पर खेती)", "No land (sharecropping / rented)", "जमीन नाही (वाटा / भाड्याने शेती)"),
+                 ("small", "2 हेक्टेयर (5 एकड़) तक", "Up to 2 hectares (5 acres)", "2 हेक्टर (5 एकर) पर्यंत"),
+                 ("big", "2 हेक्टेयर (5 एकड़) से ज़्यादा", "More than 2 hectares (5 acres)", "2 हेक्टर (5 एकर) पेक्षा जास्त")],
+     "q": {"hi": "परिवार के नाम कितनी खेती की ज़मीन है?", "en": "How much farmland is in your family's name?",
+           "mr": "कुटुंबाच्या नावावर किती शेतजमीन आहे?"},
+     "why": {"hi": "PM-KISAN के लिए अपने नाम ज़मीन चाहिए, और किसान पेंशन के लिए 2 हेक्टेयर तक।",
+             "en": "PM-KISAN needs land in your name, and the farmer pension needs up to 2 hectares.",
+             "mr": "PM-KISAN साठी स्वतःच्या नावावर जमीन लागते, आणि शेतकरी पेन्शनसाठी 2 हेक्टरपर्यंत."}},
 ]
 
 # What to ask for when a scheme is "maybe"
@@ -230,7 +258,11 @@ FORM_TEXT = {
     "hi": {
         "warning": "योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें। आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।",
         "found": "योजनाएं जिनकी शर्तें आप पूरी करते दिखते हैं",
-        "confirm": "आख़िरी फ़ैसला सरकारी विभाग करता है। आवेदन से पहले सरकारी वेबसाइट पर शर्तें ज़रूर देखें।",
+        "confirm": "रकम, तारीख़ें और नियम बदलते रहते हैं, और आख़िरी फ़ैसला सरकारी विभाग करता है। आवेदन से पहले सरकारी वेबसाइट या दफ़्तर से ज़रूर पक्का करें।",
+        "get_at": "कहां मिलेगा:",
+        "other_state": "अभी इस ऐप में राज्य की अपनी योजनाएं सिर्फ़ महाराष्ट्र की हैं। आपको पूरे भारत की योजनाएं दिख रही हैं। अपने राज्य की योजनाओं के लिए नीचे myScheme देखें।",
+        "listen": "सुनें",
+        "print": "🖨️ प्रिंट करें / PDF सेव करें",
         "none_title": "आपके जवाबों से अभी कोई योजना पक्की नहीं हुई",
         "none_help": "\"पता नहीं\" वाले सवालों का जवाब दें, या अपने जवाब बदलकर फिर देखें। नीचे सरकार की पूरी सूची का लिंक भी है।",
         "edit": "✏️ जवाब बदलें",
@@ -245,7 +277,11 @@ FORM_TEXT = {
     "en": {
         "warning": "Never pay an agent or middleman to get a scheme. Applying is free, or a small fixed fee at a CSC centre.",
         "found": "schemes whose conditions you seem to meet",
-        "confirm": "The government department makes the final decision. Check the conditions on the official website before applying.",
+        "confirm": "Amounts, dates and rules change, and the government department makes the final decision. Always confirm on the official website or at the office before applying.",
+        "get_at": "Where to get it:",
+        "other_state": "So far, the only state-specific schemes in this app are Maharashtra's. You are seeing all-India schemes. For your own state's schemes, see myScheme below.",
+        "listen": "Listen",
+        "print": "🖨️ Print / save as PDF",
         "none_title": "No scheme matched your answers yet",
         "none_help": "Answer the \"Don't know\" questions, or change your answers and try again. The government's full list is linked below.",
         "edit": "✏️ Change answers",
@@ -260,7 +296,11 @@ FORM_TEXT = {
     "mr": {
         "warning": "योजना मिळवून देण्याच्या नावाखाली कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका. अर्ज मोफत आहे, किंवा CSC वर अल्प ठरलेले शुल्क लागते.",
         "found": "योजना ज्यांच्या अटी तुम्ही पूर्ण करता असे दिसते",
-        "confirm": "अंतिम निर्णय सरकारी विभाग घेतो. अर्ज करण्यापूर्वी अधिकृत संकेतस्थळावर अटी नक्की तपासा.",
+        "confirm": "रक्कम, तारखा आणि नियम बदलत असतात, आणि अंतिम निर्णय सरकारी विभाग घेतो. अर्ज करण्यापूर्वी अधिकृत संकेतस्थळावर किंवा कार्यालयात नक्की खात्री करा.",
+        "get_at": "कुठे मिळेल:",
+        "other_state": "सध्या या ॲपमध्ये राज्याच्या स्वतःच्या योजना फक्त महाराष्ट्राच्या आहेत. तुम्हाला संपूर्ण भारताच्या योजना दिसत आहेत. तुमच्या राज्याच्या योजनांसाठी खाली myScheme पहा.",
+        "listen": "ऐका",
+        "print": "🖨️ प्रिंट करा / PDF सेव्ह करा",
         "none_title": "तुमच्या उत्तरांवरून अजून कोणतीही योजना जुळली नाही",
         "none_help": "\"माहीत नाही\" असलेल्या प्रश्नांची उत्तरे द्या, किंवा उत्तरे बदलून पुन्हा पहा. खाली सरकारच्या पूर्ण यादीची लिंक आहे.",
         "edit": "✏️ उत्तरे बदला",
@@ -393,6 +433,9 @@ CRITERIA_TEXT = {
     "widow":     {"hi": "विधवा महिला", "en": "Widows", "mr": "विधवा महिला"},
     "disability": {"hi": "दिव्यांग व्यक्ति", "en": "People with a disability", "mr": "दिव्यांग व्यक्ती"},
     "no_taxpayers": {"hi": "इनकम टैक्स भरने वाले नहीं", "en": "Not for income-tax payers", "mr": "आयकर भरणाऱ्यांसाठी नाही"},
+    "land_own":  {"hi": "परिवार के नाम खेती की ज़मीन", "en": "Farmland in the family's name", "mr": "कुटुंबाच्या नावावर शेतजमीन"},
+    "land_small": {"hi": "खेती की ज़मीन 2 हेक्टेयर (5 एकड़) तक", "en": "Farmland up to 2 hectares (5 acres)", "mr": "शेतजमीन 2 हेक्टर (5 एकर) पर्यंत"},
+    "disability_pct": {"hi": "दिव्यांगता कम से कम {}%", "en": "Disability of at least {}%", "mr": "दिव्यांगता किमान {}%"},
     "anyone":    {"hi": "कोई भी भारतीय नागरिक", "en": "Any Indian citizen", "mr": "कोणताही भारतीय नागरिक"},
 }
 
@@ -421,6 +464,12 @@ def key_criteria(scheme, lang):
     for flag in ["bpl", "no_pucca_house", "pregnant", "girl_child", "widow", "disability"]:
         if s.get("needs_" + flag):
             out.append(CRITERIA_TEXT[flag][lang])
+    if s.get("land_rule") == "own":
+        out.append(CRITERIA_TEXT["land_own"][lang])
+    elif s.get("land_rule") == "small":
+        out.append(CRITERIA_TEXT["land_small"][lang])
+    if s.get("min_disability_percent"):
+        out.append(CRITERIA_TEXT["disability_pct"][lang].format(s["min_disability_percent"]))
     if s.get("caste_groups"):
         out.append(CRITERIA_TEXT["caste"][lang].format(s["caste_groups"].replace(",", " / ")))
     elif s.get("needs_reserved_category"):

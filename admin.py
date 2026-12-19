@@ -1,3 +1,4 @@
+import time
 from datetime import date
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, session, abort
@@ -17,6 +18,7 @@ TEXT_FIELDS = [
 NUMBER_FIELDS = [
     ("min_age", "Minimum age"), ("max_age", "Maximum age"),
     ("max_monthly_income", "Maximum family income per month (₹)"),
+    ("min_disability_percent", "Minimum disability % on the certificate"),
 ]
 YES_NO_FIELDS = [
     ("needs_bpl", "Needs BPL / ration card"),
@@ -49,9 +51,29 @@ def login_required(view):
     return wrapper
 
 
+# ---------- Stop password guessing: 5 wrong tries from one address = locked for 15 minutes ----------
+MAX_TRIES = 5
+LOCK_SECONDS = 15 * 60
+failed_logins = {}          # address -> list of times of wrong tries (kept in memory)
+
+
+def client_address():
+    # PythonAnywhere passes the visitor's real address in X-Real-IP
+    return request.headers.get("X-Real-IP") or request.remote_addr or "unknown"
+
+
+def recent_failures(address):
+    now = time.time()
+    tries = [t for t in failed_logins.get(address, []) if now - t < LOCK_SECONDS]
+    failed_logins[address] = tries
+    return tries
+
+
 @admin.route("/login", methods=["GET", "POST"])
 def login():
     error = None
+    if request.method == "POST" and len(recent_failures(client_address())) >= MAX_TRIES:
+        return render_template("admin/login.html", error="Too many wrong tries. Please wait 15 minutes."), 429
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
@@ -60,10 +82,12 @@ def login():
         conn.close()
         # We never store the password itself, only its hash, and compare hashes
         if row and check_password_hash(row["password_hash"], password):
+            failed_logins.pop(client_address(), None)
             session.clear()                 # start a fresh session after logging in
             session.permanent = True        # ends after 2 hours (see app.py)
             session["admin"] = username
             return redirect(url_for("admin.scheme_list"))
+        failed_logins.setdefault(client_address(), []).append(time.time())
         error = "Wrong username or password"
     return render_template("admin/login.html", error=error)
 
@@ -118,6 +142,7 @@ def read_scheme_form(form):
         values[column] = 1 if form.get(column) else 0   # a ticked checkbox is sent, an unticked one is not
     values["state"] = form.get("state") or None
     values["gender"] = form.get("gender") or None
+    values["land_rule"] = form.get("land_rule") if form.get("land_rule") in ("own", "small") else None
     values["category"] = form.get("category") if form.get("category") in CATEGORY_CODES else None
     chosen = form.getlist("occupation")                  # all ticked occupations
     values["occupation"] = ",".join(chosen) if chosen else None

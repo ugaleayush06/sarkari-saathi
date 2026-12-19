@@ -150,7 +150,7 @@ def test_old_searches_are_deleted_after_90_days(client):
 
 
 def test_results_show_site_and_checked_date(client):
-    reply = client.post("/api/find", json={"text": "मैं 45 साल का किसान हूं", "lang": "en", "state": "MH"}).get_json()
+    reply = client.post("/api/find", json={"text": "मैं 45 साल का किसान हूं, 2 एकड़ ज़मीन है", "lang": "en", "state": "MH"}).get_json()
     kisan = next(s for s in reply["eligible"] if s["name"] == "PM-KISAN")
     assert kisan["site"] == "pmkisan.gov.in"
     assert kisan["checked"] == "December 2026"
@@ -260,3 +260,59 @@ def test_admin_login_cookie_is_safe_and_expires(client):
     cookie = reply.headers.get("Set-Cookie", "")
     assert "HttpOnly" in cookie and "SameSite=Lax" in cookie and "Expires=" in cookie
     assert app.permanent_session_lifetime.total_seconds() == 2 * 60 * 60
+
+
+# ---------- Difficulties review ----------
+def test_voice_page_warns_when_browser_cannot_hear(client):
+    page = client.get("/speak").get_data(as_text=True)
+    assert 'id="novoice"' in page and "noVoice" in page
+
+
+def test_house_question_has_no_double_negative(client):
+    page = client.get("/check?lang=en").get_data(as_text=True)
+    assert "have no pucca" not in page
+    assert "kutcha" in page and "daily" in page.lower()
+
+
+def test_land_and_disability_questions(client):
+    page = client.get("/check?lang=en").get_data(as_text=True)
+    assert 'name="land" value="small"' in page and 'name="disability_level" value="80"' in page
+    reply = client.post("/check", data={"lang": "en", "age": "45", "gender": "m", "state": "MH",
+                                        "occupation": "farmer", "land": "none", "taxpayer": "no"}).get_data(as_text=True)
+    assert "<h3>PM-KISAN</h3>" not in reply and "<h3>Kisan Credit Card</h3>" in reply
+
+
+def test_other_state_users_are_told(client):
+    page = client.post("/check", data={"lang": "en", "age": "30", "state": "GJ"}).get_data(as_text=True)
+    assert "only state-specific schemes in this app are Maharashtra" in page
+    page = client.post("/check", data={"lang": "en", "age": "30", "state": "MH"}).get_data(as_text=True)
+    assert "only state-specific schemes in this app are Maharashtra" not in page
+    data = client.post("/api/find", json={"text": "I am 30, I live in Bihar", "lang": "en"}).get_json()
+    assert data["other_state"] is True
+
+
+def test_results_have_listen_print_and_where_to_get(client):
+    page = client.post("/check", data={"lang": "en", "age": "30", "state": "MH", "bpl": "yes"}).get_data(as_text=True)
+    assert "data-say=" in page and "window.print()" in page
+    assert "Where to get it:" in page and "Amounts, dates and rules change" in page
+
+
+def test_footer_has_no_admin_link_and_home_says_not_official(client):
+    page = client.get("/").get_data(as_text=True)
+    assert 'href="/admin"' not in page
+    assert "not a government website" in page
+
+
+def test_admin_login_locks_after_five_wrong_tries(client):
+    import admin
+    admin.failed_logins.clear()
+    for _ in range(5):
+        assert client.post("/admin/login", data={"username": "x", "password": "wrong"}).status_code == 200
+    assert client.post("/admin/login", data={"username": "x", "password": "wrong"}).status_code == 429
+    admin.failed_logins.clear()
+
+
+def test_form_language_wins_over_address(client):
+    # Opened as /check?lang=en, but the phone's language is Hindi: the answer must come back in Hindi
+    page = client.post("/check?lang=en", data={"lang": "hi", "age": "30", "state": "MH"}).get_data(as_text=True)
+    assert "योजनाएं जिनकी शर्तें" in page

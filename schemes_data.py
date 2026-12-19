@@ -6,6 +6,8 @@
 #   min_age, max_age       age limits in years
 #   gender                 "f" = women only
 #   caste_groups           e.g. "SC": only these caste groups (SC, ST, OBC)
+#   land_rule              "own" = must own farmland, "small" = must own up to 2 hectares (about 5 acres)
+#   min_disability_percent e.g. 80: the disability certificate must show at least this %
 #   occupation             one or more of: farmer, student, labour, artisan, business, vendor,
 #                          fisher, livestock, driver, gig, domestic, sanitation, salaried, artist, unemployed
 #                          (comma-separated, e.g. "labour,vendor")
@@ -33,6 +35,7 @@ SCHEMES = [
     # ---------------- Farmers ----------------
     {
         "name_en": "PM-KISAN", "name_hi": "पीएम किसान सम्मान निधि", "name_mr": "पीएम किसान सन्मान निधी",
+        "land_rule": "own",
         "benefit_en": "₹6,000 a year in three instalments, paid to your bank account",
         "benefit_hi": "₹6,000 हर साल, तीन किस्तों में सीधे बैंक खाते में",
         "benefit_mr": "दरवर्षी ₹6,000, तीन हप्त्यांमध्ये थेट बँक खात्यात",
@@ -247,6 +250,7 @@ SCHEMES = [
     },
     {
         "name_en": "Disability Pension (IGNDPS)", "name_hi": "दिव्यांग पेंशन (IGNDPS)", "name_mr": "दिव्यांग पेन्शन (IGNDPS)",
+        "min_disability_percent": 80,
         "benefit_en": "Monthly pension: ₹300 from the Centre (₹500 after age 80), plus the state's share",
         "benefit_hi": "हर महीने पेंशन: केंद्र से ₹300 (80 साल के बाद ₹500), साथ में राज्य का हिस्सा",
         "benefit_mr": "दरमहा पेन्शन: केंद्राकडून ₹300 (80 वर्षांनंतर ₹500), त्यासोबत राज्याचा हिस्सा",
@@ -425,6 +429,7 @@ SCHEMES = [
     },
     {
         "name_en": "Namo Shetkari Mahasanman Nidhi", "name_hi": "नमो शेतकरी महासन्मान निधि", "name_mr": "नमो शेतकरी महासन्मान निधी",
+        "land_rule": "own",
         "benefit_en": "An extra ₹6,000 a year for PM-KISAN farmers in Maharashtra",
         "benefit_hi": "महाराष्ट्र के PM-KISAN किसानों को हर साल ₹6,000 अतिरिक्त",
         "benefit_mr": "महाराष्ट्रातील PM-KISAN लाभार्थी शेतकऱ्यांना दरवर्षी अतिरिक्त ₹6,000",
@@ -468,6 +473,7 @@ SCHEMES = [
     # ---------------- Central: farmers ----------------
     {
         "name_en": "PM Kisan Maandhan (farmer pension)", "name_hi": "पीएम किसान मानधन (किसान पेंशन)", "name_mr": "पीएम किसान मानधन (शेतकरी पेन्शन)",
+        "land_rule": "small",
         "benefit_en": "₹3,000 a month pension after age 60. You pay ₹55–₹200 a month (depends on joining age); the government pays the same",
         "benefit_hi": "60 साल के बाद ₹3,000 महीना पेंशन। आप ₹55–₹200 महीना जमा करते हैं (उम्र के हिसाब से), उतना ही सरकार जमा करती है",
         "benefit_mr": "60 वर्षांनंतर दरमहा ₹3,000 पेन्शन. तुम्ही दरमहा ₹55–₹200 भरता (वयानुसार), तेवढेच सरकार भरते",
@@ -565,6 +571,7 @@ SCHEMES = [
     },
     {
         "name_en": "ADIP (free aids and appliances)", "name_hi": "ADIP (मुफ़्त सहायक उपकरण)", "name_mr": "ADIP (मोफत सहाय्यक उपकरणे)",
+        "min_disability_percent": 40,
         "benefit_en": "Free wheelchair, tricycle, hearing aid and other aids if income is up to ₹22,500 a month; half cost up to ₹30,000",
         "benefit_hi": "₹22,500 महीने तक की आय पर मुफ़्त व्हीलचेयर, ट्राइसाइकिल, सुनने की मशीन आदि; ₹30,000 तक आधी कीमत",
         "benefit_mr": "दरमहा ₹22,500 पर्यंत उत्पन्न असल्यास मोफत व्हीलचेअर, तीनचाकी, श्रवणयंत्र इ.; ₹30,000 पर्यंत अर्धी किंमत",
