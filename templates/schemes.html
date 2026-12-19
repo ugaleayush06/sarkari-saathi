@@ -42,11 +42,23 @@
               </div>
               <div class="scheme-body">
                 <p class="benefit">💰 <span data-hi="{{ s.benefit_hi }}" data-en="{{ s.benefit_en }}" data-mr="{{ s.benefit_mr }}">{{ s.benefit_hi }}</span></p>
-                <p class="meta">📄 <b data-hi="कागज़:" data-en="Documents:" data-mr="कागदपत्रे:">कागज़:</b>
-                  <span data-hi="{{ s.documents_hi }}" data-en="{{ s.documents_en }}" data-mr="{{ s.documents_mr }}">{{ s.documents_hi }}</span></p>
+                <div class="criteria"><b>👥 <span data-hi="{{ link_text.criteria.hi }}" data-en="{{ link_text.criteria.en }}" data-mr="{{ link_text.criteria.mr }}">{{ link_text.criteria.hi }}</span>:</b>
+                  <ul>{% for hi, en, mr in zip(key_criteria(s, 'hi'), key_criteria(s, 'en'), key_criteria(s, 'mr')) %}
+                    <li data-hi="{{ hi }}" data-en="{{ en }}" data-mr="{{ mr }}">{{ hi }}</li>{% endfor %}</ul></div>
+                {% set kind = link_kind(s.apply_link) %}
+                <details class="more">
+                  <summary data-hi="📄 {{ link_text.more.hi }}" data-en="📄 {{ link_text.more.en }}" data-mr="📄 {{ link_text.more.mr }}">📄 {{ link_text.more.hi }}</summary>
+                  <p class="meta">📄 <b data-hi="कागज़:" data-en="Documents:" data-mr="कागदपत्रे:">कागज़:</b>
+                    <span data-hi="{{ s.documents_hi }}" data-en="{{ s.documents_en }}" data-mr="{{ s.documents_mr }}">{{ s.documents_hi }}</span></p>
+                  {% if s.apply_where %}
+                    <p class="meta">🏢 <b data-hi="{{ link_text.apply_at.hi }}:" data-en="{{ link_text.apply_at.en }}:" data-mr="{{ link_text.apply_at.mr }}:">{{ link_text.apply_at.hi }}:</b>
+                      <span data-hi="{{ where_text(s.apply_where, 'hi')|join(', ') }}" data-en="{{ where_text(s.apply_where, 'en')|join(', ') }}"
+                            data-mr="{{ where_text(s.apply_where, 'mr')|join(', ') }}">{{ where_text(s.apply_where, 'hi')|join(', ') }}</span></p>
+                  {% endif %}
+                </details>
                 <div class="scheme-actions">
-                  <a class="btn btn-primary" href="{{ s.apply_link }}" target="_blank" rel="noopener"
-                     data-hi="आवेदन करें →" data-en="Apply →" data-mr="अर्ज करा →">आवेदन करें →</a>
+                  <a class="btn {{ 'btn-primary' if kind == 'apply' else 'btn-ghost' }}" href="{{ s.apply_link }}" target="_blank" rel="noopener"
+                     data-hi="{{ link_text[kind].hi }}" data-en="{{ link_text[kind].en }}" data-mr="{{ link_text[kind].mr }}">{{ link_text[kind].hi }}</a>
                   <p class="source-note">🔗 <span data-hi="सरकारी वेबसाइट:" data-en="Official website:" data-mr="अधिकृत संकेतस्थळ:">सरकारी वेबसाइट:</span>
                     <b>{{ s.apply_link|domain }}</b>
                     {% if s.last_checked %}<br>🗓️ <span data-hi="जानकारी जांची गई: {{ month_year(s.last_checked, 'hi') }}"

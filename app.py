@@ -1,18 +1,29 @@
 import os
+from datetime import timedelta
 from flask import Flask, render_template, request, jsonify, send_from_directory
-from database import get_connection, setup_database, log_search
+from database import get_connection, setup_database, log_search, KEEP_FEEDBACK_DAYS
+from privacy_data import PRIVACY_ROWS, CONTACT_URL, HEADINGS as PRIVACY_HEADINGS
 from eligibility import find_schemes
 from admin import admin
 from understand import understand
 from ai import ai_understand
 from documents import checklist, centres
 from states import CODES as STATE_CODES, STATES
-from texts import FORM_QUESTIONS, FORM_TEXT, MISSING_TEXT, glossary_for, month_year, search_text
+from texts import (FORM_QUESTIONS, FORM_TEXT, MISSING_TEXT, LINK_TEXT, glossary_for, key_criteria, link_kind,
+                   month_year, search_text)
 from texts import WHERE_TEXT, QUESTION_TEXT, YES_NO_DETAILS, describe_person, where_text, category_info, CATEGORIES
 
 app = Flask(__name__)
 # The secret key protects the login session. Change it before putting the site online.
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-this-key")
+# Admin login cookie: JavaScript can't read it (HttpOnly), other sites can't send it (SameSite),
+# and the login ends after 2 hours. On the live https site set SECURE_COOKIES=1 in .env so it is sent over https only.
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SECURE_COOKIES") == "1",
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=2),
+)
 app.register_blueprint(admin)
 
 
@@ -24,6 +35,11 @@ def domain(link):
 
 
 app.add_template_global(month_year, "month_year")
+app.add_template_global(key_criteria, "key_criteria")
+app.add_template_global(link_kind, "link_kind")
+app.add_template_global(where_text, "where_text")
+app.add_template_global(LINK_TEXT, "link_text")
+app.add_template_global(zip, "zip")
 
 
 @app.context_processor
@@ -86,7 +102,11 @@ def check():
         "state": form.get("state") if form.get("state") in STATE_CODES else None,
     }
     for question in FORM_QUESTIONS:
-        person[question["key"]] = read_yes_no(form.get(question["key"]))
+        if question.get("type") == "choice":            # e.g. caste: SC, ST, OBC, GEN or don't know
+            allowed = [option[0] for option in question["options"]]
+            person[question["key"]] = form.get(question["key"]) if form.get(question["key"]) in allowed else None
+        else:
+            person[question["key"]] = read_yes_no(form.get(question["key"]))
 
     eligible, maybe = find_schemes(person, lang=lang)
 
@@ -163,6 +183,9 @@ def api_find():
             "site": domain(item["scheme"]["apply_link"]),
             "checked": month_year(item["scheme"]["last_checked"], lang),
             "terms": glossary_for(item["scheme"], lang),
+            "criteria": key_criteria(item["scheme"], lang),
+            "kind": link_kind(item["scheme"]["apply_link"]),
+            "link_label": LINK_TEXT[link_kind(item["scheme"]["apply_link"])][lang],
         } for item in eligible],
         maybe=[{"name": item["scheme"][f"name_{lang}"]} for item in maybe],
         checklist=checklist([item["scheme"] for item in eligible], lang),
@@ -183,6 +206,8 @@ def api_feedback():
     comment = (data.get("comment") or "").strip()[:500]
     conn = get_connection()
     conn.execute("INSERT INTO feedback (rating, comment) VALUES (?, ?)", (rating, comment))
+    # Keep feedback for one year only (as the privacy page says)
+    conn.execute(f"DELETE FROM feedback WHERE created_at < datetime('now', '-{KEEP_FEEDBACK_DAYS} days')")
     conn.commit()
     conn.close()
     return jsonify(ok=True)
@@ -192,7 +217,7 @@ def api_feedback():
 # level of the site, so it can work for every page.
 @app.route("/privacy")
 def privacy():
-    return render_template("privacy.html")
+    return render_template("privacy.html", rows=PRIVACY_ROWS, heads=PRIVACY_HEADINGS, contact=CONTACT_URL)
 
 
 @app.route("/ping")

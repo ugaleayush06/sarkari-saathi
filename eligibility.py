@@ -80,7 +80,7 @@ def check_scheme(scheme, person):
     for column, detail in YES_NO_RULES.items():
         if scheme[column] == 1:
             value = person.get(detail)
-            if value is None and detail == "pregnant" and (person.get("gender") == "m" or (person.get("age") or 0) >= 50):
+            if value is None and detail == "pregnant" and person.get("gender") == "m":
                 value = False   # no need to ask a man if he is pregnant
             if value is None:
                 missing.append(detail)
@@ -89,7 +89,20 @@ def check_scheme(scheme, person):
             else:
                 reasons.append((detail, None))
 
-    # 7. Income tax payers are excluded from some schemes.
+    # 7. Some schemes are for one caste group only, e.g. Ramai Awas = SC (including Neo-Buddhists)
+    if scheme["caste_groups"]:
+        groups = scheme["caste_groups"].split(",")
+        caste = person.get("caste")
+        if caste:
+            if caste not in groups:
+                return "no", [], []
+            reasons.append(("caste", caste))
+        elif person.get("reserved_category") is False:
+            return "no", [], []
+        elif "caste" not in missing:
+            missing.append("caste")
+
+    # 8. Income tax payers are excluded from some schemes.
     #    If we don't know, we assume the person does not pay tax (true for most of our users).
     if scheme["no_taxpayers"] == 1 and person.get("taxpayer") is True:
         return "no", [], []
@@ -102,6 +115,13 @@ def check_scheme(scheme, person):
 def find_schemes(person, lang="en"):
     """Check every active scheme. Returns two lists: eligible and maybe.
     lang = "en", "hi" or "mr": the language of the reasons."""
+    person = dict(person)
+    # A known caste group also answers the general "SC / ST / OBC?" question
+    if person.get("caste") in ("SC", "ST", "OBC"):
+        person["reserved_category"] = True
+    elif person.get("caste") == "GEN":
+        person["reserved_category"] = False
+
     conn = get_connection()
     schemes = conn.execute("SELECT * FROM schemes WHERE is_active = 1").fetchall()
     conn.close()

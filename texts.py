@@ -29,9 +29,11 @@ REASON_TEXT = {
     "income":            {"en": "your family earns ₹{} a month, within the limit",
                           "hi": "परिवार की कमाई ₹{} महीना है, सीमा के अंदर",
                           "mr": "कुटुंबाचे उत्पन्न दरमहा ₹{} आहे, मर्यादेत"},
-    "bpl":               {"en": "you have a BPL / ration card", "hi": "आपके पास BPL / राशन कार्ड है", "mr": "तुमच्याकडे BPL / रेशन कार्ड आहे"},
+    "bpl":               {"en": "you have a poor-family ration card (BPL / AAY / PHH)", "hi": "आपके पास गरीब परिवार का राशन कार्ड (BPL / AAY / PHH) है",
+                          "mr": "तुमच्याकडे गरीब कुटुंबाचे रेशन कार्ड (BPL / AAY / PHH) आहे"},
     "no_pucca_house":    {"en": "you don't have a pucca house", "hi": "आपके पास पक्का घर नहीं है", "mr": "तुमच्याकडे पक्के घर नाही"},
     "reserved_category": {"en": "you belong to SC / ST / OBC", "hi": "आप SC / ST / OBC वर्ग से हैं", "mr": "तुम्ही SC / ST / OBC प्रवर्गातील आहात"},
+    "caste":             {"en": "you belong to the {} group", "hi": "आप {} वर्ग से हैं", "mr": "तुम्ही {} प्रवर्गातील आहात"},
     "pregnant":          {"en": "you are pregnant", "hi": "आप गर्भवती हैं", "mr": "तुम्ही गर्भवती आहात"},
     "girl_child":        {"en": "you have a daughter under 10", "hi": "आपकी 10 साल से छोटी बेटी है", "mr": "तुम्हाला 10 वर्षांखालील मुलगी आहे"},
     "widow":             {"en": "you are a widow", "hi": "आप विधवा हैं", "mr": "तुम्ही विधवा आहात"},
@@ -45,7 +47,9 @@ QUESTION_TEXT = {
     "occupation":        {"en": "what work you do", "hi": "आप क्या काम करते हैं", "mr": "तुम्ही काय काम करता"},
     "monthly_income":    {"en": "your family's monthly income", "hi": "परिवार की महीने की कमाई", "mr": "कुटुंबाचे मासिक उत्पन्न"},
     "state":             {"en": "which state you live in", "hi": "आप किस राज्य में रहते हैं", "mr": "तुम्ही कोणत्या राज्यात राहता"},
-    "bpl":               {"en": "Do you have a BPL / ration card?", "hi": "क्या आपके पास BPL / राशन कार्ड है?", "mr": "तुमच्याकडे BPL / रेशन कार्ड आहे का?"},
+    "bpl":               {"en": "Do you have a BPL, Antyodaya (AAY) or Priority (PHH) ration card?",
+                          "hi": "क्या आपके पास BPL, अंत्योदय (AAY) या प्राथमिकता (PHH) राशन कार्ड है?",
+                          "mr": "तुमच्याकडे BPL, अंत्योदय (AAY) किंवा प्राधान्य (PHH) रेशन कार्ड आहे का?"},
     "no_pucca_house":    {"en": "Does your family have no pucca house?", "hi": "क्या आपके परिवार के पास पक्का घर नहीं है?", "mr": "तुमच्या कुटुंबाकडे पक्के घर नाही का?"},
     "reserved_category": {"en": "Are you SC / ST / OBC?", "hi": "क्या आप SC / ST / OBC वर्ग से हैं?", "mr": "तुम्ही SC / ST / OBC प्रवर्गातील आहात का?"},
     "pregnant":          {"en": "Are you pregnant?", "hi": "क्या आप गर्भवती हैं?", "mr": "तुम्ही गर्भवती आहात का?"},
@@ -53,6 +57,7 @@ QUESTION_TEXT = {
     "widow":             {"en": "Are you a widow?", "hi": "क्या आप विधवा हैं?", "mr": "तुम्ही विधवा आहात का?"},
     "disability":        {"en": "Do you have a disability?", "hi": "क्या आप दिव्यांग हैं?", "mr": "तुम्ही दिव्यांग आहात का?"},
     "taxpayer":          {"en": "Do you pay income tax?", "hi": "क्या आप इनकम टैक्स भरते हैं?", "mr": "तुम्ही आयकर भरता का?"},
+    "caste":             {"en": "whether you are SC, ST or OBC", "hi": "आप SC, ST या OBC में से किस वर्ग से हैं", "mr": "तुम्ही SC, ST की OBC प्रवर्गातील आहात"},
 }
 
 # Details that are answered with yes / no buttons
@@ -64,6 +69,7 @@ UNDERSTOOD_TEXT = {
     "age":               {"en": "Age {}", "hi": "उम्र {} साल", "mr": "वय {} वर्षे"},
     "f":                 {"en": "Woman", "hi": "महिला", "mr": "महिला"},
     "m":                 {"en": "Man", "hi": "पुरुष", "mr": "पुरुष"},
+    "t":                 {"en": "Transgender / other", "hi": "ट्रांसजेंडर / अन्य", "mr": "तृतीयपंथी / इतर"},
     "income":            {"en": "₹{} a month", "hi": "₹{} महीना", "mr": "दरमहा ₹{}"},
     "MH":                {"en": "Maharashtra", "hi": "महाराष्ट्र", "mr": "महाराष्ट्र"},
     "OTHER":             {"en": "Other state", "hi": "दूसरा राज्य", "mr": "इतर राज्य"},
@@ -104,8 +110,12 @@ def describe_person(person, lang):
         from states import state_name
         chips.append(state_name(person["state"], lang))
     for key in YES_NO_DETAILS:
+        if key == "reserved_category" and person.get("caste"):
+            continue   # the exact group is shown instead
         if person.get(key) is True:
             chips.append(UNDERSTOOD_TEXT[key][lang])
+    if person.get("caste") in ("SC", "ST", "OBC"):
+        chips.append(person["caste"])
     return chips
 
 
@@ -159,20 +169,26 @@ def category_info(code, lang):
 # A question that is hidden is simply left as "don't know".
 FORM_QUESTIONS = [
     {"key": "bpl", "show": "always",
-     "q": {"hi": "क्या आपके पास BPL (पीला/केसरी) राशन कार्ड है?", "en": "Do you have a BPL (yellow/orange) ration card?",
-           "mr": "तुमच्याकडे BPL (पिवळे/केशरी) रेशन कार्ड आहे का?"},
-     "why": {"hi": "कई योजनाएं गरीब परिवारों के लिए हैं।", "en": "Many schemes are for poor families.",
-             "mr": "अनेक योजना गरीब कुटुंबांसाठी आहेत."}},
+     "q": {"hi": "क्या आपके पास BPL, अंत्योदय (AAY) या प्राथमिकता परिवार (PHH) राशन कार्ड है?",
+           "en": "Do you have a BPL, Antyodaya (AAY) or Priority Household (PHH) ration card?",
+           "mr": "तुमच्याकडे BPL, अंत्योदय (AAY) किंवा प्राधान्य कुटुंब (PHH) रेशन कार्ड आहे का?"},
+     "why": {"hi": "ये गरीब परिवारों के कार्ड हैं; कार्ड पर इनका नाम लिखा होता है। रंग हर राज्य में अलग होता है।",
+             "en": "These are cards for poor families; the type is printed on the card. Card colours differ from state to state.",
+             "mr": "ही गरीब कुटुंबांची कार्डे आहेत; कार्डवर प्रकार छापलेला असतो. रंग प्रत्येक राज्यात वेगळा असतो."}},
     {"key": "no_pucca_house", "show": "always",
      "q": {"hi": "क्या आपके परिवार के पास पक्का घर नहीं है?", "en": "Does your family have no pucca (brick/concrete) house?",
            "mr": "तुमच्या कुटुंबाकडे पक्के घर नाही का?"},
      "why": {"hi": "घर बनाने की योजनाओं के लिए।", "en": "For house-building schemes.", "mr": "घर बांधण्याच्या योजनांसाठी."}},
-    {"key": "reserved_category", "show": "always",
-     "q": {"hi": "क्या आप SC / ST / OBC वर्ग से हैं?", "en": "Are you from the SC / ST / OBC category?",
-           "mr": "तुम्ही SC / ST / OBC प्रवर्गातील आहात का?"},
-     "why": {"hi": "कुछ योजनाएं इन वर्गों के लिए हैं। आप \"पता नहीं\" भी चुन सकते हैं।",
-             "en": "Some schemes are for these groups. You can also choose \"Don't know\".",
-             "mr": "काही योजना या प्रवर्गांसाठी आहेत. तुम्ही \"माहीत नाही\" पण निवडू शकता."}},
+    {"key": "caste", "show": "always", "type": "choice",
+     "options": [("SC", "SC (अनुसूचित जाति)", "SC (Scheduled Caste)", "SC (अनुसूचित जाती)"),
+                 ("ST", "ST (अनुसूचित जनजाति)", "ST (Scheduled Tribe)", "ST (अनुसूचित जमाती)"),
+                 ("OBC", "OBC", "OBC", "OBC"),
+                 ("GEN", "सामान्य / ओपन", "General / Open", "खुला / सामान्य")],
+     "q": {"hi": "आप किस वर्ग से हैं?", "en": "Which category do you belong to?",
+           "mr": "तुम्ही कोणत्या प्रवर्गातील आहात?"},
+     "why": {"hi": "कुछ योजनाएं सिर्फ़ SC, ST या OBC के लिए हैं, और हर योजना के नियम अलग हैं। बताना ज़रूरी नहीं: \"पता नहीं\" भी चुन सकते हैं।",
+             "en": "Some schemes are only for SC, ST or OBC, and each scheme's rules differ. You don't have to say: you can choose \"Don't know\".",
+             "mr": "काही योजना फक्त SC, ST किंवा OBC साठी आहेत, आणि प्रत्येक योजनेचे नियम वेगळे आहेत. सांगणे आवश्यक नाही: \"माहीत नाही\" निवडू शकता."}},
     {"key": "pregnant", "show": "woman_under_50",
      "q": {"hi": "क्या आप गर्भवती हैं?", "en": "Are you pregnant?", "mr": "तुम्ही गर्भवती आहात का?"},
      "why": {"hi": "गर्भवती महिलाओं को ₹5,000 तक की मदद मिलती है।", "en": "Pregnant women can get up to ₹5,000 in help.",
@@ -203,9 +219,11 @@ MISSING_TEXT = {
     "occupation": {"hi": "आप क्या काम करते हैं", "en": "what work you do", "mr": "तुम्ही काय काम करता"},
     "monthly_income": {"hi": "परिवार की महीने की कमाई", "en": "your family's monthly income", "mr": "कुटुंबाचे मासिक उत्पन्न"},
     "state": {"hi": "आप किस राज्य में रहते हैं", "en": "which state you live in", "mr": "तुम्ही कोणत्या राज्यात राहता"},
+    "caste": {"hi": "आप SC, ST या OBC में से किस वर्ग से हैं", "en": "whether you are SC, ST or OBC", "mr": "तुम्ही SC, ST की OBC प्रवर्गातील आहात"},
 }
 for _q in FORM_QUESTIONS:
     MISSING_TEXT[_q["key"]] = _q["q"]
+MISSING_TEXT["reserved_category"] = MISSING_TEXT["caste"]   # the form asks the exact group
 
 # Words on the results part of the form page, which Flask fills in the chosen language
 FORM_TEXT = {
@@ -274,9 +292,9 @@ def month_year(iso_date, lang):
 # ---------- Plain-language meanings of government words ----------
 # Shown under a scheme card when its text uses one of these words.
 GLOSSARY = [
-    ("BPL", r"\bBPL\b", {"hi": "गरीबी रेखा से नीचे। ऐसे परिवारों को पीला या केसरी राशन कार्ड मिलता है।",
-                        "en": "Below Poverty Line. Such families get a yellow or orange ration card.",
-                        "mr": "दारिद्र्यरेषेखालील. अशा कुटुंबांना पिवळे किंवा केशरी रेशन कार्ड मिळते."}),
+    ("BPL", r"\bBPL\b", {"hi": "गरीबी रेखा से नीचे। ऐसे परिवारों के राशन कार्ड पर अंत्योदय (AAY), प्राथमिकता परिवार (PHH) या BPL लिखा होता है।",
+                        "en": "Below Poverty Line. Such families' ration cards say Antyodaya (AAY), Priority Household (PHH) or BPL.",
+                        "mr": "दारिद्र्यरेषेखालील. अशा कुटुंबांच्या रेशन कार्डवर अंत्योदय (AAY), प्राधान्य कुटुंब (PHH) किंवा BPL लिहिलेले असते."}),
     ("UDID", r"\bUDID\b", {"hi": "दिव्यांग लोगों का एक पहचान कार्ड, जो सभी दिव्यांग योजनाओं में काम आता है।",
                           "en": "A single ID card for people with disabilities, used for all disability schemes.",
                           "mr": "दिव्यांग व्यक्तींचे एक ओळखपत्र, जे सर्व दिव्यांग योजनांसाठी चालते."}),
@@ -354,3 +372,88 @@ def search_text(scheme):
         if code in OCCUPATION_NAMES:
             parts.extend(OCCUPATION_NAMES[code].values())
     return " ".join(parts).lower()
+
+
+# ---------- Who can apply, in plain words (shown on every scheme card) ----------
+CRITERIA_TEXT = {
+    "age_range": {"hi": "उम्र {} से {} साल", "en": "Age {} to {}", "mr": "वय {} ते {} वर्षे"},
+    "age_min":   {"hi": "उम्र {} साल या ज़्यादा", "en": "Age {} or more", "mr": "वय {} किंवा जास्त"},
+    "age_max":   {"hi": "उम्र {} साल तक", "en": "Age up to {}", "mr": "वय {} पर्यंत"},
+    "women":     {"hi": "केवल महिलाएं", "en": "Women only", "mr": "फक्त महिला"},
+    "work":      {"hi": "काम: {}", "en": "Work: {}", "mr": "काम: {}"},
+    "income":    {"hi": "परिवार की कमाई ₹{} महीना तक", "en": "Family income up to ₹{} a month", "mr": "कुटुंबाचे उत्पन्न दरमहा ₹{} पर्यंत"},
+    "state":     {"hi": "केवल {} के निवासी", "en": "Residents of {} only", "mr": "फक्त {} चे रहिवासी"},
+    "bpl":       {"hi": "गरीब परिवार का राशन कार्ड (BPL / AAY / PHH)", "en": "Poor-family ration card (BPL / AAY / PHH)",
+                  "mr": "गरीब कुटुंबाचे रेशन कार्ड (BPL / AAY / PHH)"},
+    "no_pucca_house": {"hi": "पक्का घर न हो", "en": "No pucca house", "mr": "पक्के घर नसावे"},
+    "reserved_category": {"hi": "SC / ST / OBC", "en": "SC / ST / OBC", "mr": "SC / ST / OBC"},
+    "caste":     {"hi": "केवल {}", "en": "{} only", "mr": "फक्त {}"},
+    "pregnant":  {"hi": "गर्भवती महिला", "en": "Pregnant women", "mr": "गर्भवती महिला"},
+    "girl_child": {"hi": "10 साल से छोटी बेटी", "en": "Daughter under 10", "mr": "10 वर्षांखालील मुलगी"},
+    "widow":     {"hi": "विधवा महिला", "en": "Widows", "mr": "विधवा महिला"},
+    "disability": {"hi": "दिव्यांग व्यक्ति", "en": "People with a disability", "mr": "दिव्यांग व्यक्ती"},
+    "no_taxpayers": {"hi": "इनकम टैक्स भरने वाले नहीं", "en": "Not for income-tax payers", "mr": "आयकर भरणाऱ्यांसाठी नाही"},
+    "anyone":    {"hi": "कोई भी भारतीय नागरिक", "en": "Any Indian citizen", "mr": "कोणताही भारतीय नागरिक"},
+}
+
+
+def key_criteria(scheme, lang):
+    """The main conditions of a scheme as short phrases, e.g. ["Age 18 to 40", "Women only"]."""
+    s = dict(scheme)
+    out = []
+    low, high = s.get("min_age"), s.get("max_age")
+    if low is not None and high is not None:
+        out.append(CRITERIA_TEXT["age_range"][lang].format(low, high))
+    elif low is not None:
+        out.append(CRITERIA_TEXT["age_min"][lang].format(low))
+    elif high is not None:
+        out.append(CRITERIA_TEXT["age_max"][lang].format(high))
+    if s.get("gender") == "f" and not s.get("needs_pregnant") and not s.get("needs_widow"):
+        out.append(CRITERIA_TEXT["women"][lang])
+    if s.get("occupation"):
+        names = [OCCUPATION_NAMES.get(o, {}).get(lang, o) for o in s["occupation"].split(",")]
+        out.append(CRITERIA_TEXT["work"][lang].format(", ".join(names)))
+    if s.get("max_monthly_income") is not None:
+        out.append(CRITERIA_TEXT["income"][lang].format(f"{s['max_monthly_income']:,}"))
+    if s.get("state"):
+        from states import state_name
+        out.append(CRITERIA_TEXT["state"][lang].format(state_name(s["state"], lang)))
+    for flag in ["bpl", "no_pucca_house", "pregnant", "girl_child", "widow", "disability"]:
+        if s.get("needs_" + flag):
+            out.append(CRITERIA_TEXT[flag][lang])
+    if s.get("caste_groups"):
+        out.append(CRITERIA_TEXT["caste"][lang].format(s["caste_groups"].replace(",", " / ")))
+    elif s.get("needs_reserved_category"):
+        out.append(CRITERIA_TEXT["reserved_category"][lang])
+    if s.get("no_taxpayers"):
+        out.append(CRITERIA_TEXT["no_taxpayers"][lang])
+    return out or [CRITERIA_TEXT["anyone"][lang]]
+
+
+# ---------- Is the link a real application page, or only official information? ----------
+# These sites explain the scheme, but people apply somewhere else (bank, post office, gram panchayat, office).
+INFO_SITES = {
+    "myscheme.gov.in", "nrega.dord.gov.in", "sjsa.maharashtra.gov.in", "womenchild.maharashtra.gov.in",
+    "msrtc.maharashtra.gov.in", "nhm.gov.in", "indiapost.gov.in", "jansuraksha.gov.in", "nsap.nic.in",
+    "nfsa.gov.in", "pmjdy.gov.in", "indiaculture.gov.in", "transport.maharashtra.gov.in",
+    "mahakamgar.maharashtra.gov.in", "fisheries.maharashtra.gov.in", "socialjustice.gov.in",
+    "epfindia.gov.in", "esic.gov.in", "nfdb.gov.in", "mahasanskruti.org", "soilhealth.dac.gov.in",
+    "umed.in", "pmmsy.dof.gov.in",
+}
+
+LINK_TEXT = {
+    "apply": {"hi": "ऑनलाइन आवेदन →", "en": "Apply online →", "mr": "ऑनलाइन अर्ज →"},
+    "info":  {"hi": "सरकारी जानकारी देखें →", "en": "Official information →", "mr": "अधिकृत माहिती पहा →"},
+    "info_note": {"hi": "आवेदन ऊपर बताई जगह पर करें", "en": "Apply at the place shown above",
+                  "mr": "अर्ज वर दिलेल्या ठिकाणी करा"},
+    "apply_at": {"hi": "आवेदन यहां करें", "en": "Apply at", "mr": "अर्ज येथे करा"},
+    "criteria": {"hi": "कौन आवेदन कर सकता है", "en": "Who can apply", "mr": "कोण अर्ज करू शकतो"},
+    "more":     {"hi": "पूरी जानकारी", "en": "Full details", "mr": "पूर्ण माहिती"},
+}
+
+
+def link_kind(link):
+    """'info' if the website only explains the scheme, else 'apply'."""
+    from urllib.parse import urlparse
+    host = urlparse(link or "").netloc.lower().removeprefix("www.")
+    return "info" if host in INFO_SITES else "apply"

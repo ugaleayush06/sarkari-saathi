@@ -51,6 +51,12 @@
         <label class="check"><input type="checkbox" name="occupation" value="{{ occ }}" {% if occ in chosen %}checked{% endif %}> {{ occ }}</label>
       {% endfor %}
 
+      <label>Only these caste groups (leave all unticked if any group can apply)</label>
+      {% set groups = (s.get('caste_groups') or '').split(',') %}
+      {% for g in ['SC', 'ST', 'OBC'] %}
+        <label class="check"><input type="checkbox" name="caste_groups" value="{{ g }}" {% if g in groups %}checked{% endif %}> {{ g }}</label>
+      {% endfor %}
+
       {% for column, label in number_fields %}
         <label for="{{ column }}">{{ label }} <small>(leave empty if no limit)</small></label>
         <input type="number" id="{{ column }}" name="{{ column }}" min="0" value="{{ s.get(column) if s.get(column) is not none else '' }}">

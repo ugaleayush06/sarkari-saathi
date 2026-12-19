@@ -81,3 +81,15 @@ def test_maharashtra_city_means_maharashtra():
 
 def test_empty_sentence_gives_empty_details():
     assert understand("") == {}
+
+
+def test_caste_groups_are_understood():
+    assert understand("मैं अनुसूचित जाति से हूं")["caste"] == "SC"
+    assert understand("मी नवबौद्ध आहे")["caste"] == "SC"
+    assert understand("मैं आदिवासी किसान हूं")["caste"] == "ST"
+    assert understand("I am OBC")["caste"] == "OBC"
+
+
+def test_st_bus_is_not_a_caste():
+    person = understand("मैं एसटी बस से जाता हूं, 70 साल")
+    assert "caste" not in person and "reserved_category" not in person

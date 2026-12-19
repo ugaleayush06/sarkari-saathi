@@ -11,7 +11,22 @@
         <span class="float" style="right:9%;bottom:14%;animation-delay:3s">🎓</span>
         <button class="mic" id="mic" aria-label="Speak">🎤</button>
         <p class="micnote" id="micnote"></p>
+        <div class="countdown" id="countdown" hidden>
+          <p id="countdowntext"></p>
+          <div class="row">
+            <button class="btn btn-primary" id="searchnow"></button>
+            <button class="btn btn-ghost" id="fixnow"></button>
+          </div>
+        </div>
       </div>
+      <div class="alt-ways">
+        <button type="button" class="btn btn-ghost" id="typeinstead" data-hi="⌨️ लिखकर खोजें" data-en="⌨️ Type instead" data-mr="⌨️ लिहून शोधा">⌨️ लिखकर खोजें</button>
+        <a class="btn btn-ghost" href="/check" data-hi="📝 फ़ॉर्म भरकर खोजें" data-en="📝 Use the form" data-mr="📝 फॉर्म भरून शोधा">📝 फ़ॉर्म भरकर खोजें</a>
+      </div>
+      <p class="voice-privacy">🔒 <span data-hi="माइक दबाने पर आपकी आवाज़ ब्राउज़र की सेवा (Chrome में Google) अक्षरों में बदलती है। नाम या आधार न बोलें।"
+           data-en="When you tap the mic, your browser's service (Google, in Chrome) turns your voice into text. Don't say your name or Aadhaar."
+           data-mr="माइक दाबल्यावर तुमचा आवाज ब्राउझरची सेवा (Chrome मध्ये Google) अक्षरांत बदलते. नाव किंवा आधार सांगू नका.">माइक दबाने पर आपकी आवाज़ ब्राउज़र की सेवा (Chrome में Google) अक्षरों में बदलती है।</span>
+        <a href="/privacy" data-hi="और जानें" data-en="Learn more" data-mr="अधिक माहिती">और जानें</a></p>
 
       <div class="panel">
         <label class="field" for="say" id="typelabel" style="margin-top:0"></label>
@@ -68,7 +83,7 @@
             say: n => `आपको ${n} योजनाएं मिल सकती हैं।`, more: n => `और ${n} योजनाएं।`,
             askFirst: "एक सवाल:", none: "अभी कोई योजना नहीं मिली। अपने बारे में थोड़ा और बताइए।",
             helpText: "नमस्ते। बड़े नारंगी माइक बटन को दबाइए और अपने बारे में बोलिए। जैसे अपनी उम्र, आप क्या काम करते हैं, और घर की कमाई। हम आपको बताएंगे कि आपको कौन सी सरकारी योजनाएं मिल सकती हैं।",
-            nomic: "इस ब्राउज़र में माइक नहीं चलता। कृपया Chrome इस्तेमाल करें या लिखें।", allowTip: "फ़ोन माइक की अनुमति मांगे तो \"Allow / अनुमति दें\" दबाएं।", micBlocked: "माइक की अनुमति बंद है। पता-पट्टी में 🔒 या ⓘ दबाएं → Permissions / अनुमति → Microphone → Allow, फिर माइक दोबारा दबाएं। या नीचे लिखें।", noSpeech: "कुछ सुनाई नहीं दिया। माइक दबाकर थोड़ा पास से बोलें, या नीचे लिखें।", noMicFound: "फ़ोन में माइक नहीं मिला। कृपया नीचे लिखें।", voiceNet: "बोलकर खोजने के लिए इंटरनेट चाहिए। नीचे लिखकर खोजें।", fixText: "✏️ गलत लिखा गया? यहां ठीक करके फिर \"खोजें\" दबाएं। नाम या आधार न लिखें।",
+            nomic: "इस ब्राउज़र में माइक नहीं चलता। कृपया Chrome इस्तेमाल करें या लिखें।", criteria: "कौन आवेदन कर सकता है", infoNote: "यह सिर्फ़ जानकारी की वेबसाइट है। आवेदन ऊपर बताई जगह पर करें।", countdown: n => `⏳ ${n} सेकंड में खोजेंगे। लिखा हुआ गलत हो तो ठीक करें।`, searchNow: "🔍 अभी खोजें", fixNow: "✏️ ठीक करें", allowTip: "फ़ोन माइक की अनुमति मांगे तो \"Allow / अनुमति दें\" दबाएं।", micBlocked: "माइक की अनुमति बंद है। पता-पट्टी में 🔒 या ⓘ दबाएं → Permissions / अनुमति → Microphone → Allow, फिर माइक दोबारा दबाएं। या नीचे लिखें।", noSpeech: "कुछ सुनाई नहीं दिया। माइक दबाकर थोड़ा पास से बोलें, या नीचे लिखें।", noMicFound: "फ़ोन में माइक नहीं मिला। कृपया नीचे लिखें।", voiceNet: "बोलकर खोजने के लिए इंटरनेट चाहिए। नीचे लिखकर खोजें।", fixText: "✏️ गलत लिखा गया? यहां ठीक करके फिर \"खोजें\" दबाएं। नाम या आधार न लिखें।",
             empty: "पहले कुछ बोलिए या लिखिए।", failed: "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
             warning: "⚠️ योजना दिलाने के नाम पर किसी एजेंट या दलाल को पैसे न दें। आवेदन मुफ़्त है, या CSC पर बहुत कम तय शुल्क लगता है।",
             warningSpoken: "ध्यान दें, किसी एजेंट या दलाल को पैसे न दें।",
@@ -90,7 +105,7 @@
             say: n => `You may be eligible for ${n} schemes.`, more: n => `And ${n} more.`,
             askFirst: "One question:", none: "No schemes found yet. Tell us a little more about yourself.",
             helpText: "Hello. Tap the big orange mic button and tell us about yourself, like your age, the work you do, and your family's income. We will tell you which government schemes you may get.",
-            nomic: "The mic doesn't work in this browser. Please use Chrome or type instead.", allowTip: "If your phone asks to use the microphone, tap \"Allow\".", micBlocked: "Microphone permission is off. Tap 🔒 or ⓘ in the address bar → Permissions → Microphone → Allow, then tap the mic again. Or type below.", noSpeech: "We didn't hear anything. Tap the mic and speak a little closer, or type below.", noMicFound: "No microphone was found on this device. Please type below.", voiceNet: "Voice search needs the internet. Please type below instead.", fixText: "✏️ Written wrongly? Fix it here and tap \"Find\" again. Don't type your name or Aadhaar.",
+            nomic: "The mic doesn't work in this browser. Please use Chrome or type instead.", criteria: "Who can apply", infoNote: "This website only gives information. Apply at the place shown above.", countdown: n => `⏳ Searching in ${n} seconds. Fix the text if it is wrong.`, searchNow: "🔍 Search now", fixNow: "✏️ Fix the text", allowTip: "If your phone asks to use the microphone, tap \"Allow\".", micBlocked: "Microphone permission is off. Tap 🔒 or ⓘ in the address bar → Permissions → Microphone → Allow, then tap the mic again. Or type below.", noSpeech: "We didn't hear anything. Tap the mic and speak a little closer, or type below.", noMicFound: "No microphone was found on this device. Please type below.", voiceNet: "Voice search needs the internet. Please type below instead.", fixText: "✏️ Written wrongly? Fix it here and tap \"Find\" again. Don't type your name or Aadhaar.",
             empty: "Please speak or type something first.", failed: "Something went wrong. Please try again.",
             warning: "⚠️ Never pay an agent or middleman to \"get\" a scheme. Applying is free, or costs only a small fixed fee at a CSC centre.",
             warningSpoken: "Remember, never pay any agent or middleman.",
@@ -112,7 +127,7 @@
             say: n => `तुम्हाला ${n} योजना मिळू शकतात.`, more: n => `आणि आणखी ${n} योजना.`,
             askFirst: "एक प्रश्न:", none: "अजून कोणतीही योजना मिळाली नाही. तुमच्याबद्दल थोडे अधिक सांगा.",
             helpText: "नमस्कार. मोठे नारंगी माइक बटण दाबा आणि तुमच्याबद्दल सांगा. जसे तुमचे वय, तुम्ही काय काम करता, आणि घरचे उत्पन्न. तुम्हाला कोणत्या सरकारी योजना मिळू शकतात ते आम्ही सांगू.",
-            nomic: "या ब्राउझरमध्ये माइक चालत नाही. कृपया Chrome वापरा किंवा लिहा.", allowTip: "फोन माइकची परवानगी मागेल तेव्हा \"Allow / परवानगी द्या\" दाबा.", micBlocked: "माइकची परवानगी बंद आहे. पत्त्याच्या पट्टीतील 🔒 किंवा ⓘ दाबा → Permissions / परवानगी → Microphone → Allow, मग माइक पुन्हा दाबा. किंवा खाली लिहा.", noSpeech: "काही ऐकू आले नाही. माइक दाबून थोडे जवळून बोला, किंवा खाली लिहा.", noMicFound: "या फोनमध्ये माइक सापडला नाही. कृपया खाली लिहा.", voiceNet: "बोलून शोधण्यासाठी इंटरनेट लागते. खाली लिहून शोधा.", fixText: "✏️ चुकीचे लिहिले गेले? इथे दुरुस्त करून पुन्हा \"शोधा\" दाबा. नाव किंवा आधार लिहू नका.",
+            nomic: "या ब्राउझरमध्ये माइक चालत नाही. कृपया Chrome वापरा किंवा लिहा.", criteria: "कोण अर्ज करू शकतो", infoNote: "हे फक्त माहितीचे संकेतस्थळ आहे. अर्ज वर दिलेल्या ठिकाणी करा.", countdown: n => `⏳ ${n} सेकंदांत शोधू. लिहिलेले चुकीचे असल्यास दुरुस्त करा.`, searchNow: "🔍 आता शोधा", fixNow: "✏️ दुरुस्त करा", allowTip: "फोन माइकची परवानगी मागेल तेव्हा \"Allow / परवानगी द्या\" दाबा.", micBlocked: "माइकची परवानगी बंद आहे. पत्त्याच्या पट्टीतील 🔒 किंवा ⓘ दाबा → Permissions / परवानगी → Microphone → Allow, मग माइक पुन्हा दाबा. किंवा खाली लिहा.", noSpeech: "काही ऐकू आले नाही. माइक दाबून थोडे जवळून बोला, किंवा खाली लिहा.", noMicFound: "या फोनमध्ये माइक सापडला नाही. कृपया खाली लिहा.", voiceNet: "बोलून शोधण्यासाठी इंटरनेट लागते. खाली लिहून शोधा.", fixText: "✏️ चुकीचे लिहिले गेले? इथे दुरुस्त करून पुन्हा \"शोधा\" दाबा. नाव किंवा आधार लिहू नका.",
             empty: "आधी काहीतरी बोला किंवा लिहा.", failed: "काहीतरी चुकले. पुन्हा प्रयत्न करा.",
             warning: "⚠️ योजना मिळवून देण्याच्या नावाखाली कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका. अर्ज मोफत आहे, किंवा CSC केंद्रावर अगदी कमी ठरलेले शुल्क लागते.",
             warningSpoken: "लक्षात ठेवा, कोणत्याही एजंट किंवा दलालाला पैसे देऊ नका.",
@@ -253,14 +268,15 @@
           <div class="scheme-body">
             <p class="benefit">💰 ${esc(s.benefit)}</p>
             ${s.reasons.length ? `<p class="meta why">✅ <b>${t.why}</b> ${s.reasons.map(esc).join(", ")}</p>` : ""}
+            <div class="criteria"><b>👥 ${t.criteria}:</b><ul>${s.criteria.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>
             <p class="meta">📄 <b>${t.docs}</b> ${esc(s.documents)}</p>
             ${s.where.length ? `<p class="meta"><b>📍 ${t.where}</b></p><div class="places">${s.where.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
             ${s.terms.length ? `<details class="terms"><summary>${t.terms}</summary><dl>${s.terms.map(g =>
               `<dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}</dd>`).join("")}</dl></details>` : ""}
             <div class="scheme-actions">
               <button class="btn btn-ghost hear" data-card="${i}" aria-label="${t.hear}">🔊 ${t.hear}</button>
-              <a class="btn btn-primary" href="${esc(s.link)}" target="_blank" rel="noopener">${t.apply}</a>
-              <p class="source-note">🔗 ${t.opens} <b>${esc(s.site)}</b>${s.checked ? `<br>🗓️ ${t.checked} ${esc(s.checked)}` : ""}</p>
+              <a class="btn ${s.kind === "apply" ? "btn-primary" : "btn-ghost"}" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.link_label)}</a>
+              <p class="source-note">${s.kind === "info" ? `🏢 ${t.infoNote}<br>` : ""}🔗 ${t.opens} <b>${esc(s.site)}</b>${s.checked ? `<br>🗓️ ${t.checked} ${esc(s.checked)}` : ""}</p>
             </div>
           </div>
         </article>`;
@@ -368,7 +384,7 @@
         let text = "";
         for (const result of event.results) text += result[0].transcript;
         $("say").value = text;
-        if (event.results[event.results.length - 1].isFinal) { answers = {}; findSchemes(); }
+        if (event.results[event.results.length - 1].isFinal) startCountdown();
       };
       recognition.onerror = event => {
         // A clear message for each problem, so people know what to do next
@@ -387,6 +403,32 @@
       listening = true;
       $("mic").classList.add("on");
       $("micnote").textContent = firstTime ? T[lang].allowTip : T[lang].listening;
+    });
+
+    // ---------- After speaking: 3 seconds to check the words, then search ----------
+    // People who can't read are not held up (it searches by itself); others can fix the text first.
+    let countdownTimer = null;
+    function stopCountdown() { clearInterval(countdownTimer); countdownTimer = null; $("countdown").hidden = true; }
+    function startCountdown() {
+      stopCountdown();
+      let left = 3;
+      const t = T[lang];
+      $("searchnow").textContent = t.searchNow;
+      $("fixnow").textContent = t.fixNow;
+      $("countdowntext").textContent = t.countdown(left);
+      $("countdown").hidden = false;
+      countdownTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) { stopCountdown(); answers = {}; findSchemes(); return; }
+        $("countdowntext").textContent = T[lang].countdown(left);
+      }, 1000);
+    }
+    $("searchnow").addEventListener("click", () => { stopCountdown(); answers = {}; findSchemes(); });
+    $("fixnow").addEventListener("click", () => { stopCountdown(); $("say").focus(); });
+    $("typeinstead").addEventListener("click", () => {
+      stopCountdown();
+      $("say").scrollIntoView({ block: "center", behavior: "smooth" });
+      $("say").focus();
     });
 
     // ---------- Document checklist: ticks are saved on this phone only ----------
@@ -437,7 +479,7 @@
     }
 
     // ---------- Buttons ----------
-    $("say").addEventListener("input", () => { inputSource = "typed"; });   // fires only when the person types
+    $("say").addEventListener("input", () => { inputSource = "typed"; stopCountdown(); });   // fires only when the person types
     $("go").addEventListener("click", () => { answers = {}; findSchemes(); });
     $("listen").addEventListener("click", () => { if (lastResult) speak(summaryText(lastResult)); });
     $("restart").addEventListener("click", () => {

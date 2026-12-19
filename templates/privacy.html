@@ -16,12 +16,12 @@
     <div class="panel">
       <h2>{{ t3('span', '1. हम क्या रखते हैं, और क्यों', '1. What we keep, and why', '1. आम्ही काय ठेवतो, आणि का') }}</h2>
       <ul>
-        {{ t3('li', 'बोलकर/लिखकर खोजने पर: आपने जो वाक्य कहा या लिखा, उसकी भाषा, उससे समझा गया काम और राज्य, और कितनी योजनाएं मिलीं। इससे हम ऐप की समझ सुधारते हैं।',
-                 'When you search by voice or typing: the sentence you said or typed, its language, the work and state we understood from it, and how many schemes were found. This helps us improve how the app understands people.',
-                 'बोलून/लिहून शोधल्यावर: तुम्ही म्हटलेले किंवा लिहिलेले वाक्य, त्याची भाषा, त्यातून समजलेले काम व राज्य, आणि किती योजना मिळाल्या. यामुळे आम्ही ॲपची समज सुधारतो.') }}
-        {{ t3('li', 'फ़ॉर्म से खोजने पर: सिर्फ़ आपका काम, राज्य और मिली योजनाओं की संख्या। जाति, गर्भावस्था, विधवा, दिव्यांग जैसे जवाब नहीं रखे जाते।',
-                 'When you search with the form: only your work, state and the number of schemes found. Answers about caste, pregnancy, widowhood or disability are not kept.',
-                 'फॉर्मने शोधल्यावर: फक्त तुमचे काम, राज्य आणि मिळालेल्या योजनांची संख्या. जात, गर्भावस्था, विधवा, दिव्यांग अशी उत्तरे ठेवली जात नाहीत.') }}
+        {{ t3('li', 'बोलकर/लिखकर खोजने पर: आपने जो वाक्य कहा या लिखा, उसकी भाषा, उससे समझा गया काम और राज्य, मिली योजनाओं की संख्या और नाम, खोज का तरीका और AI इस्तेमाल हुआ या नहीं। इससे हम ऐप की समझ सुधारते हैं।',
+                 'When you search by voice or typing: the sentence you said or typed, its language, the work and state we understood from it, how many schemes were found and their names, how you searched, and whether AI was used. This helps us improve how the app understands people.',
+                 'बोलून/लिहून शोधल्यावर: तुम्ही म्हटलेले किंवा लिहिलेले वाक्य, त्याची भाषा, त्यातून समजलेले काम व राज्य, मिळालेल्या योजनांची संख्या व नावे, शोधाची पद्धत आणि AI वापरले का. यामुळे आम्ही ॲपची समज सुधारतो.') }}
+        {{ t3('li', 'फ़ॉर्म से खोजने पर: सिर्फ़ आपका काम, राज्य और मिली योजनाओं की संख्या व नाम। जाति, गर्भावस्था, विधवा, दिव्यांग जैसे जवाब नहीं रखे जाते।',
+                 'When you search with the form: only your work, state, and how many schemes were found and their names. Answers about caste, pregnancy, widowhood or disability are not kept.',
+                 'फॉर्मने शोधल्यावर: फक्त तुमचे काम, राज्य आणि मिळालेल्या योजनांची संख्या व नावे. जात, गर्भावस्था, विधवा, दिव्यांग अशी उत्तरे ठेवली जात नाहीत.') }}
         {{ t3('li', 'अगर आप 😊 😐 ☹️ दबाते हैं: आपकी रेटिंग और लिखी हुई टिप्पणी।',
                  'If you tap 😊 😐 ☹️: your rating and any comment you write.',
                  'तुम्ही 😊 😐 ☹️ दाबल्यास: तुमचे रेटिंग आणि लिहिलेली टिप्पणी.') }}
@@ -30,9 +30,9 @@
 
     <div class="panel">
       <h2>{{ t3('span', '2. कितने समय तक', '2. For how long', '2. किती काळ') }}</h2>
-      {{ t3('p', 'खोज की जानकारी 90 दिन बाद अपने आप मिट जाती है। रेटिंग और टिप्पणियां बिना किसी नाम के रखी जाती हैं।',
-               'Search details are deleted automatically after 90 days. Ratings and comments are kept without any name.',
-               'शोधाची माहिती 90 दिवसांनी आपोआप मिटते. रेटिंग व टिप्पण्या कोणत्याही नावाशिवाय ठेवल्या जातात.') }}
+      {{ t3('p', 'खोज की जानकारी 90 दिन बाद अपने आप मिट जाती है। रेटिंग और टिप्पणियां बिना किसी नाम के रखी जाती हैं और 1 साल बाद मिट जाती हैं।',
+               'Search details are deleted automatically after 90 days. Ratings and comments are kept without any name and deleted after 1 year.',
+               'शोधाची माहिती 90 दिवसांनी आपोआप मिटते. रेटिंग व टिप्पण्या कोणत्याही नावाशिवाय ठेवल्या जातात आणि 1 वर्षानंतर मिटतात.') }}
       {{ t3('p', 'क्योंकि कोई भी जानकारी आपके नाम से जुड़ी नहीं है, हम किसी एक व्यक्ति की खोज अलग से ढूंढ नहीं सकते। इसलिए सब कुछ 90 दिन में अपने आप मिट जाता है।',
                'Because nothing is linked to your name, we cannot pick out one person\'s searches. That is why everything is deleted automatically within 90 days.',
                'कोणतीही माहिती तुमच्या नावाशी जोडलेली नसल्याने आम्ही एका व्यक्तीचे शोध वेगळे शोधू शकत नाही. म्हणून सर्व काही 90 दिवसांत आपोआप मिटते.') }}
@@ -68,7 +68,30 @@
     </div>
 
     <div class="panel">
-      <h2>{{ t3('span', '6. ध्यान रखें', '6. Please remember', '6. लक्षात ठेवा') }}</h2>
+      <h2>{{ t3('span', '6. हर जानकारी, एक नज़र में', '6. Every item at a glance', '6. प्रत्येक माहिती, एका नजरेत') }}</h2>
+      <div class="table-scroll">
+        <table class="privacy-table">
+          <thead><tr>{% for key in ['what', 'why', 'where', 'kept'] %}{{ t3('th', heads[key].hi, heads[key].en, heads[key].mr) }}{% endfor %}</tr></thead>
+          <tbody>
+          {% for r in rows %}
+            <tr>{% for key in ['what', 'why', 'where', 'kept'] %}
+              <td data-label-hi="{{ heads[key].hi }}" data-label-en="{{ heads[key].en }}" data-label-mr="{{ heads[key].mr }}">{{ t3('span', r[key].hi, r[key].en, r[key].mr) }}</td>{% endfor %}</tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>{{ t3('span', '7. सवाल या शिकायत', '7. Questions or complaints', '7. प्रश्न किंवा तक्रार') }}</h2>
+      {{ t3('p', 'कोई सवाल हो, गलत जानकारी दिखे, या आप चाहें कि कोई टिप्पणी हटाई जाए, तो प्रोजेक्ट के GitHub पेज पर लिखें। वहां अपना नाम, फ़ोन या आधार न लिखें, क्योंकि वह पेज सबको दिखता है।',
+               'If you have a question, see wrong information, or want a comment removed, write on the project\'s GitHub page. Don\'t write your name, phone or Aadhaar there, because that page is public.',
+               'प्रश्न असल्यास, चुकीची माहिती दिसल्यास, किंवा एखादी टिप्पणी काढायची असल्यास प्रकल्पाच्या GitHub पानावर लिहा. तिथे तुमचे नाव, फोन किंवा आधार लिहू नका, कारण ते पान सर्वांना दिसते.') }}
+      <a class="btn btn-ghost" href="{{ contact }}" target="_blank" rel="noopener">{{ t3('span', '✉️ GitHub पर लिखें', '✉️ Write on GitHub', '✉️ GitHub वर लिहा') }}</a>
+    </div>
+
+    <div class="panel">
+      <h2>{{ t3('span', '8. ध्यान रखें', '8. Please remember', '8. लक्षात ठेवा') }}</h2>
       {{ t3('p', 'बोलते या लिखते समय अपना नाम, आधार नंबर या बैंक खाता न बताएं। योजनाएं ढूंढने के लिए इनकी ज़रूरत नहीं है। यह एक छात्र प्रोजेक्ट है, सरकारी वेबसाइट नहीं।',
                'Don\'t say or type your name, Aadhaar number or bank account. They are not needed to find schemes. This is a student project, not a government website.',
                'बोलताना किंवा लिहिताना तुमचे नाव, आधार क्रमांक किंवा बँक खाते सांगू नका. योजना शोधण्यासाठी त्यांची गरज नाही. हा विद्यार्थी प्रकल्प आहे, सरकारी वेबसाइट नाही.') }}

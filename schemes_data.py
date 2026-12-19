@@ -5,6 +5,7 @@
 #   state                  None = all India, "MH" = Maharashtra only
 #   min_age, max_age       age limits in years
 #   gender                 "f" = women only
+#   caste_groups           e.g. "SC": only these caste groups (SC, ST, OBC)
 #   occupation             one or more of: farmer, student, labour, artisan, business, vendor,
 #                          fisher, livestock, driver, gig, domestic, sanitation, salaried, artist, unemployed
 #                          (comma-separated, e.g. "labour,vendor")
@@ -803,7 +804,7 @@ SCHEMES = [
         "apply_link": "https://hmas.mahait.org",
         "apply_where": "online",
         "category": "education",
-        "state": "MH", "occupation": "student", "needs_reserved_category": 1,
+        "state": "MH", "occupation": "student", "needs_reserved_category": 1, "caste_groups": "SC",
     },
 
     # ---------------- Maharashtra: housing ----------------
@@ -818,7 +819,7 @@ SCHEMES = [
         "apply_link": "https://sjsa.maharashtra.gov.in",
         "apply_where": "panchayat",
         "category": "home",
-        "state": "MH", "needs_reserved_category": 1, "needs_no_pucca_house": 1,
+        "state": "MH", "needs_reserved_category": 1, "caste_groups": "SC", "needs_no_pucca_house": 1,
     },
 
     # ================= Batch 3: more kinds of work (added December 2026) =================

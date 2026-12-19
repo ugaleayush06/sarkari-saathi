@@ -60,6 +60,8 @@ def login():
         conn.close()
         # We never store the password itself, only its hash, and compare hashes
         if row and check_password_hash(row["password_hash"], password):
+            session.clear()                 # start a fresh session after logging in
+            session.permanent = True        # ends after 2 hours (see app.py)
             session["admin"] = username
             return redirect(url_for("admin.scheme_list"))
         error = "Wrong username or password"
@@ -68,7 +70,7 @@ def login():
 
 @admin.route("/logout")
 def logout():
-    session.pop("admin", None)
+    session.clear()
     return redirect(url_for("admin.login"))
 
 
@@ -119,6 +121,8 @@ def read_scheme_form(form):
     values["category"] = form.get("category") if form.get("category") in CATEGORY_CODES else None
     chosen = form.getlist("occupation")                  # all ticked occupations
     values["occupation"] = ",".join(chosen) if chosen else None
+    groups = [g for g in form.getlist("caste_groups") if g in ("SC", "ST", "OBC")]
+    values["caste_groups"] = ",".join(groups) if groups else None
     places = form.getlist("apply_where")                 # all ticked places to apply
     values["apply_where"] = ",".join(places) if places else None
     values["last_checked"] = date.today().isoformat()   # saving a scheme = an admin has just checked it

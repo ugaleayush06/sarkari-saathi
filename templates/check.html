@@ -44,6 +44,8 @@
           <div class="choices-row">
             {{ choice('gender', 'f', person.gender if person else None, '👩 महिला', '👩 Woman', '👩 स्त्री') }}
             {{ choice('gender', 'm', person.gender if person else None, '👨 पुरुष', '👨 Man', '👨 पुरुष') }}
+            {{ choice('gender', 't', person.gender if person else None, '⚧ ट्रांसजेंडर / अन्य', '⚧ Transgender / other', '⚧ तृतीयपंथी / इतर') }}
+            {{ choice('gender', '', person.gender if person else '', 'बताना नहीं', 'Prefer not to say', 'सांगायचे नाही') }}
           </div>
 
           <label class="field" for="state">{{ t3('📍 आप किस राज्य में रहते हैं?', '📍 Which state do you live in?', '📍 तुम्ही कोणत्या राज्यात राहता?') }}</label>
@@ -96,14 +98,20 @@
         <fieldset class="step" data-step="3">
           <legend>{{ t3('3. आपकी स्थिति', '3. Your situation', '3. तुमची परिस्थिती') }}</legend>
           {% for q in questions %}
-            {% set current = 'yes' if person and person[q.key] == true else ('no' if person and person[q.key] == false else '') %}
             <div class="qrow" data-show="{{ q.show }}">
               <p>{{ t3(q.q.hi, q.q.en, q.q.mr) }}</p>
               <small class="why-ask">ℹ️ {{ t3(q.why.hi, q.why.en, q.why.mr) }}</small>
               <div class="choices-row">
+              {% if q.type == 'choice' %}
+                {% set current = (person[q.key] if person and person[q.key] else '') %}
+                {% for value, hi, en, mr in q.options %}{{ choice(q.key, value, current, hi, en, mr) }}{% endfor %}
+                {{ choice(q.key, '', current, 'पता नहीं / बताना नहीं', "Don't know / prefer not to say", 'माहीत नाही / सांगायचे नाही') }}
+              {% else %}
+                {% set current = 'yes' if person and person[q.key] == true else ('no' if person and person[q.key] == false else '') %}
                 {{ choice(q.key, 'yes', current, '✓ हां', '✓ Yes', '✓ हो', 'yes') }}
                 {{ choice(q.key, 'no', current, '✗ नहीं', '✗ No', '✗ नाही', 'no') }}
                 {{ choice(q.key, '', current, 'पता नहीं', "Don't know", 'माहीत नाही') }}
+              {% endif %}
               </div>
             </div>
           {% endfor %}
@@ -158,6 +166,8 @@
             <div class="scheme-body">
               <p class="benefit">💰 {{ s['benefit_' ~ lang] }}</p>
               {% if item.reasons %}<p class="meta why">✅ <b>{{ t.why }}</b> {{ item.reasons|join(', ') }}</p>{% endif %}
+              <div class="criteria"><b>👥 {{ link_text.criteria[lang] }}:</b>
+                <ul>{% for c in key_criteria(s, lang) %}<li>{{ c }}</li>{% endfor %}</ul></div>
               <p class="meta">📄 <b>{{ t.docs }}</b> {{ s['documents_' ~ lang] }}</p>
               {% if item.terms %}
                 <details class="terms"><summary>{{ t.terms }}</summary>
@@ -165,8 +175,10 @@
                 </details>
               {% endif %}
               <div class="scheme-actions">
-                <a class="btn btn-primary" href="{{ s.apply_link }}" target="_blank" rel="noopener">{{ t.apply }}</a>
-                <p class="source-note">🔗 {{ t.opens }} <b>{{ s.apply_link|domain }}</b>
+                {% set kind = link_kind(s.apply_link) %}
+                <a class="btn {{ 'btn-primary' if kind == 'apply' else 'btn-ghost' }}" href="{{ s.apply_link }}" target="_blank" rel="noopener">{{ link_text[kind][lang] }}</a>
+                <p class="source-note">{% if kind == 'info' and s.apply_where %}🏢 {{ link_text.apply_at[lang] }}:
+                  {{ where_text(s.apply_where, lang)|join(', ') }}<br>{% endif %}🔗 {{ t.opens }} <b>{{ s.apply_link|domain }}</b>
                   {% if s.last_checked %}<br>🗓️ {{ t.checked }} {{ month_year(s.last_checked, lang) }}{% endif %}</p>
               </div>
             </div>

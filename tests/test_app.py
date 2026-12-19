@@ -128,7 +128,7 @@ def test_form_works_in_english_and_marathi(client):
 
 
 def test_form_does_not_store_sensitive_answers(client):
-    client.post("/check", data={"age": "30", "gender": "f", "pregnant": "yes", "reserved_category": "yes",
+    client.post("/check", data={"age": "30", "gender": "f", "pregnant": "yes", "caste": "SC",
                                 "state": "MH"})
     conn = database.get_connection()
     row = conn.execute("SELECT user_text FROM searches ORDER BY id DESC LIMIT 1").fetchone()
@@ -168,3 +168,95 @@ def test_state_names_are_found_as_whole_words():
     assert find_state("मी कर्नाटकात राहतो") == "KA"
     assert find_state("my goal is a job") is None          # "goal" is not Goa
     assert find_state("मैं असमर्थ हूं") is None             # "असमर्थ" is not असम
+
+
+# ---------- Second usability audit ----------
+def test_voice_page_has_other_ways_and_notice(client):
+    page = client.get("/speak").get_data(as_text=True)
+    assert 'id="typeinstead"' in page and 'href="/check"' in page
+    assert "voice-privacy" in page and 'id="countdown"' in page
+
+
+def test_form_has_caste_and_gender_choices(client):
+    page = client.get("/check?lang=en").get_data(as_text=True)
+    for value in ['name="caste" value="SC"', 'name="caste" value="ST"', 'name="caste" value="OBC"',
+                  'name="caste" value="GEN"', 'name="gender" value="t"']:
+        assert value in page
+    assert "Antyodaya (AAY)" in page and "orange" not in page
+
+
+def test_form_with_caste_sc_finds_sc_scheme(client):
+    page = client.post("/check", data={"lang": "en", "age": "35", "gender": "m", "state": "MH", "caste": "SC",
+                                       "bpl": "yes", "no_pucca_house": "yes", "monthly_income": "5000"}).get_data(as_text=True)
+    assert "Ramai Awas" in page
+    page = client.post("/check", data={"lang": "en", "age": "35", "gender": "m", "state": "MH", "caste": "OBC",
+                                       "bpl": "yes", "no_pucca_house": "yes", "monthly_income": "5000"}).get_data(as_text=True)
+    assert "Ramai Awas" not in page
+
+
+def test_bpl_glossary_uses_correct_card_names():
+    from texts import GLOSSARY
+    bpl = [g for g in GLOSSARY if g[0] == "BPL"][0][2]
+    assert "AAY" in bpl["en"] and "orange" not in bpl["en"]
+
+
+def test_key_criteria_in_plain_words():
+    from texts import key_criteria
+    from schemes_data import SCHEMES
+    apy = [s for s in SCHEMES if s["name_en"] == "Atal Pension Yojana"][0]
+    assert "Age 18 to 40" in key_criteria(apy, "en")
+    ramai = [s for s in SCHEMES if s["name_en"] == "Ramai Awas Gharkul Yojana"][0]
+    assert "SC only" in key_criteria(ramai, "en")
+
+
+def test_information_links_are_not_called_apply():
+    from texts import link_kind
+    assert link_kind("https://nrega.dord.gov.in") == "info"        # VB-G RAM G: apply at the gram panchayat
+    assert link_kind("https://www.myscheme.gov.in") == "info"
+    assert link_kind("https://pmkisan.gov.in") == "apply"
+
+
+def test_api_sends_criteria_and_link_kind(client):
+    data = client.post("/api/find", json={"text": "मैं 45 साल का किसान हूं, महाराष्ट्र", "lang": "en"}).get_json()
+    first = data["eligible"][0]
+    assert first["criteria"] and first["kind"] in ("apply", "info") and first["link_label"]
+
+
+def test_directory_shows_criteria_and_details(client):
+    page = client.get("/schemes").get_data(as_text=True)
+    assert page.count('class="criteria"') >= 70
+    assert 'details class="more"' in page
+    assert "सरकारी जानकारी देखें" in page and "ऑनलाइन आवेदन" in page
+
+
+def test_privacy_page_has_table_and_contact(client):
+    page = client.get("/privacy").get_data(as_text=True)
+    assert "privacy-table" in page
+    assert "IP address" in page and "PythonAnywhere" in page
+    assert "github.com/ugaleayush06/sarkari-saathi/issues" in page
+
+
+def test_old_feedback_is_deleted_after_a_year(client):
+    conn = database.get_connection()
+    conn.execute("INSERT INTO feedback (rating, comment, created_at) VALUES (3, 'old', datetime('now', '-400 days'))")
+    conn.commit()
+    conn.close()
+    client.post("/api/feedback", json={"rating": 5})
+    conn = database.get_connection()
+    left = conn.execute("SELECT COUNT(*) FROM feedback WHERE comment = 'old'").fetchone()[0]
+    conn.close()
+    assert left == 0
+
+
+def test_admin_login_cookie_is_safe_and_expires(client):
+    from werkzeug.security import generate_password_hash
+    from app import app
+    conn = database.get_connection()
+    conn.execute("INSERT OR REPLACE INTO admins (username, password_hash) VALUES (?, ?)",
+                 ("tester", generate_password_hash("test-pass-123")))
+    conn.commit()
+    conn.close()
+    reply = client.post("/admin/login", data={"username": "tester", "password": "test-pass-123"})
+    cookie = reply.headers.get("Set-Cookie", "")
+    assert "HttpOnly" in cookie and "SameSite=Lax" in cookie and "Expires=" in cookie
+    assert app.permanent_session_lifetime.total_seconds() == 2 * 60 * 60

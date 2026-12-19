@@ -51,7 +51,7 @@ FLAG_WORDS = {
             "poor", "ration card"],
     "no_pucca_house": ["कच्च", "घर नहीं", "बेघर", "झोपड़ी", "घर नाही", "झोपडी", "kaccha", "kutcha",
                        "no house", "homeless", "jhopdi"],
-    "reserved_category": ["एससी", "एसटी", "ओबीसी", "दलित", "आदिवासी", "अनुसूचित", "पिछड़ा", "मागास"],
+    "reserved_category": ["पिछड़ा", "मागास", "आरक्षित"],   # exact groups (SC/ST/OBC) are found by find_caste()
     "pregnant": ["गर्भवती", "प्रेग्नेंट", "pregnant", "garbhvati"],
     "widow": ["विधवा", "widow", "vidhwa"],
     "disability": ["विकलांग", "दिव्यांग", "अपंग", "disabled", "disability", "handicap", "divyang"],
@@ -135,6 +135,22 @@ def find_girl_child(s):
     return age < 10
 
 
+# Caste groups, checked in this order. "ST" must not match "ST bus" (the Maharashtra state bus).
+CASTE_PATTERNS = [
+    ("ST", r"अनुसूचित जनजाति|अनुसूचित जमाती|आदिवासी|एसटी(?! बस)|\bst\b(?! ?(bus|बस|stand|depot))"),
+    ("SC", r"अनुसूचित जाति|अनुसूचित जाती|दलित|नवबौद्ध|नव-बौद्ध|neo.?buddhist|एससी|\bsc\b"),
+    ("OBC", r"ओबीसी|पिछड़ा वर्ग|इतर मागास|\bobc\b"),
+]
+
+
+def find_caste(s):
+    """'मैं अनुसूचित जाति से हूं' -> 'SC', or None"""
+    for group, pattern in CASTE_PATTERNS:
+        if re.search(pattern, s):
+            return group
+    return None
+
+
 def understand(text):
     """Return a dictionary with only the details found in the text."""
     s = text.translate(DEVANAGARI_DIGITS).lower()
@@ -167,7 +183,9 @@ def understand(text):
     for detail, words in FLAG_WORDS.items():
         if has(s, words):
             person[detail] = True
-    if re.search(r"\b(sc|st|obc)\b", s):
+    caste = find_caste(s)
+    if caste:
+        person["caste"] = caste
         person["reserved_category"] = True
 
     girl = find_girl_child(s)

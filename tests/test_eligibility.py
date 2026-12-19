@@ -68,3 +68,35 @@ def test_reasons_are_in_the_chosen_language():
     eligible, _ = find_schemes({"age": 45, "occupation": "farmer", "state": "MH", "taxpayer": False}, "hi")
     kisan = next(item for item in eligible if item["scheme"]["name_en"] == "PM-KISAN")
     assert any("किसान" in reason for reason in kisan["reasons"])
+
+
+# ---------- Caste groups (second usability audit) ----------
+RAMAI = "Ramai Awas Gharkul Yojana"
+POOR_HOMELESS = {"age": 35, "gender": "m", "state": "MH", "no_pucca_house": True, "bpl": True, "monthly_income": 5000}
+
+
+def test_sc_only_scheme_is_for_sc():
+    assert RAMAI in names({**POOR_HOMELESS, "caste": "SC"})
+
+
+def test_obc_and_st_do_not_get_sc_only_scheme():
+    assert RAMAI not in names({**POOR_HOMELESS, "caste": "OBC"})
+    assert RAMAI not in names({**POOR_HOMELESS, "caste": "ST"})
+    assert RAMAI not in maybe_names({**POOR_HOMELESS, "caste": "OBC"})
+
+
+def test_general_category_gets_no_reserved_schemes():
+    assert RAMAI not in names({**POOR_HOMELESS, "caste": "GEN"})
+    assert RAMAI not in maybe_names({**POOR_HOMELESS, "caste": "GEN"})
+
+
+def test_unknown_caste_is_asked_not_guessed():
+    assert RAMAI in maybe_names(POOR_HOMELESS)
+    # Saying only "SC / ST / OBC: yes" is not enough for an SC-only scheme: the app asks which group
+    assert RAMAI in maybe_names({**POOR_HOMELESS, "reserved_category": True})
+
+
+def test_transgender_person_gets_general_schemes():
+    found = names({"age": 30, "gender": "t", "state": "MH"})
+    assert "Atal Pension Yojana" in found
+    assert "Mahila Sanman Yojana (half-price ST bus)" not in found

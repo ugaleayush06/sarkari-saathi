@@ -18,6 +18,7 @@ SCHEME_COLUMNS = [
     "needs_bpl", "needs_no_pucca_house", "needs_reserved_category",
     "needs_pregnant", "needs_girl_child", "needs_widow", "needs_disability",
     "no_taxpayers",
+    "caste_groups",   # e.g. "SC" or "SC,ST" when a scheme is only for some caste groups
     "last_checked",   # date the scheme was last checked against official sources, e.g. "2026-12-18"
 ]
 
@@ -138,6 +139,14 @@ def upgrade_database():
                 conn.execute(f"UPDATE schemes SET {new_column} = ? WHERE name_en = ?",
                              (scheme.get(new_column), scheme["name_en"]))
 
+    # Caste groups (new column): fill it from the scheme data for schemes we already have
+    if "caste_groups" not in columns:
+        conn.execute("ALTER TABLE schemes ADD COLUMN caste_groups TEXT")
+        for scheme in SCHEMES:
+            if scheme.get("caste_groups"):
+                conn.execute("UPDATE schemes SET caste_groups = ? WHERE name_en = ?",
+                             (scheme["caste_groups"], scheme["name_en"]))
+
     # The date each scheme was last checked; schemes added before this column get the batch date
     if "last_checked" not in columns:
         conn.execute("ALTER TABLE schemes ADD COLUMN last_checked TEXT")
@@ -158,6 +167,7 @@ def upgrade_database():
 
 
 KEEP_SEARCHES_DAYS = 90
+KEEP_FEEDBACK_DAYS = 365
 
 
 def log_search(user_text, language, source, person, used_ai, eligible):

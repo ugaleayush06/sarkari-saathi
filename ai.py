@@ -27,9 +27,10 @@ SCHEMA = {
     "type": "object",
     "properties": {
         "age": {"type": "integer", "nullable": True},
-        "gender": {"type": "string", "enum": ["f", "m"], "nullable": True},
+        "gender": {"type": "string", "enum": ["f", "m", "t"], "nullable": True},
         "occupation": {"type": "string", "enum": OCCUPATIONS, "nullable": True},
         "monthly_income": {"type": "integer", "nullable": True},
+        "caste": {"type": "string", "enum": ["SC", "ST", "OBC", "GEN"], "nullable": True},
         "state": {"type": "string", "enum": sorted(STATE_CODES - {"OTHER"}), "nullable": True},
         **{key: {"type": "boolean", "nullable": True} for key in YES_NO},
     },
@@ -42,7 +43,7 @@ speech-recognition mistakes. Fill in the details about the SPEAKER.
 Rules:
 - Use null when a detail is not said and cannot be clearly worked out. Never guess.
 - age: the speaker's own age in years (not a child's age).
-- gender: "f" or "m". Work it out from words like widow or wife, or from Hindi/Marathi grammar
+- gender: "f" or "m", or "t" if they say they are transgender. Work it out from words like widow or wife, or from Hindi/Marathi grammar
   (karti/karta, करती/करता, वर्षांची/वर्षांचा).
 - occupation: farmer (grows crops); fisher (fishing or fish farming); livestock (dairy, cows, buffaloes,
   goats, poultry, as their main work); student; labour (daily wage, construction, factory, farm labour);
@@ -55,6 +56,8 @@ Rules:
   other. A farmer who also keeps a few animals is "farmer".
 - monthly_income: the whole family's income per month in rupees. Yearly income -> divide by 12.
   "10 hazar" = 10000, "1.5 lakh" = 150000.
+- caste: "SC", "ST" or "OBC" only if they clearly say so (Dalit or Neo-Buddhist = SC, Adivasi = ST),
+  "GEN" if they say general / open category, else null. Never guess it from a name or surname.
 - state: the two-letter code of the Indian state or union territory they live in (MH = Maharashtra,
   GJ = Gujarat, KA = Karnataka, UP = Uttar Pradesh, DL = Delhi...), also when they name a city in it; else null.
 - bpl: true if they have a BPL, Antyodaya, yellow or orange ration card, or say they are very poor.
@@ -76,13 +79,15 @@ def clean(result):
     age = result.get("age")
     if isinstance(age, int) and 0 < age <= 120:
         person["age"] = age
-    if result.get("gender") in ("f", "m"):
+    if result.get("gender") in ("f", "m", "t"):
         person["gender"] = result["gender"]
     if result.get("occupation") in OCCUPATIONS:
         person["occupation"] = result["occupation"]
     income = result.get("monthly_income")
     if isinstance(income, int) and income >= 0:
         person["monthly_income"] = income
+    if result.get("caste") in ("SC", "ST", "OBC", "GEN"):
+        person["caste"] = result["caste"]
     if result.get("state") in STATE_CODES:
         person["state"] = result["state"]
     for key in YES_NO:
@@ -93,9 +98,10 @@ def clean(result):
 
 FIELDS_HELP = """
 Reply with ONLY a JSON object with exactly these keys (use null when unknown):
-age (number), gender ("f" or "m"), occupation (one of: farmer, student, labour, artisan,
+age (number), gender ("f", "m" or "t"), occupation (one of: farmer, student, labour, artisan,
 vendor, business, fisher, livestock, driver, gig, domestic, sanitation, salaried, artist,
 unemployed, other), monthly_income (number), state (two-letter Indian state code such as "MH", or null),
+caste ("SC", "ST", "OBC", "GEN" for general, or null),
 bpl, no_pucca_house, reserved_category, pregnant, girl_child, widow, disability, taxpayer
 (each true, false or null).
 """
